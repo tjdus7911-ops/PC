@@ -1,0 +1,80 @@
+# 심야 PC방 (Night Shift: PC Bang)
+
+1인칭 3D 심리 공포 · PC방 야간 알바 시뮬레이션 (Steam PC, 약 60분, 한국어/영어/일본어 자막 예정)
+
+> 기획 · 서연 / 개발 · Claude (Blender bpy + Godot 4.3)
+
+## 현재 상태 — Phase 1~2 (검토용)
+
+| 항목 | 결과 |
+| --- | --- |
+| 맵 | 18 × 16 m 지하 1층 + 골목·지하 계단, 천장 2.6 m. 출입구·카운터·주방·메인 홀 40석·흡연실·화장실·후면 복도(13.6 m)·창고·전기실·숨겨진 비상구 |
+| 27번 좌석 | 기둥 + 높은 칸막이로 카운터 시야 차단 (카운터 눈높이 90개 광선 중 0개 통과, 빌드 시 자동 검사) |
+| 3D 에셋 | 138종 (홀 27 · 카운터 14 · 주방 22 · 식재료/조리 상태 37 · 화장실·흡연실·창고·전기실·문 38) — 개별 glTF + 원본 .blend |
+| 텍스처 | 절차적 PBR(albedo/roughness/normal) 40여 종 + 한글 간판·포스터·메뉴판·조리 매뉴얼·모니터 화면 |
+| 게임 | Godot 4.3 프로젝트: 1인칭 이동(걷기/달리기/웅크리기·계단·턱 오르기), 상호작용(E), 손전등, **동적 행동 가이드 시스템**, 업무수첩(Tab), 설정(Esc), DAY 1 도입부 |
+| 검수 | 자동 테스트 69개 통과 (레벨·충돌·전 구역 실제 보행·가이드 규칙) |
+
+렌더 이미지: `renders/` (조감도 `level_00_birdseye.png`, 공간별 1인칭 `level_01~13_*.png`, 에셋 카탈로그 `catalog_*.png`)
+
+## 폴더 구조
+
+```
+blender/                 Blender 파이프라인 (bpy 스크립트가 원본)
+  gen_textures.py        절차적 텍스처·간판 생성 → blender/build/textures (git 제외, 재생성 가능)
+  assets/*.py            에셋 정의 (hall, counter, kitchen, food, rooms)
+  build_assets.py        에셋 빌드 → source/assets_library.blend + game/assets/models/<분류>/*.gltf
+  build_level.py         맵 조립 → source/pcbang_level.blend + game/assets/level/pcbang_level.gltf
+  render_previews.py     조감도·1인칭 렌더 (Cycles)
+  render_catalog.py      에셋 카탈로그 렌더
+  source/*.blend         원본 Blender 파일
+game/                    Godot 4.3 프로젝트
+  assets/level|models|textures|fonts
+  scripts/guide          가이드 시스템 (GuideManager, GuideTask, GuidePointer)
+  scripts/player|level|interaction|ui|quests|core
+  tests/test_runner.tscn 자동 검수
+docs/                    설계 문서 (가이드 시스템, 사운드, 에셋·라이선스)
+renders/                 검토용 렌더 이미지
+```
+
+## 실행
+
+```bash
+# 게임 (Godot 4.3 이상)
+godot --path game
+
+# 자동 테스트
+godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn -- --no-quest
+
+# 에셋·맵 재생성 (pip install bpy==5.3.0 numpy pillow scipy fonttools)
+python3 blender/gen_textures.py
+python3 blender/build_assets.py
+python3 blender/build_level.py
+python3 blender/render_previews.py        # --quick 로 저해상도
+```
+
+Blender 앱 없이 `bpy` 파이썬 모듈(Blender 5.3)로 실제 모델링·UV·재질·glTF 내보내기·Cycles 렌더를 수행합니다. 생성된 `.blend`는 Blender 4.2+/5.x에서 열 수 있습니다.
+
+## 조작
+
+WASD 이동 · 마우스 시점 · Shift 달리기 · Ctrl 웅크리기 · E 상호작용 · 좌클릭 집기 · 우클릭 내려놓기 · F 손전등 · Tab 업무수첩 · Esc 일시정지/설정
+
+## 개발 단계
+
+1. ✅ Blender 기반 전체 맵 블록아웃 및 이동 테스트
+2. ✅ 공간별 3D 에셋 제작과 텍스처 적용 (1차 — 검토 후 디테일 보강)
+3. 플레이어 이동·충돌·물건 상호작용 (+ 오디오 시스템 기반)
+4. 음식 조리 및 배달 시스템
+5. 카운터 관리 프로그램 및 고객 요청
+6. NPC 모델링·애니메이션·대화
+7. DAY 1 전체 플레이
+8. DAY 2~5 스토리·공포 이벤트
+9. 엔딩 분기·저장·다국어
+10. 그래픽 최적화·전체 플레이 테스트
+
+## 알려진 한계 (Phase 1~2)
+
+- NPC는 아직 없음 (Phase 6). 좌석마다 앉기 위치 `SEAT_01~40` 마커만 배치.
+- 조리는 현재 E 한 번으로 단계 진행 (가이드 연동 시연용). 실제 재료 집기·조리 상태 변화는 Phase 4.
+- Godot 화면 캡처는 이 개발 환경에 디스플레이가 없어 제공하지 못함 — 검토 이미지는 Blender Cycles 렌더.
+- 사운드는 명세만 정리됨 (`docs/SOUND_DESIGN.md`), 구현은 Phase 3부터.

@@ -1,0 +1,1683 @@
+{
+ "guide": [
+  "GT_seat_01",
+  "GT_seat_02",
+  "GT_seat_03",
+  "GT_seat_04",
+  "GT_seat_05",
+  "GT_seat_06",
+  "GT_seat_07",
+  "GT_seat_08",
+  "GT_seat_09",
+  "GT_seat_10",
+  "GT_seat_11",
+  "GT_seat_12",
+  "GT_seat_13",
+  "GT_seat_14",
+  "GT_seat_15",
+  "GT_seat_16",
+  "GT_seat_17",
+  "GT_seat_18",
+  "GT_seat_19",
+  "GT_seat_20",
+  "GT_seat_21",
+  "GT_seat_22",
+  "GT_seat_23",
+  "GT_seat_24",
+  "GT_seat_25",
+  "GT_seat_26",
+  "GT_seat_27",
+  "GT_seat_28",
+  "GT_seat_29",
+  "GT_seat_30",
+  "GT_seat_31",
+  "GT_seat_32",
+  "GT_seat_33",
+  "GT_seat_34",
+  "GT_seat_35",
+  "GT_seat_36",
+  "GT_seat_37",
+  "GT_seat_38",
+  "GT_seat_39",
+  "GT_seat_40",
+  "GT_stairs_top",
+  "GT_entrance_door",
+  "GT_counter",
+  "GT_counter_pc",
+  "GT_work_notebook",
+  "GT_desk_phone",
+  "GT_cctv",
+  "GT_spare_mouse",
+  "GT_spare_headset",
+  "GT_drink_fridge",
+  "GT_kitchen",
+  "GT_cooking_manual",
+  "GT_pot_storage",
+  "GT_sink",
+  "GT_ramen_shelf",
+  "GT_soup",
+  "GT_egg_tray",
+  "GT_induction",
+  "GT_ramen_cooker",
+  "GT_tray",
+  "GT_fridge",
+  "GT_freezer",
+  "GT_fryer",
+  "GT_microwave",
+  "GT_coffee_machine",
+  "GT_ice_maker",
+  "GT_smoking_room",
+  "GT_corridor",
+  "GT_toilet",
+  "GT_toilet_basin",
+  "GT_electrical_room",
+  "GT_distribution_board",
+  "GT_storage",
+  "GT_seat27_view"
+ ],
+ "guide_info": {
+  "GT_seat_01": {
+   "label": "01번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_02": {
+   "label": "02번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_03": {
+   "label": "03번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_04": {
+   "label": "04번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_05": {
+   "label": "05번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_06": {
+   "label": "06번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_07": {
+   "label": "07번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_08": {
+   "label": "08번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_09": {
+   "label": "09번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_10": {
+   "label": "10번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_11": {
+   "label": "11번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_12": {
+   "label": "12번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_13": {
+   "label": "13번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_14": {
+   "label": "14번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_15": {
+   "label": "15번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_16": {
+   "label": "16번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_17": {
+   "label": "17번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_18": {
+   "label": "18번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_19": {
+   "label": "19번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_20": {
+   "label": "20번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_21": {
+   "label": "21번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_22": {
+   "label": "22번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_23": {
+   "label": "23번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_24": {
+   "label": "24번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_25": {
+   "label": "25번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_26": {
+   "label": "26번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_27": {
+   "label": "27번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_28": {
+   "label": "28번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_29": {
+   "label": "29번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_30": {
+   "label": "30번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_31": {
+   "label": "31번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_32": {
+   "label": "32번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_33": {
+   "label": "33번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_34": {
+   "label": "34번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_35": {
+   "label": "35번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_36": {
+   "label": "36번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_37": {
+   "label": "37번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_38": {
+   "label": "38번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_39": {
+   "label": "39번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_seat_40": {
+   "label": "40번 좌석",
+   "kind": "destination",
+   "focus_height": 1.2
+  },
+  "GT_stairs_top": {
+   "label": "지하 계단",
+   "kind": "destination"
+  },
+  "GT_entrance_door": {
+   "label": "PC방 출입문",
+   "kind": "destination"
+  },
+  "GT_counter": {
+   "label": "카운터",
+   "kind": "destination"
+  },
+  "GT_counter_pc": {
+   "label": "관리 PC",
+   "kind": "object"
+  },
+  "GT_work_notebook": {
+   "label": "업무수첩",
+   "kind": "object"
+  },
+  "GT_desk_phone": {
+   "label": "유선전화",
+   "kind": "object"
+  },
+  "GT_cctv": {
+   "label": "CCTV 모니터",
+   "kind": "object"
+  },
+  "GT_spare_mouse": {
+   "label": "여분 마우스",
+   "kind": "object"
+  },
+  "GT_spare_headset": {
+   "label": "여분 헤드셋",
+   "kind": "object"
+  },
+  "GT_drink_fridge": {
+   "label": "음료 냉장고",
+   "kind": "object"
+  },
+  "GT_kitchen": {
+   "label": "주방",
+   "kind": "destination"
+  },
+  "GT_cooking_manual": {
+   "label": "조리 매뉴얼",
+   "kind": "object"
+  },
+  "GT_pot_storage": {
+   "label": "냄비 보관대",
+   "kind": "object"
+  },
+  "GT_sink": {
+   "label": "싱크대",
+   "kind": "object"
+  },
+  "GT_ramen_shelf": {
+   "label": "라면 선반",
+   "kind": "object"
+  },
+  "GT_soup": {
+   "label": "라면 스프",
+   "kind": "object"
+  },
+  "GT_egg_tray": {
+   "label": "계란 보관함",
+   "kind": "object"
+  },
+  "GT_induction": {
+   "label": "인덕션",
+   "kind": "object"
+  },
+  "GT_ramen_cooker": {
+   "label": "라면 조리기",
+   "kind": "object"
+  },
+  "GT_tray": {
+   "label": "쟁반",
+   "kind": "object"
+  },
+  "GT_fridge": {
+   "label": "냉장고",
+   "kind": "object"
+  },
+  "GT_freezer": {
+   "label": "냉동고",
+   "kind": "object"
+  },
+  "GT_fryer": {
+   "label": "튀김기",
+   "kind": "object"
+  },
+  "GT_microwave": {
+   "label": "전자레인지",
+   "kind": "object"
+  },
+  "GT_coffee_machine": {
+   "label": "커피머신",
+   "kind": "object"
+  },
+  "GT_ice_maker": {
+   "label": "제빙기",
+   "kind": "object"
+  },
+  "GT_smoking_room": {
+   "label": "흡연실",
+   "kind": "destination"
+  },
+  "GT_corridor": {
+   "label": "후면 복도",
+   "kind": "destination"
+  },
+  "GT_toilet": {
+   "label": "화장실",
+   "kind": "destination"
+  },
+  "GT_toilet_basin": {
+   "label": "세면대",
+   "kind": "object"
+  },
+  "GT_electrical_room": {
+   "label": "전기실",
+   "kind": "destination"
+  },
+  "GT_distribution_board": {
+   "label": "배전반",
+   "kind": "object"
+  },
+  "GT_storage": {
+   "label": "창고",
+   "kind": "destination"
+  },
+  "GT_seat27_view": {
+   "label": "27번 좌석",
+   "kind": "destination",
+   "hidden_from_guide": true
+  }
+ },
+ "lights": [
+  {
+   "name": "LIGHT_fluo_hall_00",
+   "pos": [
+    1.2,
+    4.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_01",
+   "pos": [
+    4.2,
+    4.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_02",
+   "pos": [
+    7.2,
+    4.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_03",
+   "pos": [
+    10.8,
+    4.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_04",
+   "pos": [
+    13.8,
+    4.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_05",
+   "pos": [
+    16.8,
+    4.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_06",
+   "pos": [
+    1.2,
+    6.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_07",
+   "pos": [
+    4.2,
+    6.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_08",
+   "pos": [
+    7.2,
+    6.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_09",
+   "pos": [
+    10.8,
+    6.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_10",
+   "pos": [
+    13.8,
+    6.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_11",
+   "pos": [
+    16.8,
+    6.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_12",
+   "pos": [
+    1.2,
+    8.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_13",
+   "pos": [
+    4.2,
+    8.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_14",
+   "pos": [
+    7.2,
+    8.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_15",
+   "pos": [
+    10.8,
+    8.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_16",
+   "pos": [
+    13.8,
+    8.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_17",
+   "pos": [
+    16.8,
+    8.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_18",
+   "pos": [
+    1.2,
+    10.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_19",
+   "pos": [
+    4.2,
+    10.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_20",
+   "pos": [
+    7.2,
+    10.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_21",
+   "pos": [
+    10.8,
+    10.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_22",
+   "pos": [
+    13.8,
+    10.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_hall_23",
+   "pos": [
+    16.8,
+    10.7,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "hall",
+   "rot": 0.0
+  },
+  {
+   "name": "LIGHT_fluo_vestibule_24",
+   "pos": [
+    2.2,
+    1.8,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "vestibule",
+   "rot": 1.5707963267948966
+  },
+  {
+   "name": "LIGHT_fluo_counter_25",
+   "pos": [
+    8.0,
+    1.6,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "counter",
+   "rot": 1.5707963267948966
+  },
+  {
+   "name": "LIGHT_fluo_counter_26",
+   "pos": [
+    11.0,
+    1.6,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "counter",
+   "rot": 1.5707963267948966
+  },
+  {
+   "name": "LIGHT_fluo_kitchen_27",
+   "pos": [
+    13.8,
+    1.8,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "kitchen",
+   "rot": 1.5707963267948966
+  },
+  {
+   "name": "LIGHT_fluo_kitchen_28",
+   "pos": [
+    16.4,
+    1.8,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "kitchen",
+   "rot": 1.5707963267948966
+  },
+  {
+   "name": "LIGHT_fluo_smoking_29",
+   "pos": [
+    2.2,
+    12.9,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "smoking",
+   "rot": 0
+  },
+  {
+   "name": "LIGHT_fluo_corridor_30",
+   "pos": [
+    5.6,
+    12.899999999999999,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "corridor",
+   "rot": 0
+  },
+  {
+   "name": "LIGHT_fluo_corridor_31",
+   "pos": [
+    8.4,
+    12.899999999999999,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "corridor",
+   "rot": 0
+  },
+  {
+   "name": "LIGHT_fluo_corridor_32",
+   "pos": [
+    11.2,
+    12.899999999999999,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "corridor",
+   "rot": 0
+  },
+  {
+   "name": "LIGHT_fluo_corridor_33",
+   "pos": [
+    14.0,
+    12.899999999999999,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "corridor",
+   "rot": 0
+  },
+  {
+   "name": "LIGHT_fluo_corridor_34",
+   "pos": [
+    16.8,
+    12.899999999999999,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "corridor",
+   "rot": 0
+  },
+  {
+   "name": "LIGHT_fluo_toilet_35",
+   "pos": [
+    2.4,
+    14.4,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "toilet",
+   "rot": 0
+  },
+  {
+   "name": "LIGHT_bulb_electrical",
+   "pos": [
+    7.4,
+    14.8,
+    2.25
+   ],
+   "kind": "bulb",
+   "zone": "electrical"
+  },
+  {
+   "name": "LIGHT_bulb_storage",
+   "pos": [
+    11.6,
+    14.8,
+    2.25
+   ],
+   "kind": "bulb",
+   "zone": "storage"
+  },
+  {
+   "name": "LIGHT_street_38",
+   "pos": [
+    -4.0,
+    -8.3,
+    9.2
+   ],
+   "kind": "street",
+   "zone": "street"
+  },
+  {
+   "name": "LIGHT_street_39",
+   "pos": [
+    10.0,
+    -14.299999999999999,
+    9.2
+   ],
+   "kind": "street",
+   "zone": "street"
+  },
+  {
+   "name": "LIGHT_fluo_stairwell_40",
+   "pos": [
+    1.5,
+    -2.5,
+    5.92
+   ],
+   "kind": "fluorescent",
+   "zone": "stairwell",
+   "rot": 1.5707963267948966
+  }
+ ],
+ "seats": [
+  {
+   "num": 1,
+   "chair": [
+    2.55,
+    11.03
+   ],
+   "desk": [
+    2.55,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 2,
+   "chair": [
+    3.75,
+    11.03
+   ],
+   "desk": [
+    3.75,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 3,
+   "chair": [
+    4.949999999999999,
+    11.03
+   ],
+   "desk": [
+    4.949999999999999,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 4,
+   "chair": [
+    6.1499999999999995,
+    11.03
+   ],
+   "desk": [
+    6.1499999999999995,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 5,
+   "chair": [
+    7.35,
+    11.03
+   ],
+   "desk": [
+    7.35,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 6,
+   "chair": [
+    10.65,
+    11.03
+   ],
+   "desk": [
+    10.65,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 7,
+   "chair": [
+    11.85,
+    11.03
+   ],
+   "desk": [
+    11.85,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 8,
+   "chair": [
+    13.05,
+    11.03
+   ],
+   "desk": [
+    13.05,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 9,
+   "chair": [
+    14.25,
+    11.03
+   ],
+   "desk": [
+    14.25,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 10,
+   "chair": [
+    15.450000000000001,
+    11.03
+   ],
+   "desk": [
+    15.450000000000001,
+    11.7
+   ],
+   "row": 1
+  },
+  {
+   "num": 11,
+   "chair": [
+    2.55,
+    8.879999999999999
+   ],
+   "desk": [
+    2.55,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 12,
+   "chair": [
+    3.75,
+    8.879999999999999
+   ],
+   "desk": [
+    3.75,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 13,
+   "chair": [
+    4.949999999999999,
+    8.879999999999999
+   ],
+   "desk": [
+    4.949999999999999,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 14,
+   "chair": [
+    6.1499999999999995,
+    8.879999999999999
+   ],
+   "desk": [
+    6.1499999999999995,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 15,
+   "chair": [
+    7.35,
+    8.879999999999999
+   ],
+   "desk": [
+    7.35,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 16,
+   "chair": [
+    10.65,
+    8.879999999999999
+   ],
+   "desk": [
+    10.65,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 17,
+   "chair": [
+    11.85,
+    8.879999999999999
+   ],
+   "desk": [
+    11.85,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 18,
+   "chair": [
+    13.05,
+    8.879999999999999
+   ],
+   "desk": [
+    13.05,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 19,
+   "chair": [
+    14.25,
+    8.879999999999999
+   ],
+   "desk": [
+    14.25,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 20,
+   "chair": [
+    15.450000000000001,
+    8.879999999999999
+   ],
+   "desk": [
+    15.450000000000001,
+    9.549999999999999
+   ],
+   "row": 2
+  },
+  {
+   "num": 21,
+   "chair": [
+    2.55,
+    6.7299999999999995
+   ],
+   "desk": [
+    2.55,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 22,
+   "chair": [
+    3.75,
+    6.7299999999999995
+   ],
+   "desk": [
+    3.75,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 23,
+   "chair": [
+    4.949999999999999,
+    6.7299999999999995
+   ],
+   "desk": [
+    4.949999999999999,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 24,
+   "chair": [
+    6.1499999999999995,
+    6.7299999999999995
+   ],
+   "desk": [
+    6.1499999999999995,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 25,
+   "chair": [
+    7.35,
+    6.7299999999999995
+   ],
+   "desk": [
+    7.35,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 26,
+   "chair": [
+    10.65,
+    6.7299999999999995
+   ],
+   "desk": [
+    10.65,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 27,
+   "chair": [
+    11.85,
+    6.7299999999999995
+   ],
+   "desk": [
+    11.85,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 28,
+   "chair": [
+    13.05,
+    6.7299999999999995
+   ],
+   "desk": [
+    13.05,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 29,
+   "chair": [
+    14.25,
+    6.7299999999999995
+   ],
+   "desk": [
+    14.25,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 30,
+   "chair": [
+    15.450000000000001,
+    6.7299999999999995
+   ],
+   "desk": [
+    15.450000000000001,
+    7.3999999999999995
+   ],
+   "row": 3
+  },
+  {
+   "num": 31,
+   "chair": [
+    2.55,
+    4.58
+   ],
+   "desk": [
+    2.55,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 32,
+   "chair": [
+    3.75,
+    4.58
+   ],
+   "desk": [
+    3.75,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 33,
+   "chair": [
+    4.949999999999999,
+    4.58
+   ],
+   "desk": [
+    4.949999999999999,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 34,
+   "chair": [
+    6.1499999999999995,
+    4.58
+   ],
+   "desk": [
+    6.1499999999999995,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 35,
+   "chair": [
+    7.35,
+    4.58
+   ],
+   "desk": [
+    7.35,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 36,
+   "chair": [
+    10.65,
+    4.58
+   ],
+   "desk": [
+    10.65,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 37,
+   "chair": [
+    11.85,
+    4.58
+   ],
+   "desk": [
+    11.85,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 38,
+   "chair": [
+    13.05,
+    4.58
+   ],
+   "desk": [
+    13.05,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 39,
+   "chair": [
+    14.25,
+    4.58
+   ],
+   "desk": [
+    14.25,
+    5.25
+   ],
+   "row": 4
+  },
+  {
+   "num": 40,
+   "chair": [
+    15.450000000000001,
+    4.58
+   ],
+   "desk": [
+    15.450000000000001,
+    5.25
+   ],
+   "row": 4
+  }
+ ],
+ "spawn": [
+  1.5,
+  -8.2,
+  3.4,
+  0.0
+ ],
+ "zones": [
+  {
+   "id": "street",
+   "surface": "concrete",
+   "min": [
+    -12,
+    -16,
+    2.0
+   ],
+   "max": [
+    24,
+    -5.6,
+    12
+   ]
+  },
+  {
+   "id": "stairs",
+   "surface": "stairs",
+   "min": [
+    0.6,
+    -5.6,
+    -0.5
+   ],
+   "max": [
+    2.4,
+    0,
+    7
+   ]
+  },
+  {
+   "id": "vestibule",
+   "surface": "tile",
+   "min": [
+    0,
+    0,
+    -0.5
+   ],
+   "max": [
+    4.4,
+    3.4,
+    2.6
+   ]
+  },
+  {
+   "id": "counter",
+   "surface": "vinyl",
+   "min": [
+    4.4,
+    0,
+    -0.5
+   ],
+   "max": [
+    12.4,
+    3.4,
+    2.6
+   ]
+  },
+  {
+   "id": "kitchen",
+   "surface": "tile",
+   "min": [
+    12.4,
+    0,
+    -0.5
+   ],
+   "max": [
+    18,
+    3.4,
+    2.6
+   ]
+  },
+  {
+   "id": "hall",
+   "surface": "vinyl",
+   "min": [
+    0,
+    3.4,
+    -0.5
+   ],
+   "max": [
+    18,
+    12.05,
+    2.6
+   ]
+  },
+  {
+   "id": "smoking_room",
+   "surface": "concrete",
+   "min": [
+    0,
+    12.05,
+    -0.5
+   ],
+   "max": [
+    4.4,
+    13.75,
+    2.6
+   ]
+  },
+  {
+   "id": "corridor",
+   "surface": "concrete",
+   "min": [
+    4.4,
+    12.05,
+    -0.5
+   ],
+   "max": [
+    18,
+    13.75,
+    2.6
+   ]
+  },
+  {
+   "id": "toilet",
+   "surface": "tile",
+   "min": [
+    0,
+    13.75,
+    -0.5
+   ],
+   "max": [
+    5.4,
+    16,
+    2.6
+   ]
+  },
+  {
+   "id": "electrical_room",
+   "surface": "concrete",
+   "min": [
+    5.4,
+    13.75,
+    -0.5
+   ],
+   "max": [
+    9.4,
+    16,
+    2.6
+   ]
+  },
+  {
+   "id": "storage",
+   "surface": "concrete",
+   "min": [
+    9.4,
+    13.75,
+    -0.5
+   ],
+   "max": [
+    13.8,
+    16,
+    2.6
+   ]
+  },
+  {
+   "id": "hidden_exit",
+   "surface": "concrete",
+   "min": [
+    13.8,
+    13.75,
+    -0.5
+   ],
+   "max": [
+    18,
+    16,
+    2.6
+   ]
+  }
+ ],
+ "sound": [
+  {
+   "id": "fridge_drink_a",
+   "pos": [
+    7.5,
+    0.4,
+    0.3
+   ],
+   "kind": "fridge_hum"
+  },
+  {
+   "id": "fridge_drink_b",
+   "pos": [
+    8.2,
+    0.4,
+    0.3
+   ],
+   "kind": "fridge_hum"
+  },
+  {
+   "id": "fridge_kitchen",
+   "pos": [
+    12.9,
+    2.85,
+    0.3
+   ],
+   "kind": "fridge_hum"
+  },
+  {
+   "id": "freezer_kitchen",
+   "pos": [
+    17.6,
+    0.95,
+    0.3
+   ],
+   "kind": "fridge_hum"
+  },
+  {
+   "id": "wall_clock",
+   "pos": [
+    11.0,
+    0.05,
+    1.95
+   ],
+   "kind": "clock_tick"
+  },
+  {
+   "id": "desk_phone",
+   "pos": [
+    8.2,
+    2.5,
+    0.85
+   ],
+   "kind": "phone"
+  },
+  {
+   "id": "aircon_w",
+   "pos": [
+    0.42,
+    6.2,
+    1.2
+   ],
+   "kind": "aircon"
+  },
+  {
+   "id": "aircon_e",
+   "pos": [
+    17.58,
+    9.0,
+    1.2
+   ],
+   "kind": "aircon"
+  },
+  {
+   "id": "fan_smoking",
+   "pos": [
+    0.1,
+    12.9,
+    2.0
+   ],
+   "kind": "exhaust_fan"
+  },
+  {
+   "id": "fan_toilet",
+   "pos": [
+    2.0,
+    15.9,
+    2.1
+   ],
+   "kind": "exhaust_fan"
+  },
+  {
+   "id": "drip_toilet",
+   "pos": [
+    1.2,
+    14.0,
+    0.8
+   ],
+   "kind": "water_drip"
+  },
+  {
+   "id": "entrance_bell",
+   "pos": [
+    4.4,
+    1.6,
+    2.1
+   ],
+   "kind": "door_bell"
+  },
+  {
+   "id": "street_rain",
+   "pos": [
+    1.5,
+    -7.0,
+    4.4
+   ],
+   "kind": "rain"
+  },
+  {
+   "id": "street_traffic",
+   "pos": [
+    6.0,
+    -12.0,
+    4.4
+   ],
+   "kind": "traffic"
+  },
+  {
+   "id": "stair_rain",
+   "pos": [
+    1.5,
+    -4.8,
+    3.9
+   ],
+   "kind": "rain_muffled"
+  },
+  {
+   "id": "distribution_board",
+   "pos": [
+    7.4,
+    15.8,
+    1.2
+   ],
+   "kind": "electric_hum"
+  },
+  {
+   "id": "kitchen_hood",
+   "pos": [
+    15.2,
+    3.0,
+    2.0
+   ],
+   "kind": "hood_fan"
+  }
+ ],
+ "seat27_counter_visibility": {
+  "clear_rays": 0,
+  "total_rays": 90
+ }
+}

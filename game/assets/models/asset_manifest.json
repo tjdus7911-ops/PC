@@ -1,0 +1,2635 @@
+{
+ "pc_chair": {
+  "category": "hall",
+  "glb": "assets/models/hall/pc_chair.gltf",
+  "size": [
+   0.632,
+   0.679,
+   1.272
+  ],
+  "tris": 5308,
+  "materials": [
+   "plastic_black",
+   "plastic_grey",
+   "metal_dark",
+   "leather_black_worn"
+  ],
+  "desc": "가죽이 벗겨진 검은색 PC방 의자 (팔걸이, 5발 베이스, 캐스터).",
+  "interact": {
+   "name": "PC방 의자"
+  }
+ },
+ "pc_desk": {
+  "category": "hall",
+  "glb": "assets/models/hall/pc_desk.gltf",
+  "size": [
+   1.21,
+   0.71,
+   0.742
+  ],
+  "tris": 924,
+  "materials": [
+   "wood_laminate",
+   "plastic_black",
+   "metal_painted_grey",
+   "metal_dark"
+  ],
+  "desc": "좌석 1칸 책상 (라미네이트 상판, 철제 다리, 전면 가림판, 케이블 트레이).",
+  "interact": {
+   "name": "책상"
+  }
+ },
+ "partition_side": {
+  "category": "hall",
+  "glb": "assets/models/hall/partition_side.gltf",
+  "size": [
+   0.03,
+   0.59,
+   0.47
+  ],
+  "tris": 336,
+  "materials": [
+   "aluminium",
+   "acrylic_smoked"
+  ],
+  "desc": "좌석 사이 칸막이: 알루미늄 프레임 + 반투명 스모크 아크릴.",
+  "interact": {
+   "name": "칸막이"
+  }
+ },
+ "partition_front": {
+  "category": "hall",
+  "glb": "assets/models/hall/partition_front.gltf",
+  "size": [
+   1.2,
+   0.03,
+   0.55
+  ],
+  "tris": 444,
+  "materials": [
+   "aluminium",
+   "acrylic_smoked"
+  ],
+  "desc": "모니터 뒤 전면 칸막이 (좌석 폭 1.2m).",
+  "interact": {
+   "name": "칸막이"
+  }
+ },
+ "partition_tall": {
+  "category": "hall",
+  "glb": "assets/models/hall/partition_tall.gltf",
+  "size": [
+   1.24,
+   0.05,
+   1.73
+  ],
+  "tris": 552,
+  "materials": [
+   "formica_white",
+   "aluminium",
+   "glass_frosted"
+  ],
+  "desc": "27번 좌석 주변 시야 차단용 높은 칸막이 (불투명 하판 + 간유리).",
+  "interact": {
+   "name": "칸막이 (높음)"
+  }
+ },
+ "monitor_game1": {
+  "category": "hall",
+  "glb": "assets/models/hall/monitor_game1.gltf",
+  "size": [
+   0.575,
+   0.18,
+   0.46
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_game1",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "24인치 LCD 모니터 (게임 화면)",
+  "interact": {
+   "name": "모니터"
+  }
+ },
+ "monitor_game2": {
+  "category": "hall",
+  "glb": "assets/models/hall/monitor_game2.gltf",
+  "size": [
+   0.575,
+   0.18,
+   0.46
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_game2",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "24인치 LCD 모니터 (게임 화면)",
+  "interact": {
+   "name": "모니터"
+  }
+ },
+ "monitor_game3": {
+  "category": "hall",
+  "glb": "assets/models/hall/monitor_game3.gltf",
+  "size": [
+   0.575,
+   0.18,
+   0.46
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_game3",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "24인치 LCD 모니터 (게임 화면)",
+  "interact": {
+   "name": "모니터"
+  }
+ },
+ "monitor_game4": {
+  "category": "hall",
+  "glb": "assets/models/hall/monitor_game4.gltf",
+  "size": [
+   0.575,
+   0.18,
+   0.46
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_game4",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "24인치 LCD 모니터 (게임 화면)",
+  "interact": {
+   "name": "모니터"
+  }
+ },
+ "monitor_off": {
+  "category": "hall",
+  "glb": "assets/models/hall/monitor_off.gltf",
+  "size": [
+   0.575,
+   0.18,
+   0.46
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_off",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "꺼진 LCD 모니터.",
+  "interact": {
+   "name": "모니터"
+  }
+ },
+ "monitor_login": {
+  "category": "hall",
+  "glb": "assets/models/hall/monitor_login.gltf",
+  "size": [
+   0.575,
+   0.18,
+   0.46
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_login",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "로그인 대기 화면 모니터.",
+  "interact": {
+   "name": "모니터"
+  }
+ },
+ "pc_tower": {
+  "category": "hall",
+  "glb": "assets/models/hall/pc_tower.gltf",
+  "size": [
+   0.203,
+   0.462,
+   0.45
+  ],
+  "tris": 576,
+  "materials": [
+   "plastic_black",
+   "plastic_grey",
+   "matte_black",
+   "led_blue",
+   "rubber"
+  ],
+  "desc": "미들타워 본체: 전면 베젤, 전원 LED, 흡기 슬롯, 측면 패널.",
+  "interact": {
+   "name": "컴퓨터 본체"
+  }
+ },
+ "keyboard": {
+  "category": "hall",
+  "glb": "assets/models/hall/keyboard.gltf",
+  "size": [
+   0.44,
+   0.145,
+   0.03
+  ],
+  "tris": 9408,
+  "materials": [
+   "plastic_black",
+   "plastic_grey",
+   "led_green"
+  ],
+  "desc": "풀배열 키보드 (키캡 개별 형상).",
+  "interact": {
+   "name": "키보드"
+  }
+ },
+ "mouse": {
+  "category": "hall",
+  "glb": "assets/models/hall/mouse.gltf",
+  "size": [
+   0.072,
+   0.12,
+   0.041
+  ],
+  "tris": 1040,
+  "materials": [
+   "plastic_black",
+   "plastic_grey",
+   "rubber",
+   "matte_black"
+  ],
+  "desc": "게이밍 마우스 (뒤가 높은 곡면 쉘, 좌우 버튼, 휠, 측면 그립).",
+  "interact": {
+   "name": "마우스"
+  }
+ },
+ "mousepad": {
+  "category": "hall",
+  "glb": "assets/models/hall/mousepad.gltf",
+  "size": [
+   0.32,
+   0.26,
+   0.003
+  ],
+  "tris": 108,
+  "materials": [
+   "fabric_dark"
+  ],
+  "desc": "얼룩진 천 마우스패드.",
+  "interact": {}
+ },
+ "headset": {
+  "category": "hall",
+  "glb": "assets/models/hall/headset.gltf",
+  "size": [
+   0.215,
+   0.111,
+   0.296
+  ],
+  "tris": 1628,
+  "materials": [
+   "plastic_black",
+   "fabric_dark",
+   "aluminium",
+   "cable_black"
+  ],
+  "desc": "오버이어 헤드셋 (헤드밴드, 이어컵, 쿠션, 케이블).",
+  "interact": {
+   "name": "헤드셋"
+  }
+ },
+ "seat_plate": {
+  "category": "hall",
+  "glb": "assets/models/hall/seat_plate.gltf",
+  "size": [
+   0.16,
+   0.012,
+   0.08
+  ],
+  "tris": 108,
+  "materials": [
+   "plastic_black"
+  ],
+  "desc": "좌석 번호판 (양면, UV는 레벨에서 번호별 지정).",
+  "interact": {}
+ },
+ "multitap": {
+  "category": "hall",
+  "glb": "assets/models/hall/multitap.gltf",
+  "size": [
+   0.36,
+   0.06,
+   0.043
+  ],
+  "tris": 576,
+  "materials": [
+   "plastic_white",
+   "plastic_grey",
+   "led_red"
+  ],
+  "desc": "6구 멀티탭.",
+  "interact": {}
+ },
+ "trash_can": {
+  "category": "hall",
+  "glb": "assets/models/hall/trash_can.gltf",
+  "size": [
+   0.36,
+   0.36,
+   0.67
+  ],
+  "tris": 348,
+  "materials": [
+   "plastic_grey",
+   "plastic_black"
+  ],
+  "desc": "회전 뚜껑 플라스틱 쓰레기통.",
+  "interact": {
+   "name": "쓰레기통"
+  }
+ },
+ "fluorescent_light": {
+  "category": "hall",
+  "glb": "assets/models/hall/fluorescent_light.gltf",
+  "size": [
+   1.22,
+   0.32,
+   0.07
+  ],
+  "tris": 316,
+  "materials": [
+   "plastic_white",
+   "aluminium",
+   "fluorescent_tube"
+  ],
+  "desc": "천장 매입형 형광등 (2등식, 반사갓, 그릴).",
+  "interact": {}
+ },
+ "ceiling_vent": {
+  "category": "hall",
+  "glb": "assets/models/hall/ceiling_vent.gltf",
+  "size": [
+   0.6,
+   0.6,
+   0.059
+  ],
+  "tris": 540,
+  "materials": [
+   "plastic_white",
+   "plastic_beige"
+  ],
+  "desc": "천장 사각 디퓨저 (먼지 낀 루버).",
+  "interact": {}
+ },
+ "stand_aircon": {
+  "category": "hall",
+  "glb": "assets/models/hall/stand_aircon.gltf",
+  "size": [
+   0.5,
+   0.352,
+   1.78
+  ],
+  "tris": 560,
+  "materials": [
+   "plastic_white",
+   "plastic_grey",
+   "matte_black",
+   "led_seg"
+  ],
+  "desc": "낡은 스탠드형 에어컨 (전면 그릴, 표시창).",
+  "interact": {
+   "name": "스탠드 에어컨"
+  }
+ },
+ "wall_ac_indoor": {
+  "category": "hall",
+  "glb": "assets/models/hall/wall_ac_indoor.gltf",
+  "size": [
+   0.9,
+   0.273,
+   0.315
+  ],
+  "tris": 324,
+  "materials": [
+   "plastic_white",
+   "plastic_beige",
+   "matte_black"
+  ],
+  "desc": "벽걸이 에어컨 실내기.",
+  "interact": {}
+ },
+ "poster_frame": {
+  "category": "hall",
+  "glb": "assets/models/hall/poster_frame.gltf",
+  "size": [
+   0.5,
+   0.004,
+   0.7
+  ],
+  "tris": 12,
+  "materials": [
+   "paper_old"
+  ],
+  "desc": "게임 포스터용 얇은 판 (재질은 레벨에서 교체).",
+  "interact": {}
+ },
+ "floor_can": {
+  "category": "hall",
+  "glb": "assets/models/hall/floor_can.gltf",
+  "size": [
+   0.123,
+   0.138,
+   0.066
+  ],
+  "tris": 76,
+  "materials": [
+   "pkg_can_cola",
+   "aluminium"
+  ],
+  "desc": "바닥에 떨어진 찌그러진 음료 캔.",
+  "interact": {
+   "name": "음료 캔"
+  }
+ },
+ "tissue_crumpled": {
+  "category": "hall",
+  "glb": "assets/models/hall/tissue_crumpled.gltf",
+  "size": [
+   0.061,
+   0.065,
+   0.062
+  ],
+  "tris": 100,
+  "materials": [
+   "plastic_white"
+  ],
+  "desc": "구겨진 휴지 뭉치.",
+  "interact": {}
+ },
+ "column": {
+  "category": "hall",
+  "glb": "assets/models/hall/column.gltf",
+  "size": [
+   0.474,
+   0.474,
+   2.6
+  ],
+  "tris": 168,
+  "materials": [
+   "concrete",
+   "aluminium",
+   "plastic_black"
+  ],
+  "desc": "콘크리트 기둥 (모서리 보호대, 하단 걸레받이).",
+  "interact": {
+   "name": "콘크리트 기둥"
+  }
+ },
+ "counter_desk": {
+  "category": "counter",
+  "glb": "assets/models/counter/counter_desk.gltf",
+  "size": [
+   4.84,
+   0.65,
+   1.055
+  ],
+  "tris": 420,
+  "materials": [
+   "plastic_black",
+   "aluminium",
+   "wood_laminate",
+   "formica_white",
+   "led_white_dim"
+  ],
+  "desc": "4.8m 카운터: 손님 쪽 높은 선반, 직원 쪽 작업대, 하부 수납.",
+  "interact": {
+   "name": "카운터"
+  }
+ },
+ "admin_monitor": {
+  "category": "counter",
+  "glb": "assets/models/counter/admin_monitor.gltf",
+  "size": [
+   0.575,
+   0.18,
+   0.46
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_counter",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "카운터 관리 프로그램 모니터.",
+  "interact": {
+   "name": "관리 PC 모니터"
+  }
+ },
+ "cctv_monitor": {
+  "category": "counter",
+  "glb": "assets/models/counter/cctv_monitor.gltf",
+  "size": [
+   0.41,
+   0.18,
+   0.445
+  ],
+  "tris": 538,
+  "materials": [
+   "plastic_black",
+   "screen_cctv",
+   "led_green",
+   "plastic_grey"
+  ],
+  "desc": "4분할 CCTV 모니터 (구형 4:3).",
+  "interact": {
+   "name": "CCTV 모니터"
+  }
+ },
+ "desk_phone": {
+  "category": "counter",
+  "glb": "assets/models/counter/desk_phone.gltf",
+  "size": [
+   0.21,
+   0.343,
+   0.095
+  ],
+  "tris": 3228,
+  "materials": [
+   "plastic_beige",
+   "plastic_white",
+   "lcd_green"
+  ],
+  "desc": "사무용 유선전화 (수화기, 꼬인 코드, 키패드, 단축버튼).",
+  "interact": {
+   "name": "유선전화"
+  }
+ },
+ "receipt_printer": {
+  "category": "counter",
+  "glb": "assets/models/counter/receipt_printer.gltf",
+  "size": [
+   0.14,
+   0.193,
+   0.193
+  ],
+  "tris": 332,
+  "materials": [
+   "plastic_grey",
+   "plastic_black",
+   "matte_black",
+   "paper_old",
+   "led_green"
+  ],
+  "desc": "감열식 영수증 프린터 (용지 출력).",
+  "interact": {
+   "name": "영수증 프린터"
+  }
+ },
+ "calculator": {
+  "category": "counter",
+  "glb": "assets/models/counter/calculator.gltf",
+  "size": [
+   0.13,
+   0.18,
+   0.035
+  ],
+  "tris": 2280,
+  "materials": [
+   "plastic_grey",
+   "lcd_grey",
+   "plastic_black"
+  ],
+  "desc": "탁상용 계산기.",
+  "interact": {
+   "name": "계산기"
+  }
+ },
+ "work_notebook": {
+  "category": "counter",
+  "glb": "assets/models/counter/work_notebook.gltf",
+  "size": [
+   0.159,
+   0.21,
+   0.018
+  ],
+  "tris": 72,
+  "materials": [
+   "notebook_cover",
+   "paper_old"
+  ],
+  "desc": "업무수첩 (닫힌 상태, 표지 데칼, 손때 묻은 종이).",
+  "interact": {
+   "name": "업무수첩"
+  }
+ },
+ "ballpen": {
+  "category": "counter",
+  "glb": "assets/models/counter/ballpen.gltf",
+  "size": [
+   0.008,
+   0.16,
+   0.008
+  ],
+  "tris": 56,
+  "materials": [
+   "plastic_white",
+   "fabric_blue"
+  ],
+  "desc": "볼펜.",
+  "interact": {
+   "name": "볼펜"
+  }
+ },
+ "drawer_unit": {
+  "category": "counter",
+  "glb": "assets/models/counter/drawer_unit.gltf",
+  "size": [
+   0.4,
+   0.528,
+   0.62
+  ],
+  "tris": 968,
+  "materials": [
+   "metal_painted_grey",
+   "aluminium",
+   "paper_old",
+   "rubber"
+  ],
+  "desc": "3단 철제 서랍장 (손잡이, 라벨 홀더).",
+  "interact": {
+   "name": "서랍"
+  }
+ },
+ "snack_rack": {
+  "category": "counter",
+  "glb": "assets/models/counter/snack_rack.gltf",
+  "size": [
+   0.925,
+   0.405,
+   1.35
+  ],
+  "tris": 6112,
+  "materials": [
+   "aluminium",
+   "metal_painted_grey",
+   "pk_fries",
+   "pk_nug",
+   "pk_ramen",
+   "pk_buldak",
+   "pk_jjapa"
+  ],
+  "desc": "3단 철제 과자 진열대 (봉지과자·컵라면 진열).",
+  "interact": {
+   "name": "과자 진열대"
+  }
+ },
+ "drink_fridge": {
+  "category": "counter",
+  "glb": "assets/models/counter/drink_fridge.gltf",
+  "size": [
+   0.62,
+   0.685,
+   1.85
+  ],
+  "tris": 2564,
+  "materials": [
+   "plastic_white",
+   "fridge_header",
+   "plastic_black",
+   "glass_clear",
+   "aluminium",
+   "fluorescent_tube",
+   "pk_cola",
+   "pk_cider",
+   "pet_bottle",
+   "plastic_grey"
+  ],
+  "desc": "유리문 음료 냉장고 (내부 조명, 캔·페트병 진열).",
+  "interact": {
+   "name": "음료 냉장고"
+  }
+ },
+ "wall_clock": {
+  "category": "counter",
+  "glb": "assets/models/counter/wall_clock.gltf",
+  "size": [
+   0.32,
+   0.054,
+   0.32
+  ],
+  "tris": 396,
+  "materials": [
+   "plastic_black",
+   "clock_face",
+   "glass_clear",
+   "matte_black"
+  ],
+  "desc": "벽시계 (문자판 데칼, 시침·분침).",
+  "interact": {
+   "name": "벽시계"
+  }
+ },
+ "wall_calendar": {
+  "category": "counter",
+  "glb": "assets/models/counter/wall_calendar.gltf",
+  "size": [
+   0.3,
+   0.0,
+   0.4
+  ],
+  "tris": 2,
+  "materials": [
+   "calendar"
+  ],
+  "desc": "벽걸이 달력 (2026년 11월).",
+  "interact": {}
+ },
+ "menu_board": {
+  "category": "counter",
+  "glb": "assets/models/counter/menu_board.gltf",
+  "size": [
+   1.6,
+   0.082,
+   1.0
+  ],
+  "tris": 110,
+  "materials": [
+   "plastic_black",
+   "menu_board"
+  ],
+  "desc": "카운터 상단 라이트박스 메뉴판.",
+  "interact": {
+   "name": "메뉴판"
+  }
+ },
+ "money_tray": {
+  "category": "counter",
+  "glb": "assets/models/counter/money_tray.gltf",
+  "size": [
+   0.4,
+   0.42,
+   0.1
+  ],
+  "tris": 192,
+  "materials": [
+   "plastic_black",
+   "won_bills"
+  ],
+  "desc": "현금 트레이 (금고 서랍).",
+  "interact": {}
+ },
+ "sink_unit": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/sink_unit.gltf",
+  "size": [
+   1.2,
+   0.6,
+   1.252
+  ],
+  "tris": 996,
+  "materials": [
+   "stainless",
+   "metal_dark",
+   "sponge",
+   "scrub_green"
+  ],
+  "desc": "스테인리스 싱크대 (개수대 1조, 수전, 배수구, 수세미).",
+  "interact": {
+   "name": "싱크대"
+  }
+ },
+ "ramen_cooker": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/ramen_cooker.gltf",
+  "size": [
+   0.62,
+   0.48,
+   1.0
+  ],
+  "tris": 1660,
+  "materials": [
+   "cooker_red",
+   "matte_black",
+   "ring_grey",
+   "plastic_white",
+   "btn_(0.9, 0.2, 0.2)",
+   "btn_(0.95, 0.7, 0.2)",
+   "btn_(0.2, 0.5, 0.9)",
+   "btn_(0.3, 0.75, 0.3)",
+   "lcd_blue",
+   "stainless",
+   "tank_clear"
+  ],
+  "desc": "PC방 라면 조리기 (2구 인덕션, 자동 급수, 버튼 패널).",
+  "interact": {
+   "name": "라면 조리기"
+  }
+ },
+ "induction": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/induction.gltf",
+  "size": [
+   0.29,
+   0.36,
+   0.067
+  ],
+  "tris": 540,
+  "materials": [
+   "plastic_black",
+   "ceran",
+   "ring_grey",
+   "plastic_grey",
+   "led_red_seg",
+   "plastic_white"
+  ],
+  "desc": "1구 휴대용 인덕션 (검은 상판, 터치 버튼).",
+  "interact": {
+   "name": "인덕션"
+  }
+ },
+ "ramen_pot": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/ramen_pot.gltf",
+  "size": [
+   0.282,
+   0.2,
+   0.101
+  ],
+  "tris": 720,
+  "materials": [
+   "yangeun",
+   "plastic_black"
+  ],
+  "desc": "양은 라면 냄비 (손잡이 2개, 찌그러짐).",
+  "interact": {
+   "name": "냄비"
+  }
+ },
+ "frying_pan": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/frying_pan.gltf",
+  "size": [
+   0.25,
+   0.444,
+   0.059
+  ],
+  "tris": 492,
+  "materials": [
+   "pan_coat",
+   "plastic_black"
+  ],
+  "desc": "코팅 벗겨진 프라이팬.",
+  "interact": {
+   "name": "프라이팬"
+  }
+ },
+ "microwave": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/microwave.gltf",
+  "size": [
+   0.48,
+   0.393,
+   0.28
+  ],
+  "tris": 480,
+  "materials": [
+   "plastic_white",
+   "plastic_grey",
+   "mw_window",
+   "plastic_black",
+   "led_green_seg"
+  ],
+  "desc": "전자레인지 (유리창 도어, 다이얼, 회전 접시).",
+  "interact": {
+   "name": "전자레인지"
+  }
+ },
+ "deep_fryer": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/deep_fryer.gltf",
+  "size": [
+   0.3,
+   0.485,
+   0.442
+  ],
+  "tris": 420,
+  "materials": [
+   "stainless",
+   "fry_oil",
+   "plastic_black",
+   "led_red",
+   "basket_wire"
+  ],
+  "desc": "업소용 전기 튀김기 (기름통, 바스켓, 온도조절).",
+  "interact": {
+   "name": "튀김기"
+  }
+ },
+ "fridge": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/fridge.gltf",
+  "size": [
+   0.7,
+   0.76,
+   1.91
+  ],
+  "tris": 752,
+  "materials": [
+   "stainless",
+   "rubber",
+   "aluminium",
+   "led_red_seg"
+  ],
+  "desc": "업소용 스테인리스 냉장고 (상하 2도어).",
+  "interact": {
+   "name": "냉장고"
+  }
+ },
+ "freezer": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/freezer.gltf",
+  "size": [
+   0.65,
+   0.76,
+   1.91
+  ],
+  "tris": 752,
+  "materials": [
+   "stainless",
+   "rubber",
+   "aluminium",
+   "led_red_seg"
+  ],
+  "desc": "업소용 냉동고 (상하 2도어, 성에).",
+  "interact": {
+   "name": "냉동고"
+  }
+ },
+ "ice_maker": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/ice_maker.gltf",
+  "size": [
+   0.5,
+   0.635,
+   0.87
+  ],
+  "tris": 504,
+  "materials": [
+   "stainless",
+   "aluminium",
+   "metal_dark",
+   "plastic_black",
+   "led_green"
+  ],
+  "desc": "언더카운터 제빙기 (얼음 투입구 도어, 스쿱).",
+  "interact": {
+   "name": "제빙기"
+  }
+ },
+ "coffee_machine": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/coffee_machine.gltf",
+  "size": [
+   0.3,
+   0.47,
+   0.53
+  ],
+  "tris": 768,
+  "materials": [
+   "plastic_black",
+   "hopper",
+   "aluminium",
+   "stainless",
+   "metal_dark",
+   "lcd_blue",
+   "plastic_white"
+  ],
+  "desc": "전자동 커피머신 (원두 호퍼, 추출구, 드립 트레이, 버튼).",
+  "interact": {
+   "name": "커피머신"
+  }
+ },
+ "steel_shelf": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/steel_shelf.gltf",
+  "size": [
+   0.9,
+   0.46,
+   1.8
+  ],
+  "tris": 656,
+  "materials": [
+   "stainless"
+  ],
+  "desc": "4단 스테인리스 선반 (주방·창고 공용).",
+  "interact": {
+   "name": "식재료 선반"
+  }
+ },
+ "prep_table": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/prep_table.gltf",
+  "size": [
+   1.4,
+   0.7,
+   0.88
+  ],
+  "tris": 404,
+  "materials": [
+   "stainless",
+   "cutting_board"
+  ],
+  "desc": "중앙 스테인리스 작업대 (하부 선반, 도마).",
+  "interact": {
+   "name": "조리대"
+  }
+ },
+ "serving_tray": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/serving_tray.gltf",
+  "size": [
+   0.422,
+   0.322,
+   0.025
+  ],
+  "tris": 732,
+  "materials": [
+   "tray_brown"
+  ],
+  "desc": "갈색 플라스틱 배달 쟁반.",
+  "interact": {
+   "name": "쟁반"
+  }
+ },
+ "ramen_bowl": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/ramen_bowl.gltf",
+  "size": [
+   0.2,
+   0.2,
+   0.082
+  ],
+  "tris": 512,
+  "materials": [
+   "melamine_white"
+  ],
+  "desc": "멜라민 라면 그릇.",
+  "interact": {
+   "name": "그릇"
+  }
+ },
+ "plate": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/plate.gltf",
+  "size": [
+   0.248,
+   0.248,
+   0.026
+  ],
+  "tris": 448,
+  "materials": [
+   "melamine_white"
+  ],
+  "desc": "덮밥·볶음밥용 접시.",
+  "interact": {
+   "name": "접시"
+  }
+ },
+ "plastic_cup": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/plastic_cup.gltf",
+  "size": [
+   0.094,
+   0.094,
+   0.132
+  ],
+  "tris": 288,
+  "materials": [
+   "cup_clear"
+  ],
+  "desc": "일회용 투명 컵 (빈 컵).",
+  "interact": {
+   "name": "플라스틱 컵"
+  }
+ },
+ "ladle": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/ladle.gltf",
+  "size": [
+   0.301,
+   0.08,
+   0.135
+  ],
+  "tris": 392,
+  "materials": [
+   "stainless"
+  ],
+  "desc": "국자.",
+  "interact": {
+   "name": "국자"
+  }
+ },
+ "chopsticks": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/chopsticks.gltf",
+  "size": [
+   0.018,
+   0.21,
+   0.006
+  ],
+  "tris": 56,
+  "materials": [
+   "stainless"
+  ],
+  "desc": "스테인리스 젓가락 한 벌.",
+  "interact": {
+   "name": "젓가락"
+  }
+ },
+ "cooking_manual": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/cooking_manual.gltf",
+  "size": [
+   0.92,
+   0.027,
+   0.66
+  ],
+  "tris": 110,
+  "materials": [
+   "frame_brown",
+   "cooking_manual"
+  ],
+  "desc": "주방 벽면 조리 매뉴얼 (코팅 종이 + 나무 액자).",
+  "interact": {
+   "name": "조리 매뉴얼"
+  }
+ },
+ "kitchen_ticket_rail": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/kitchen_ticket_rail.gltf",
+  "size": [
+   0.96,
+   0.06,
+   0.17
+  ],
+  "tris": 252,
+  "materials": [
+   "stainless",
+   "plastic_white",
+   "paper_old"
+  ],
+  "desc": "주문서 꽂이 레일 + 주방 주문 알림 스피커.",
+  "interact": {
+   "name": "주문 벨 프린터"
+  }
+ },
+ "exhaust_hood": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/exhaust_hood.gltf",
+  "size": [
+   1.4,
+   0.55,
+   0.3
+  ],
+  "tris": 24,
+  "materials": [
+   "stainless",
+   "grease_filter"
+  ],
+  "desc": "조리기 위 후드.",
+  "interact": {}
+ },
+ "ingr_ramen_noodle": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_ramen_noodle.gltf",
+  "size": [
+   0.11,
+   0.11,
+   0.04
+  ],
+  "tris": 192,
+  "materials": [
+   "food_noodle_dry"
+  ],
+  "desc": "라면 사리 (건면 블록, 꼬불꼬불 표면).",
+  "interact": {
+   "name": "라면 사리",
+   "item": "noodle_raw"
+  }
+ },
+ "ingr_ramen_pack": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_ramen_pack.gltf",
+  "size": [
+   0.17,
+   0.13,
+   0.045
+  ],
+  "tris": 188,
+  "materials": [
+   "pkg_pkg_ramen"
+  ],
+  "desc": "얼큰라면 봉지 (포장).",
+  "interact": {
+   "name": "라면 봉지",
+   "item": "ramen_pack"
+  }
+ },
+ "ingr_soup_packet": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_soup_packet.gltf",
+  "size": [
+   0.06,
+   0.08,
+   0.006
+  ],
+  "tris": 108,
+  "materials": [
+   "pkg_pkg_soup"
+  ],
+  "desc": "분말 스프 봉지.",
+  "interact": {
+   "name": "라면 스프",
+   "item": "soup_packet"
+  }
+ },
+ "ingr_egg": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_egg.gltf",
+  "size": [
+   0.044,
+   0.044,
+   0.056
+  ],
+  "tris": 440,
+  "materials": [
+   "food_egg_shell"
+  ],
+  "desc": "생계란 (달걀형).",
+  "interact": {
+   "name": "계란",
+   "item": "egg_raw"
+  }
+ },
+ "ingr_egg_tray": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_egg_tray.gltf",
+  "size": [
+   0.3,
+   0.3,
+   0.073
+  ],
+  "tris": 3048,
+  "materials": [
+   "pulp_tray",
+   "food_egg_shell"
+  ],
+  "desc": "계란판 (30구 중 일부).",
+  "interact": {
+   "name": "계란판",
+   "item": "egg_tray"
+  }
+ },
+ "ingr_cheese": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_cheese.gltf",
+  "size": [
+   0.09,
+   0.09,
+   0.004
+  ],
+  "tris": 24,
+  "materials": [
+   "food_cheese",
+   "wrap_film"
+  ],
+  "desc": "슬라이스 치즈 1장 (비닐 포장).",
+  "interact": {
+   "name": "치즈",
+   "item": "cheese"
+  }
+ },
+ "ingr_green_onion": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_green_onion.gltf",
+  "size": [
+   0.13,
+   0.13,
+   0.06
+  ],
+  "tris": 1320,
+  "materials": [
+   "tub_clear",
+   "food_green_onion"
+  ],
+  "desc": "송송 썬 대파 통 (반찬통).",
+  "interact": {
+   "name": "대파",
+   "item": "green_onion"
+  }
+ },
+ "ingr_dumpling": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_dumpling.gltf",
+  "size": [
+   0.075,
+   0.048,
+   0.039
+  ],
+  "tris": 288,
+  "materials": [
+   "food_dumpling"
+  ],
+  "desc": "냉동 고기만두 1개 (주름).",
+  "interact": {
+   "name": "만두",
+   "item": "dumpling"
+  }
+ },
+ "ingr_kimchi": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_kimchi.gltf",
+  "size": [
+   0.205,
+   0.145,
+   0.115
+  ],
+  "tris": 408,
+  "materials": [
+   "tub_clear",
+   "food_kimchi",
+   "lid_red"
+  ],
+  "desc": "김치 통 (반쯤 찬 투명 용기).",
+  "interact": {
+   "name": "김치",
+   "item": "kimchi"
+  }
+ },
+ "ingr_rice": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_rice.gltf",
+  "size": [
+   0.13,
+   0.12,
+   0.051
+  ],
+  "tris": 344,
+  "materials": [
+   "pp_white",
+   "food_rice",
+   "film_print"
+  ],
+  "desc": "즉석밥 용기 (뚜껑 반쯤 벗김).",
+  "interact": {
+   "name": "공깃밥",
+   "item": "rice"
+  }
+ },
+ "ingr_spam": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_spam.gltf",
+  "size": [
+   0.1,
+   0.06,
+   0.058
+  ],
+  "tris": 296,
+  "materials": [
+   "pkg_can_spam",
+   "aluminium"
+  ],
+  "desc": "런천미트 캔 (따지 않은 상태).",
+  "interact": {
+   "name": "스팸",
+   "item": "spam"
+  }
+ },
+ "ingr_spam_slice": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_spam_slice.gltf",
+  "size": [
+   0.043,
+   0.043,
+   0.012
+  ],
+  "tris": 432,
+  "materials": [
+   "food_spam"
+  ],
+  "desc": "스팸 깍둑썰기 4조각.",
+  "interact": {
+   "name": "스팸 조각",
+   "item": "spam_slice"
+  }
+ },
+ "ingr_sauce": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_sauce.gltf",
+  "size": [
+   0.064,
+   0.064,
+   0.2
+  ],
+  "tris": 340,
+  "materials": [
+   "pe_white",
+   "cap_red",
+   "pkg_bottle_sauce"
+  ],
+  "desc": "마요네즈 소스통 (튜브형).",
+  "interact": {
+   "name": "마요 소스",
+   "item": "sauce_mayo"
+  }
+ },
+ "ingr_tteok": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_tteok.gltf",
+  "size": [
+   0.112,
+   0.077,
+   0.014
+  ],
+  "tris": 324,
+  "materials": [
+   "food_tteok"
+  ],
+  "desc": "떡볶이떡 한 줌 (원통형 쌀떡).",
+  "interact": {
+   "name": "떡",
+   "item": "tteok"
+  }
+ },
+ "ingr_fishcake": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_fishcake.gltf",
+  "size": [
+   0.137,
+   0.102,
+   0.008
+  ],
+  "tris": 216,
+  "materials": [
+   "food_fishcake"
+  ],
+  "desc": "사각 어묵 2장.",
+  "interact": {
+   "name": "어묵",
+   "item": "fishcake"
+  }
+ },
+ "ingr_fries_frozen": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_fries_frozen.gltf",
+  "size": [
+   0.2,
+   0.07,
+   0.28
+  ],
+  "tris": 188,
+  "materials": [
+   "pkg_bag_fries"
+  ],
+  "desc": "냉동 감자튀김 봉지.",
+  "interact": {
+   "name": "냉동 감자튀김",
+   "item": "fries_frozen"
+  }
+ },
+ "ingr_nugget_frozen": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_nugget_frozen.gltf",
+  "size": [
+   0.2,
+   0.07,
+   0.28
+  ],
+  "tris": 188,
+  "materials": [
+   "pkg_bag_nugget"
+  ],
+  "desc": "냉동 치킨너겟 봉지.",
+  "interact": {
+   "name": "냉동 너겟",
+   "item": "nugget_frozen"
+  }
+ },
+ "ingr_hotdog_frozen": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_hotdog_frozen.gltf",
+  "size": [
+   0.06,
+   0.248,
+   0.06
+  ],
+  "tris": 316,
+  "materials": [
+   "food_frozen_raw",
+   "wood_stick"
+  ],
+  "desc": "냉동 모짜 핫도그 (막대, 서리).",
+  "interact": {
+   "name": "냉동 핫도그",
+   "item": "hotdog_frozen"
+  }
+ },
+ "ingr_soda_can": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_soda_can.gltf",
+  "size": [
+   0.066,
+   0.066,
+   0.124
+  ],
+  "tris": 244,
+  "materials": [
+   "pkg_can_cola",
+   "aluminium"
+  ],
+  "desc": "콜라 캔 355ml.",
+  "interact": {
+   "name": "콜라",
+   "item": "soda_can"
+  }
+ },
+ "ingr_ice_scoop": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_ice_scoop.gltf",
+  "size": [
+   0.09,
+   0.146,
+   0.09
+  ],
+  "tris": 736,
+  "materials": [
+   "aluminium",
+   "plastic_black",
+   "ice"
+  ],
+  "desc": "얼음 스쿱 (얼음 몇 조각).",
+  "interact": {
+   "name": "얼음",
+   "item": "ice"
+  }
+ },
+ "ingr_coffee": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_coffee.gltf",
+  "size": [
+   0.15,
+   0.08,
+   0.24
+  ],
+  "tris": 188,
+  "materials": [
+   "pkg_bag_coffee"
+  ],
+  "desc": "원두 봉투.",
+  "interact": {
+   "name": "원두커피",
+   "item": "coffee_beans"
+  }
+ },
+ "ingr_icetea_powder": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_icetea_powder.gltf",
+  "size": [
+   0.12,
+   0.08,
+   0.17
+  ],
+  "tris": 108,
+  "materials": [
+   "pkg_box_icetea"
+  ],
+  "desc": "복숭아 아이스티 분말 박스.",
+  "interact": {
+   "name": "아이스티 분말",
+   "item": "icetea_powder"
+  }
+ },
+ "state_noodle_cooked": {
+  "category": "food",
+  "glb": "assets/models/food/state_noodle_cooked.gltf",
+  "size": [
+   0.129,
+   0.135,
+   0.022
+  ],
+  "tris": 10800,
+  "materials": [
+   "food_noodle_cooked"
+  ],
+  "desc": "조리 상태: 익은 면 (풀어진 면발).",
+  "interact": {
+   "name": "익은 면",
+   "item": "noodle_cooked"
+  }
+ },
+ "state_egg_cooked": {
+  "category": "food",
+  "glb": "assets/models/food/state_egg_cooked.gltf",
+  "size": [
+   0.1,
+   0.1,
+   0.02
+  ],
+  "tris": 288,
+  "materials": [
+   "fried_egg",
+   "yolk"
+  ],
+  "desc": "조리 상태: 익은 계란 (프라이/수란).",
+  "interact": {
+   "name": "반숙 계란",
+   "item": "egg_cooked"
+  }
+ },
+ "dish_egg_ramen": {
+  "category": "food",
+  "glb": "assets/models/food/dish_egg_ramen.gltf",
+  "size": [
+   0.2,
+   0.2,
+   0.082
+  ],
+  "tris": 10864,
+  "materials": [
+   "melamine_white",
+   "food_broth",
+   "food_noodle_cooked",
+   "egg_white",
+   "yolk",
+   "food_green_onion"
+  ],
+  "desc": "완성: 계란라면 (그릇 + 국물 + 면 + 계란 + 대파).",
+  "interact": {
+   "name": "계란라면",
+   "item": "dish_egg_ramen"
+  }
+ },
+ "dish_jjapaghetti": {
+  "category": "food",
+  "glb": "assets/models/food/dish_jjapaghetti.gltf",
+  "size": [
+   0.2,
+   0.2,
+   0.082
+  ],
+  "tris": 14912,
+  "materials": [
+   "melamine_white",
+   "food_jjajang_noodle"
+  ],
+  "desc": "완성: 짜파게티.",
+  "interact": {
+   "name": "짜파게티",
+   "item": "dish_jjapaghetti"
+  }
+ },
+ "dish_buldak": {
+  "category": "food",
+  "glb": "assets/models/food/dish_buldak.gltf",
+  "size": [
+   0.2,
+   0.2,
+   0.082
+  ],
+  "tris": 15020,
+  "materials": [
+   "melamine_white",
+   "food_buldak_noodle",
+   "food_cheese"
+  ],
+  "desc": "완성: 치즈 불닭볶음면.",
+  "interact": {
+   "name": "치즈 불닭볶음면",
+   "item": "dish_buldak"
+  }
+ },
+ "dish_kimchi_rice": {
+  "category": "food",
+  "glb": "assets/models/food/dish_kimchi_rice.gltf",
+  "size": [
+   0.248,
+   0.248,
+   0.084
+  ],
+  "tris": 1096,
+  "materials": [
+   "melamine_white",
+   "food_kimchi_rice",
+   "fried_egg",
+   "yolk"
+  ],
+  "desc": "완성: 김치볶음밥 + 계란 프라이.",
+  "interact": {
+   "name": "김치볶음밥",
+   "item": "dish_kimchi_rice"
+  }
+ },
+ "dish_spam_mayo": {
+  "category": "food",
+  "glb": "assets/models/food/dish_spam_mayo.gltf",
+  "size": [
+   0.2,
+   0.2,
+   0.085
+  ],
+  "tris": 2408,
+  "materials": [
+   "melamine_white",
+   "food_rice",
+   "food_spam",
+   "scrambled",
+   "mayo"
+  ],
+  "desc": "완성: 스팸마요덮밥.",
+  "interact": {
+   "name": "스팸마요덮밥",
+   "item": "dish_spam_mayo"
+  }
+ },
+ "dish_tteokbokki": {
+  "category": "food",
+  "glb": "assets/models/food/dish_tteokbokki.gltf",
+  "size": [
+   0.248,
+   0.248,
+   0.033
+  ],
+  "tris": 984,
+  "materials": [
+   "melamine_white",
+   "food_tteokbokki_sauce",
+   "food_tteok",
+   "food_fishcake"
+  ],
+  "desc": "완성: 떡볶이.",
+  "interact": {
+   "name": "떡볶이",
+   "item": "dish_tteokbokki"
+  }
+ },
+ "dish_fries_nugget": {
+  "category": "food",
+  "glb": "assets/models/food/dish_fries_nugget.gltf",
+  "size": [
+   0.248,
+   0.248,
+   0.051
+  ],
+  "tris": 1316,
+  "materials": [
+   "melamine_white",
+   "food_fried_golden",
+   "cup_white",
+   "food_ketchup"
+  ],
+  "desc": "완성(가열): 감자튀김 + 너겟 + 소스.",
+  "interact": {
+   "name": "감자튀김·너겟",
+   "item": "dish_fries_nugget"
+  }
+ },
+ "dish_hotdog": {
+  "category": "food",
+  "glb": "assets/models/food/dish_hotdog.gltf",
+  "size": [
+   0.09,
+   0.26,
+   0.069
+  ],
+  "tris": 712,
+  "materials": [
+   "paper_old",
+   "food_fried_golden",
+   "wood_stick",
+   "food_ketchup"
+  ],
+  "desc": "완성(가열): 핫도그 + 케첩.",
+  "interact": {
+   "name": "핫도그",
+   "item": "dish_hotdog"
+  }
+ },
+ "state_cup_ice": {
+  "category": "food",
+  "glb": "assets/models/food/state_cup_ice.gltf",
+  "size": [
+   0.094,
+   0.094,
+   0.132
+  ],
+  "tris": 936,
+  "materials": [
+   "cup_clear",
+   "ice"
+  ],
+  "desc": "조리 상태: 빈 컵 → 얼음 컵.",
+  "interact": {
+   "name": "얼음 컵",
+   "item": "cup_ice"
+  }
+ },
+ "drink_americano": {
+  "category": "food",
+  "glb": "assets/models/food/drink_americano.gltf",
+  "size": [
+   0.094,
+   0.094,
+   0.132
+  ],
+  "tris": 1056,
+  "materials": [
+   "cup_clear",
+   "americano",
+   "ice"
+  ],
+  "desc": "완성: 아이스 아메리카노.",
+  "interact": {
+   "name": "아이스 아메리카노",
+   "item": "drink_americano"
+  }
+ },
+ "drink_icetea": {
+  "category": "food",
+  "glb": "assets/models/food/drink_icetea.gltf",
+  "size": [
+   0.094,
+   0.094,
+   0.132
+  ],
+  "tris": 1056,
+  "materials": [
+   "cup_clear",
+   "icetea_liq",
+   "ice"
+  ],
+  "desc": "완성: 복숭아 아이스티.",
+  "interact": {
+   "name": "복숭아 아이스티",
+   "item": "drink_icetea"
+  }
+ },
+ "dish_ramen_set": {
+  "category": "food",
+  "glb": "assets/models/food/dish_ramen_set.gltf",
+  "size": [
+   0.345,
+   0.235,
+   0.083
+  ],
+  "tris": 11648,
+  "materials": [
+   "melamine_white",
+   "food_broth",
+   "food_noodle_cooked",
+   "egg_white",
+   "yolk",
+   "food_green_onion",
+   "food_rice",
+   "food_kimchi"
+  ],
+  "desc": "완성: 라면 정식 (계란라면 + 공깃밥 + 김치).",
+  "interact": {
+   "name": "라면 정식",
+   "item": "dish_ramen_set"
+  }
+ },
+ "state_pot_boiling": {
+  "category": "food",
+  "glb": "assets/models/food/state_pot_boiling.gltf",
+  "size": [
+   0.282,
+   0.2,
+   0.101
+  ],
+  "tris": 9148,
+  "materials": [
+   "yangeun",
+   "plastic_black",
+   "food_broth",
+   "water",
+   "food_noodle_cooked"
+  ],
+  "desc": "조리 상태: 냄비 속 끓는 물 + 면 (수증기는 게임에서 파티클).",
+  "interact": {
+   "name": "끓는 냄비",
+   "item": "pot_boiling"
+  }
+ },
+ "wash_basin": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/wash_basin.gltf",
+  "size": [
+   0.55,
+   0.428,
+   0.76
+  ],
+  "tris": 848,
+  "materials": [
+   "ceramic_stained",
+   "stainless",
+   "rust_stain"
+  ],
+  "desc": "벽걸이 도기 세면대 (물때, 수전, 배수 트랩).",
+  "interact": {
+   "name": "세면대"
+  }
+ },
+ "mirror": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/mirror.gltf",
+  "size": [
+   0.62,
+   0.024,
+   0.82
+  ],
+  "tris": 122,
+  "materials": [
+   "aluminium",
+   "mirror",
+   "mirror_rot"
+  ],
+  "desc": "화장실 거울 (실제 반사 재질, 가장자리 산화).",
+  "interact": {
+   "name": "거울"
+  }
+ },
+ "toilet": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/toilet.gltf",
+  "size": [
+   0.44,
+   0.646,
+   0.814
+  ],
+  "tris": 1264,
+  "materials": [
+   "ceramic_stained",
+   "seat_white",
+   "stainless"
+  ],
+  "desc": "양변기 (물탱크, 시트, 커버).",
+  "interact": {
+   "name": "변기"
+  }
+ },
+ "toilet_stall": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/toilet_stall.gltf",
+  "size": [
+   0.92,
+   1.822,
+   2.04
+  ],
+  "tris": 312,
+  "materials": [
+   "stall_panel",
+   "stainless",
+   "aluminium",
+   "pen_marks"
+  ],
+  "desc": "화장실 칸막이 1칸 (측판, 반쯤 열린 문, 경첩, 잠금장치). 폭 0.9m, 깊이 1.4m.",
+  "interact": {
+   "name": "화장실 칸"
+  }
+ },
+ "toilet_bin": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/toilet_bin.gltf",
+  "size": [
+   0.254,
+   0.297,
+   0.37
+  ],
+  "tris": 348,
+  "materials": [
+   "stainless",
+   "plastic_black"
+  ],
+  "desc": "화장실 페달 휴지통.",
+  "interact": {
+   "name": "휴지통"
+  }
+ },
+ "standing_ashtray": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/standing_ashtray.gltf",
+  "size": [
+   0.32,
+   0.32,
+   0.841
+  ],
+  "tris": 704,
+  "materials": [
+   "plastic_black",
+   "metal_dark",
+   "stainless",
+   "ash_sand",
+   "butt"
+  ],
+  "desc": "흡연실 스탠드 재떨이 (원통 + 상부 모래 접시, 꽁초).",
+  "interact": {
+   "name": "재떨이"
+  }
+ },
+ "exhaust_fan": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/exhaust_fan.gltf",
+  "size": [
+   0.32,
+   0.126,
+   0.32
+  ],
+  "tris": 336,
+  "materials": [
+   "plastic_beige",
+   "plastic_grey",
+   "grease_grey"
+  ],
+  "desc": "벽 매립 환풍기 (그릴, 날개, 기름때).",
+  "interact": {
+   "name": "환풍기"
+  }
+ },
+ "hand_dryer": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/hand_dryer.gltf",
+  "size": [
+   0.26,
+   0.17,
+   0.33
+  ],
+  "tris": 296,
+  "materials": [
+   "plastic_white",
+   "plastic_grey"
+  ],
+  "desc": "핸드 드라이어.",
+  "interact": {
+   "name": "핸드 드라이어"
+  }
+ },
+ "soap_dispenser": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/soap_dispenser.gltf",
+  "size": [
+   0.11,
+   0.1,
+   0.2
+  ],
+  "tris": 228,
+  "materials": [
+   "plastic_white",
+   "soap_pink",
+   "plastic_grey"
+  ],
+  "desc": "벽걸이 물비누 디스펜서.",
+  "interact": {
+   "name": "물비누"
+  }
+ },
+ "mop_bucket": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/mop_bucket.gltf",
+  "size": [
+   0.42,
+   0.28,
+   1.408
+  ],
+  "tris": 596,
+  "materials": [
+   "bucket_yellow",
+   "plastic_grey",
+   "dirty_water",
+   "aluminium",
+   "mop_cotton",
+   "plastic_black"
+  ],
+  "desc": "청소용 대걸레 + 짤순이 양동이.",
+  "interact": {
+   "name": "대걸레"
+  }
+ },
+ "spray_bottle": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/spray_bottle.gltf",
+  "size": [
+   0.084,
+   0.096,
+   0.27
+  ],
+  "tris": 252,
+  "materials": [
+   "pe_blue",
+   "plastic_white"
+  ],
+  "desc": "락스/세정제 스프레이 병.",
+  "interact": {
+   "name": "세정제"
+  }
+ },
+ "toilet_paper_holder": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/toilet_paper_holder.gltf",
+  "size": [
+   0.3,
+   0.24,
+   0.3
+  ],
+  "tris": 200,
+  "materials": [
+   "plastic_grey",
+   "plastic_white"
+  ],
+  "desc": "점보롤 휴지걸이.",
+  "interact": {
+   "name": "휴지걸이"
+  }
+ },
+ "cardboard_box": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/cardboard_box.gltf",
+  "size": [
+   0.45,
+   0.5,
+   0.344
+  ],
+  "tris": 120,
+  "materials": [
+   "cardboard"
+  ],
+  "desc": "종이 상자 (테이프, 약간 찌그러짐).",
+  "interact": {
+   "name": "종이상자"
+  }
+ },
+ "cardboard_box_small": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/cardboard_box_small.gltf",
+  "size": [
+   0.32,
+   0.25,
+   0.22
+  ],
+  "tris": 108,
+  "materials": [
+   "cardboard"
+  ],
+  "desc": "작은 종이 상자 (닫힘).",
+  "interact": {
+   "name": "종이상자"
+  }
+ },
+ "old_crt_monitor": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/old_crt_monitor.gltf",
+  "size": [
+   0.4,
+   0.377,
+   0.38
+  ],
+  "tris": 428,
+  "materials": [
+   "plastic_beige",
+   "crt_glass",
+   "crack_white"
+  ],
+  "desc": "오래된 CRT 모니터 (누렇게 변색, 깨진 화면).",
+  "interact": {
+   "name": "고장 난 컴퓨터"
+  }
+ },
+ "old_pc_case": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/old_pc_case.gltf",
+  "size": [
+   0.42,
+   0.424,
+   0.15
+  ],
+  "tris": 144,
+  "materials": [
+   "plastic_beige",
+   "plastic_grey"
+  ],
+  "desc": "구형 베이지 데스크톱 본체 (가로형).",
+  "interact": {
+   "name": "고장 난 본체"
+  }
+ },
+ "hard_disk": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/hard_disk.gltf",
+  "size": [
+   0.102,
+   0.147,
+   0.031
+  ],
+  "tris": 144,
+  "materials": [
+   "aluminium",
+   "hdd_label",
+   "pcb_green",
+   "soot"
+  ],
+  "desc": "3.5인치 하드디스크 (스토리 단서: 화재 당시 원본 이용 기록).",
+  "interact": {
+   "name": "하드디스크",
+   "clue": true
+  }
+ },
+ "old_notebook": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/old_notebook.gltf",
+  "size": [
+   0.15,
+   0.21,
+   0.019
+  ],
+  "tris": 132,
+  "materials": [
+   "old_cover",
+   "paper_old",
+   "soot"
+  ],
+  "desc": "그을린 낡은 업무수첩 (과거 알바생 기록).",
+  "interact": {
+   "name": "낡은 업무수첩",
+   "clue": true
+  }
+ },
+ "old_photo": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/old_photo.gltf",
+  "size": [
+   0.2,
+   0.109,
+   0.164
+  ],
+  "tris": 144,
+  "materials": [
+   "frame_brown",
+   "photo_faded",
+   "glass_clear"
+  ],
+  "desc": "액자에 든 단체 사진 (2016년 손님들 — 얼굴은 게임에서 텍스처 교체).",
+  "interact": {
+   "name": "사진",
+   "clue": true
+  }
+ },
+ "document_stack": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/document_stack.gltf",
+  "size": [
+   0.256,
+   0.327,
+   0.029
+  ],
+  "tris": 180,
+  "materials": [
+   "paper_old",
+   "folder_blue"
+  ],
+  "desc": "서류 더미 + 클립보드 (화재 관련 서류 포함).",
+  "interact": {
+   "name": "서류 더미",
+   "clue": true
+  }
+ },
+ "flashlight": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/flashlight.gltf",
+  "size": [
+   0.052,
+   0.192,
+   0.052
+  ],
+  "tris": 384,
+  "materials": [
+   "plastic_black",
+   "lens",
+   "rubber"
+  ],
+  "desc": "손전등 (고무 그립, 렌즈).",
+  "interact": {
+   "name": "손전등",
+   "item": "flashlight"
+  }
+ },
+ "distribution_board": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/distribution_board.gltf",
+  "size": [
+   0.813,
+   0.618,
+   0.9
+  ],
+  "tris": 8870,
+  "materials": [
+   "metal_painted_grey",
+   "metal_dark",
+   "plastic_black",
+   "led_red",
+   "plastic_white",
+   "sign_electric_small"
+  ],
+  "desc": "벽부형 배전반 (차단기 열, 반쯤 열린 문, 경고 표지).",
+  "interact": {
+   "name": "배전반"
+  }
+ },
+ "wire_bundle": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/wire_bundle.gltf",
+  "size": [
+   1.802,
+   0.08,
+   0.199
+  ],
+  "tris": 1476,
+  "materials": [
+   "cable_grey",
+   "cable_black",
+   "plastic_white"
+  ],
+  "desc": "천장·벽을 타는 낡은 전선 다발.",
+  "interact": {}
+ },
+ "metal_shelf": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/metal_shelf.gltf",
+  "size": [
+   1.24,
+   0.54,
+   2.0
+  ],
+  "tris": 96,
+  "materials": [
+   "metal_rusty",
+   "metal_painted_grey"
+  ],
+  "desc": "녹슨 앵글 철제 선반 (창고).",
+  "interact": {
+   "name": "철제 선반"
+  }
+ },
+ "step_ladder": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/step_ladder.gltf",
+  "size": [
+   0.44,
+   0.08,
+   1.6
+  ],
+  "tris": 84,
+  "materials": [
+   "aluminium"
+  ],
+  "desc": "알루미늄 A형 사다리 (접힌 상태, 벽 기댐).",
+  "interact": {
+   "name": "사다리"
+  }
+ },
+ "door_frame_std": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_frame_std.gltf",
+  "size": [
+   1.0,
+   0.12,
+   2.1
+  ],
+  "tris": 36,
+  "materials": [
+   "metal_painted_grey"
+  ],
+  "desc": "표준 문틀 0.9 x 2.05 m (문짝은 별도).",
+  "interact": {
+   "name": "문틀"
+  }
+ },
+ "door_leaf_toilet": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_leaf_toilet.gltf",
+  "size": [
+   0.9,
+   0.1,
+   2.05
+  ],
+  "tris": 382,
+  "materials": [
+   "door_green",
+   "aluminium",
+   "sign_toilet"
+  ],
+  "desc": "화장실 문짝 (경첩 기준 피벗, 문패).",
+  "interact": {
+   "name": "문"
+  }
+ },
+ "door_leaf_storage": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_leaf_storage.gltf",
+  "size": [
+   0.9,
+   0.1,
+   2.05
+  ],
+  "tris": 382,
+  "materials": [
+   "door_grey",
+   "aluminium",
+   "sign_storage"
+  ],
+  "desc": "창고 철문 (관계자 외 출입금지).",
+  "interact": {
+   "name": "창고 문"
+  }
+ },
+ "door_leaf_electric": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_leaf_electric.gltf",
+  "size": [
+   0.9,
+   0.1,
+   2.05
+  ],
+  "tris": 478,
+  "materials": [
+   "door_grey",
+   "aluminium",
+   "metal_dark",
+   "sign_electric"
+  ],
+  "desc": "전기실 철문 (고압 위험, 하부 루버).",
+  "interact": {
+   "name": "전기실 문"
+  }
+ },
+ "door_leaf_kitchen": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_leaf_kitchen.gltf",
+  "size": [
+   0.9,
+   0.05,
+   2.05
+  ],
+  "tris": 500,
+  "materials": [
+   "stainless",
+   "aluminium",
+   "glass_clear",
+   "rubber"
+  ],
+  "desc": "주방 스윙 도어 (원형 창).",
+  "interact": {
+   "name": "주방 문"
+  }
+ },
+ "door_leaf_entrance": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_leaf_entrance.gltf",
+  "size": [
+   1.0,
+   0.168,
+   2.1
+  ],
+  "tris": 152,
+  "materials": [
+   "aluminium",
+   "glass_clear",
+   "stainless",
+   "sign_no_smoking",
+   "sign_shop_name"
+  ],
+  "desc": "PC방 출입 유리문 (알루미늄 프레임, 세로 손잡이, 영업시간 스티커).",
+  "interact": {
+   "name": "출입문"
+  }
+ },
+ "door_leaf_glass": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_leaf_glass.gltf",
+  "size": [
+   0.9,
+   0.085,
+   2.05
+  ],
+  "tris": 74,
+  "materials": [
+   "metal_dark",
+   "glass_frosted",
+   "stainless",
+   "sign_smoking_room"
+  ],
+  "desc": "흡연실 유리 도어 (검은 프레임).",
+  "interact": {
+   "name": "흡연실 문"
+  }
+ },
+ "door_leaf_emergency": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/door_leaf_emergency.gltf",
+  "size": [
+   1.005,
+   0.12,
+   2.1
+  ],
+  "tris": 276,
+  "materials": [
+   "metal_rusty",
+   "stainless",
+   "soot",
+   "metal_dark"
+  ],
+  "desc": "방화 철문 (녹, 패닉바, 그을음).",
+  "interact": {
+   "name": "비상구 철문"
+  }
+ },
+ "exit_sign": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/exit_sign.gltf",
+  "size": [
+   0.42,
+   0.061,
+   0.16
+  ],
+  "tris": 110,
+  "materials": [
+   "plastic_white",
+   "exit_sign_glow"
+  ],
+  "desc": "비상구 유도등 (녹색, 약하게 발광).",
+  "interact": {
+   "name": "비상구 표시등"
+  }
+ },
+ "pc_sign_lightbox": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/pc_sign_lightbox.gltf",
+  "size": [
+   0.122,
+   0.76,
+   0.7
+  ],
+  "tris": 124,
+  "materials": [
+   "plastic_white",
+   "pc_lightbox",
+   "metal_dark"
+  ],
+  "desc": "골목에 세워진 돌출 라이트박스 간판 (네온 과용 없이 오래된 아크릴 간판).",
+  "interact": {
+   "name": "PC방 간판"
+  }
+ },
+ "shop_shutter": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/shop_shutter.gltf",
+  "size": [
+   3.1,
+   0.3,
+   2.95
+  ],
+  "tris": 120,
+  "materials": [
+   "shutter",
+   "metal_painted_grey"
+  ],
+  "desc": "이웃 상가의 내려진 셔터 (골목 배경).",
+  "interact": {}
+ },
+ "a_frame_sign": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/a_frame_sign.gltf",
+  "size": [
+   0.55,
+   0.677,
+   0.99
+  ],
+  "tris": 26,
+  "materials": [
+   "plastic_white",
+   "sign_recruit"
+  ],
+  "desc": "입구 앞 입간판 (알바 구인 전단 부착).",
+  "interact": {}
+ }
+}
