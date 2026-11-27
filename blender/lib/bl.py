@@ -128,7 +128,7 @@ def M():
         tile_w=mat("tile_wall_white", "tile_wall_white", size=1.2, rough=0.3),
         tile_f=mat("tile_floor_grey", "tile_floor_grey", size=1.2),
         tile_k=mat("tile_kitchen", "tile_kitchen", size=1.2),
-        corridor=mat("corridor_paint", "corridor_paint", size=2.0),
+        corridor=mat("corridor_paint", "corridor_paint", size=2.6),
         leather=mat("leather_black_worn", "leather_black_worn", size=0.6, normal_strength=0.3),
         wood=mat("wood_laminate", "wood_laminate", size=1.2),
         pblack=mat("plastic_black", "plastic_black", size=0.4),
@@ -402,8 +402,9 @@ def apply_mods(ob):
 
 
 # ------------------------------------------------------------- UVs
-def box_uv(ob):
-    """World-scale box projection per face using each material's tex_size."""
+def box_uv(ob, world=False):
+    """Box projection per face using each material's tex_size.
+    world=True projects in world space so adjacent architecture slabs line up seamlessly."""
     if ob.type != "MESH" or ob.get("keep_uv"):
         return
     me = ob.data
@@ -411,6 +412,7 @@ def box_uv(ob):
     bm.from_mesh(me)
     uv = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
     sx, sy, sz = ob.scale
+    mw = ob.matrix_world.copy() if world else None
     sizes = [(m.get("tex_size", 1.0) if m else 1.0) for m in me.materials] or [1.0]
     decals = [bool(m.get("decal")) if m else False for m in me.materials] or [False]
     vs = [v.co for v in bm.verts]
@@ -441,7 +443,11 @@ def box_uv(ob):
         ax = max(range(3), key=lambda i: abs(n[i]))
         for lp in f.loops:
             co = lp.vert.co
-            x, y, z = co.x * sx, co.y * sy, co.z * sz
+            if mw is not None:
+                w = mw @ co
+                x, y, z = w.x, w.y, w.z
+            else:
+                x, y, z = co.x * sx, co.y * sy, co.z * sz
             if ax == 0:
                 u, v = (y if n.x > 0 else -y), z
             elif ax == 1:

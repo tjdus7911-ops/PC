@@ -170,7 +170,8 @@ class Level:
         # ---------------- exterior walls
         self.wall_y("ext_w", -ET / 2, 0, 16, m["concrete"], m["brick"], t=ET)
         self.wall_y("ext_e", 18 + ET / 2, 0, 16, m["wall"], m["concrete"], t=ET)
-        self.wall_x("ext_n", 16 + ET / 2, -ET, 18 + ET, m["wall"], m["concrete"], t=ET)
+        self.wall_x("ext_n_toilet", 16 + ET / 2, -ET, ROOMS_X[1], m["tile_w"], m["concrete"], t=ET)
+        self.wall_x("ext_n_back", 16 + ET / 2, ROOMS_X[1], 18 + ET, m["concrete"], m["concrete"], t=ET)
         self.wall_x("ext_s", -ET / 2, -ET, 18 + ET, m["concrete"], m["wall"], t=ET, openings=[(0.6, 2.4, H)])
         # ---------------- vestibule
         self.wall_y("vest_e", X_VEST, 0, Y_FRONT, m["wall"], m["wall"], openings=[(1.1, 2.15, 2.15)])
@@ -685,10 +686,11 @@ class Level:
 
     # ------------------------------------------------------------ finalize
     def finalize(self):
+        bpy.context.view_layer.update()
         for o in self.struct_objs:
             if o.name in bpy.data.objects:
                 bl.apply_mods(o)
-                bl.box_uv(o)
+                bl.box_uv(o, world=True)
         for o in self.c_col.objects:
             o.hide_render = True
             o.display_type = "WIRE"

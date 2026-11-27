@@ -40,7 +40,7 @@ def setup(quick):
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     s.cycles.device = "CPU"
-    s.cycles.samples = 16 if quick else 40
+    s.cycles.samples = 16 if quick else 32
     s.cycles.use_denoising = True
     s.cycles.max_bounces = 4
     s.cycles.light_sampling_threshold = 0.02

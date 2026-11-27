@@ -143,13 +143,15 @@ def corridor_wall():
     col[split:] = np.array([0.24, 0.47, 0.43])
     col[split - 6:split] = np.array([0.18, 0.32, 0.30])
     col *= (0.88 + 0.2 * n[..., None])
-    chip = (fbm(1024, 20, 5)[:h, :w] > 0.70).astype(float)
-    chip[:split] *= 0.3
+    chip = (fbm(1024, 64, 4)[:h, :w] > 0.80).astype(float) * (fbm(1024, 6, 3)[:h, :w] > 0.55)
+    chip[:split] *= 0.15
     col = lerp(col, np.array([0.62, 0.60, 0.55]), chip * 0.9)
     grime = np.linspace(0, 1, h)[:, None] ** 4 * 0.5 + fbm(1024, 3, 4)[:h, :w] * 0.3
     col *= 1 - grime[..., None] * 0.45
     hgt = n * 0.4 - chip * 0.3
     os.makedirs(SURF, exist_ok=True)
+    # rows are flipped so that UV v=0 (floor) lands on the teal band in Blender/glTF
+    col, n, chip, hgt = col[::-1], n[::-1], chip[::-1], hgt[::-1]
     to_rgb(col).save(os.path.join(SURF, "corridor_paint_albedo.png"))
     to_rgb(np.dstack([0.75 + 0.15 * n - chip * 0.1] * 3)).convert("L").save(os.path.join(SURF, "corridor_paint_rough.png"))
     to_rgb(normal_from_height(hgt, 2.0)).save(os.path.join(SURF, "corridor_paint_normal.png"))
@@ -295,7 +297,7 @@ def door_paint(name, color):
     s = 512
     n = fbm(s, 8, 6)
     col = solid(s, color) * (0.85 + 0.2 * n[..., None])
-    chip = (fbm(s, 24, 4) > 0.74).astype(float)
+    chip = (fbm(s, 64, 4) > 0.80).astype(float) * (fbm(s, 6, 3) > 0.5)
     col = lerp(col, np.array([0.55, 0.52, 0.47]), chip * 0.8)
     grime = fbm(s, 3, 4) ** 2
     col *= 1 - grime[..., None] * 0.5
