@@ -424,7 +424,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_01",
@@ -435,7 +436,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_02",
@@ -446,7 +448,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_03",
@@ -457,7 +460,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dead"
   },
   {
    "name": "LIGHT_fluo_hall_04",
@@ -468,7 +472,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_05",
@@ -479,7 +484,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_06",
@@ -490,7 +496,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_07",
@@ -501,7 +508,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_08",
@@ -512,7 +520,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_09",
@@ -523,7 +532,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_10",
@@ -534,7 +544,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dead"
   },
   {
    "name": "LIGHT_fluo_hall_11",
@@ -545,7 +556,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_12",
@@ -556,7 +568,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_13",
@@ -567,7 +580,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_14",
@@ -578,7 +592,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dead"
   },
   {
    "name": "LIGHT_fluo_hall_15",
@@ -589,7 +604,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_16",
@@ -600,7 +616,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_17",
@@ -611,7 +628,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_18",
@@ -622,7 +640,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_19",
@@ -633,7 +652,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_20",
@@ -644,7 +664,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_hall_21",
@@ -655,7 +676,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dead"
   },
   {
    "name": "LIGHT_fluo_hall_22",
@@ -666,7 +688,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_hall_23",
@@ -677,7 +700,8 @@
    ],
    "kind": "fluorescent",
    "zone": "hall",
-   "rot": 0.0
+   "rot": 0.0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_vestibule_24",
@@ -688,7 +712,8 @@
    ],
    "kind": "fluorescent",
    "zone": "vestibule",
-   "rot": 1.5707963267948966
+   "rot": 1.5707963267948966,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_counter_25",
@@ -699,7 +724,8 @@
    ],
    "kind": "fluorescent",
    "zone": "counter",
-   "rot": 1.5707963267948966
+   "rot": 1.5707963267948966,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_counter_26",
@@ -710,7 +736,8 @@
    ],
    "kind": "fluorescent",
    "zone": "counter",
-   "rot": 1.5707963267948966
+   "rot": 1.5707963267948966,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_kitchen_27",
@@ -721,7 +748,8 @@
    ],
    "kind": "fluorescent",
    "zone": "kitchen",
-   "rot": 1.5707963267948966
+   "rot": 1.5707963267948966,
+   "state": "on"
   },
   {
    "name": "LIGHT_fluo_kitchen_28",
@@ -732,7 +760,8 @@
    ],
    "kind": "fluorescent",
    "zone": "kitchen",
-   "rot": 1.5707963267948966
+   "rot": 1.5707963267948966,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_smoking_29",
@@ -743,7 +772,8 @@
    ],
    "kind": "fluorescent",
    "zone": "smoking",
-   "rot": 0
+   "rot": 0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_corridor_30",
@@ -754,7 +784,8 @@
    ],
    "kind": "fluorescent",
    "zone": "corridor",
-   "rot": 0
+   "rot": 0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_corridor_31",
@@ -765,7 +796,8 @@
    ],
    "kind": "fluorescent",
    "zone": "corridor",
-   "rot": 0
+   "rot": 0,
+   "state": "dead"
   },
   {
    "name": "LIGHT_fluo_corridor_32",
@@ -776,7 +808,8 @@
    ],
    "kind": "fluorescent",
    "zone": "corridor",
-   "rot": 0
+   "rot": 0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_corridor_33",
@@ -787,7 +820,8 @@
    ],
    "kind": "fluorescent",
    "zone": "corridor",
-   "rot": 0
+   "rot": 0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_fluo_corridor_34",
@@ -798,7 +832,8 @@
    ],
    "kind": "fluorescent",
    "zone": "corridor",
-   "rot": 0
+   "rot": 0,
+   "state": "dead"
   },
   {
    "name": "LIGHT_fluo_toilet_35",
@@ -809,7 +844,8 @@
    ],
    "kind": "fluorescent",
    "zone": "toilet",
-   "rot": 0
+   "rot": 0,
+   "state": "dim"
   },
   {
    "name": "LIGHT_bulb_electrical",
@@ -860,7 +896,8 @@
    ],
    "kind": "fluorescent",
    "zone": "stairwell",
-   "rot": 1.5707963267948966
+   "rot": 1.5707963267948966,
+   "state": "dim"
   }
  ],
  "seats": [

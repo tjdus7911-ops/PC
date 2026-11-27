@@ -66,7 +66,16 @@ func _test_level() -> void:
 	var lights := 0
 	for z in level.lights_by_zone:
 		lights += level.lights_by_zone[z].size()
-	check("lights from markers", lights >= 40, "%d" % lights)
+	var dead := 0
+	for l in level.markers["lights"]:
+		if l.get("state", "on") == "dead":
+			dead += 1
+	check("lights from markers (dead tubes skipped)", lights == level.markers["lights"].size() - dead and dead >= 5, "%d lit, %d dead" % [lights, dead])
+	var hall_before: float = level.lights_by_zone["hall"][0].light_energy
+	level.apply_day(5)
+	var hall_after: float = level.lights_by_zone["hall"][0].light_energy
+	level.apply_day(1)
+	check("day 5 is darker than day 1", hall_after < hall_before * 0.5 and absf(level.lights_by_zone["hall"][0].light_energy - hall_before) < 0.001)
 	check("zones with floor surfaces", level.zones.size() == 12)
 	check("sound emitters placed", level.sound_emitters.size() >= 15, "%d" % level.sound_emitters.size())
 	check("surface: hall=vinyl kitchen=tile stairs=stairs",

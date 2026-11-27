@@ -40,14 +40,14 @@ def setup(quick):
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     s.cycles.device = "CPU"
-    s.cycles.samples = 16 if quick else 32
+    s.cycles.samples = 16 if quick else 40
     s.cycles.use_denoising = True
     s.cycles.max_bounces = 4
     s.cycles.light_sampling_threshold = 0.02
     s.render.resolution_x, s.render.resolution_y = (640, 360) if quick else (1280, 720)
     s.view_settings.view_transform = "AgX"
     s.view_settings.look = "AgX - Medium High Contrast"
-    s.view_settings.exposure = 0.3
+    s.view_settings.exposure = -0.35
     for c in ("COLLISION", "MARKERS"):
         bpy.data.collections[c].hide_render = True
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))

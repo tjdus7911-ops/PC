@@ -9932,7 +9932,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"corridor"
+				"zone":"corridor",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_corridor_30",
 			"translation":[
@@ -9944,7 +9945,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"corridor"
+				"zone":"corridor",
+				"state":"dead"
 			},
 			"name":"LIGHT_fluo_corridor_31",
 			"translation":[
@@ -9956,7 +9958,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"corridor"
+				"zone":"corridor",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_corridor_32",
 			"translation":[
@@ -9968,7 +9971,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"corridor"
+				"zone":"corridor",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_corridor_33",
 			"translation":[
@@ -9980,7 +9984,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"corridor"
+				"zone":"corridor",
+				"state":"dead"
 			},
 			"name":"LIGHT_fluo_corridor_34",
 			"translation":[
@@ -9992,7 +9997,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"counter"
+				"zone":"counter",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_counter_25",
 			"translation":[
@@ -10004,7 +10010,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"counter"
+				"zone":"counter",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_counter_26",
 			"translation":[
@@ -10016,7 +10023,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_00",
 			"translation":[
@@ -10028,7 +10036,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_01",
 			"translation":[
@@ -10040,7 +10049,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_02",
 			"translation":[
@@ -10052,7 +10062,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dead"
 			},
 			"name":"LIGHT_fluo_hall_03",
 			"translation":[
@@ -10064,7 +10075,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_04",
 			"translation":[
@@ -10076,7 +10088,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_05",
 			"translation":[
@@ -10088,7 +10101,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_06",
 			"translation":[
@@ -10100,7 +10114,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_07",
 			"translation":[
@@ -10112,7 +10127,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_08",
 			"translation":[
@@ -10124,7 +10140,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_09",
 			"translation":[
@@ -10136,7 +10153,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dead"
 			},
 			"name":"LIGHT_fluo_hall_10",
 			"translation":[
@@ -10148,7 +10166,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_11",
 			"translation":[
@@ -10160,7 +10179,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_12",
 			"translation":[
@@ -10172,7 +10192,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_13",
 			"translation":[
@@ -10184,7 +10205,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dead"
 			},
 			"name":"LIGHT_fluo_hall_14",
 			"translation":[
@@ -10196,7 +10218,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_15",
 			"translation":[
@@ -10208,7 +10231,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_16",
 			"translation":[
@@ -10220,7 +10244,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_17",
 			"translation":[
@@ -10232,7 +10257,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_18",
 			"translation":[
@@ -10244,7 +10270,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_19",
 			"translation":[
@@ -10256,7 +10283,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_20",
 			"translation":[
@@ -10268,7 +10296,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dead"
 			},
 			"name":"LIGHT_fluo_hall_21",
 			"translation":[
@@ -10280,7 +10309,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_hall_22",
 			"translation":[
@@ -10292,7 +10322,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"hall"
+				"zone":"hall",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_hall_23",
 			"translation":[
@@ -10304,7 +10335,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"kitchen"
+				"zone":"kitchen",
+				"state":"on"
 			},
 			"name":"LIGHT_fluo_kitchen_27",
 			"translation":[
@@ -10316,7 +10348,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"kitchen"
+				"zone":"kitchen",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_kitchen_28",
 			"translation":[
@@ -10328,7 +10361,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"smoking"
+				"zone":"smoking",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_smoking_29",
 			"translation":[
@@ -10340,7 +10374,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"stairwell"
+				"zone":"stairwell",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_stairwell_40",
 			"translation":[
@@ -10352,7 +10387,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"toilet"
+				"zone":"toilet",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_toilet_35",
 			"translation":[
@@ -10364,7 +10400,8 @@
 		{
 			"extras":{
 				"light":"fluorescent",
-				"zone":"vestibule"
+				"zone":"vestibule",
+				"state":"dim"
 			},
 			"name":"LIGHT_fluo_vestibule_24",
 			"translation":[

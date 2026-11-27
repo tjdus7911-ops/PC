@@ -26,6 +26,11 @@ var lights_by_zone: Dictionary = {}
 var sound_emitters: Array = []   ## [{id, kind, position}]
 var seats: Dictionary = {}       ## seat number -> Node3D (SEAT_xx sit point)
 var spawn := Transform3D.IDENTITY
+var environment: Environment
+var day := 1
+
+## Each night the PC방 gets darker: light power and ambient fall, fog thickens.
+const DAY_LIGHT := {1: 1.0, 2: 0.85, 3: 0.68, 4: 0.5, 5: 0.35}
 
 
 static func b2g(v: Array) -> Vector3:
@@ -127,25 +132,28 @@ func _build_lights() -> void:
 		var pos := b2g(l["pos"])
 		var kind: String = l["kind"]
 		var zone: String = l.get("zone", "")
+		var state: String = l.get("state", "on")
+		if state == "dead":
+			continue          # tube is dark in the model too
 		var light: Light3D
 		match kind:
 			"fluorescent":
 				var o := OmniLight3D.new()
-				o.light_color = Color(0.92, 0.97, 1.0)
-				o.light_energy = 0.85
-				o.omni_range = 4.6
-				o.omni_attenuation = 1.2
+				o.light_color = Color(0.86, 0.97, 0.92)   # aged tube, faint green-blue
+				o.light_energy = 0.55 if state == "on" else 0.2
+				o.omni_range = 4.2 if state == "on" else 3.2
+				o.omni_attenuation = 1.4
 				light = o
 			"bulb":
 				var o := OmniLight3D.new()
 				o.light_color = Color(1.0, 0.78, 0.52)
-				o.light_energy = 1.1
-				o.omni_range = 5.0
+				o.light_energy = 0.7
+				o.omni_range = 4.5
 				light = o
 			"street":
 				var s := SpotLight3D.new()
 				s.light_color = Color(1.0, 0.7, 0.42)
-				s.light_energy = 6.0
+				s.light_energy = 3.5
 				s.spot_range = 10.0
 				s.spot_angle = 55.0
 				s.rotation_degrees = Vector3(-90, 0, 0)
@@ -154,12 +162,24 @@ func _build_lights() -> void:
 			continue
 		light.name = l["name"]
 		light.set_meta("base_energy", light.light_energy)
+		light.set_meta("state", state)
 		if shadow_zones.has(zone) and shadow_budget > 0:
 			light.shadow_enabled = true
 			shadow_budget -= 1
 		add_child(light)
 		light.global_position = pos
 		lights_by_zone.get_or_add(zone, []).append(light)
+
+
+func apply_day(d: int) -> void:
+	day = clampi(d, 1, 5)
+	var k: float = DAY_LIGHT[day]
+	for z in lights_by_zone:
+		if z != "street":
+			set_zone_power(z, k)
+	if environment:
+		environment.ambient_light_energy = 0.07 * k
+		environment.fog_density = 0.018 + 0.012 * (1.0 - k)
 
 
 ## Light power per zone (Day 4 power cut, flicker events). Respects reduce-flashing.
@@ -180,21 +200,25 @@ func _collect_seats_and_sounds() -> void:
 func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.012, 0.015, 0.025)
+	env.background_color = Color(0.006, 0.008, 0.016)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.43, 0.45)
-	env.ambient_light_energy = 0.22
+	env.ambient_light_color = Color(0.36, 0.40, 0.42)
+	env.ambient_light_energy = 0.07
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 0.9
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.04, 0.045, 0.05)
+	env.fog_density = 0.018
 	env.ssao_enabled = true
 	env.ssao_radius = 0.8
 	env.ssao_intensity = 1.6
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
+	env.glow_intensity = 0.5
 	env.glow_bloom = 0.04
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 0.88
 	env.adjustment_contrast = 1.05
+	environment = env
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)

@@ -554,18 +554,49 @@ class Level:
         self.struct_objs.append(b)
         collider("base_counter", sz, (x, y, 0.43), self.c_col)
 
+    # Day 1 lighting: an operating but neglected PC방 — many tubes dimmed, a few dead.
+    LIGHT_PATTERN = {
+        "hall":      ["on", "dim", "on", "dead", "dim", "on", "dim", "on", "dim", "on", "dead", "dim",
+                      "on", "dim", "dead", "on", "dim", "on", "dim", "on", "dim", "dead", "on", "dim"],
+        "counter":   ["on", "on"],
+        "kitchen":   ["on", "dim"],
+        "corridor":  ["dim", "dead", "dim", "dim", "dead"],
+        "toilet":    ["dim"],
+        "smoking":   ["dim"],
+        "vestibule": ["dim"],
+        "stairwell": ["dim"],
+    }
+    ENERGY = {"on": 26.0, "dim": 9.0, "dead": 0.0}
+
     def light_fixture(self, xy, zone, rot=0.0, z=H):
         x, y = xy
-        self.place("fluorescent_light", (x, y, z), rot, coll=False, name=f"fluo_{zone}_{len(self.markers['lights']):02d}")
-        lm = empty(f"LIGHT_fluo_{zone}_{len(self.markers['lights']):02d}", (x, y, z - 0.08), self.c_mark)
+        self._zone_i = getattr(self, "_zone_i", {})
+        i = self._zone_i.get(zone, 0)
+        self._zone_i[zone] = i + 1
+        pat = self.LIGHT_PATTERN.get(zone, ["on"])
+        state = pat[i % len(pat)]
+        idx = len(self.markers['lights'])
+        fx = self.place("fluorescent_light", (x, y, z), rot, coll=False, name=f"fluo_{zone}_{idx:02d}")
+        if state != "on":
+            tube_name = "fluorescent_tube"
+            alt = mat("fluorescent_tube_" + state, color=(0.75, 0.78, 0.76) if state == "dead" else (0.9, 0.97, 0.92),
+                      emission=None if state == "dead" else (0.85, 0.97, 0.9), strength=1.6, rough=0.3)
+            for slot in fx.material_slots:
+                if slot.material and slot.material.name == tube_name:
+                    slot.link = "OBJECT"
+                    slot.material = alt
+        lm = empty(f"LIGHT_fluo_{zone}_{idx:02d}", (x, y, z - 0.08), self.c_mark)
         lm["light"] = "fluorescent"
         lm["zone"] = zone
-        self.markers["lights"].append(dict(name=lm.name, pos=[x, y, z - 0.08], kind="fluorescent", zone=zone, rot=rot))
+        lm["state"] = state
+        self.markers["lights"].append(dict(name=lm.name, pos=[x, y, z - 0.08], kind="fluorescent", zone=zone, rot=rot, state=state))
+        if state == "dead":
+            return
         # Cycles area light for preview renders only (not exported)
         ld = bpy.data.lights.new(lm.name + "_area", "AREA")
         ld.shape = "RECTANGLE"; ld.size = 1.15; ld.size_y = 0.25
-        ld.energy = 55 if zone not in ("vestibule", "stairwell") else 40
-        ld.color = (0.93, 0.98, 1.0)
+        ld.energy = self.ENERGY[state] * (0.8 if zone in ("vestibule", "stairwell") else 1.0)
+        ld.color = (0.86, 0.97, 0.92)   # aged fluorescent: slightly green-blue
         lo = bpy.data.objects.new(lm.name + "_area", ld)
         lo.location = (x, y, z - 0.09)
         lo.rotation_euler = (0, 0, rot)
@@ -579,7 +610,7 @@ class Level:
         lm = empty(f"LIGHT_bulb_{zone}", (x, y, H - 0.35), self.c_mark)
         lm["light"] = "bulb"; lm["zone"] = zone
         self.markers["lights"].append(dict(name=lm.name, pos=[x, y, H - 0.35], kind="bulb", zone=zone))
-        ld = bpy.data.lights.new(lm.name + "_pt", "POINT"); ld.energy = 45; ld.color = (1.0, 0.78, 0.5); ld.shadow_soft_size = 0.05
+        ld = bpy.data.lights.new(lm.name + "_pt", "POINT"); ld.energy = 22; ld.color = (1.0, 0.78, 0.5); ld.shadow_soft_size = 0.05
         lo = bpy.data.objects.new(lm.name + "_pt", ld); lo.location = (x, y, H - 0.42); self.c_light.objects.link(lo)
 
     def street_lamp(self, xy, flip=False):
@@ -594,7 +625,7 @@ class Level:
         lm = empty(f"LIGHT_street_{len(self.markers['lights']):02d}", (x, ly, STREET + 5.8), self.c_mark)
         lm["light"] = "street"
         self.markers["lights"].append(dict(name=lm.name, pos=[x, ly, STREET + 5.8], kind="street", zone="street"))
-        ld = bpy.data.lights.new(lm.name + "_spot", "SPOT"); ld.energy = 2200; ld.color = (1.0, 0.7, 0.42); ld.spot_size = math.radians(110)
+        ld = bpy.data.lights.new(lm.name + "_spot", "SPOT"); ld.energy = 1300; ld.color = (1.0, 0.68, 0.40); ld.spot_size = math.radians(110)
         lo = bpy.data.objects.new(lm.name + "_spot", ld); lo.location = (x, ly, STREET + 5.8); self.c_light.objects.link(lo)
         collider("lamp_pole", (0.15, 0.15, 6.0), (x, y, STREET + 3.0), self.c_col)
 
@@ -718,7 +749,7 @@ class Level:
         s = bpy.context.scene
         w = bpy.data.worlds.new("night"); s.world = w; w.use_nodes = True
         bg = w.node_tree.nodes["Background"]
-        bg.inputs[0].default_value = (0.012, 0.016, 0.03, 1); bg.inputs[1].default_value = 1.0
+        bg.inputs[0].default_value = (0.006, 0.008, 0.016, 1); bg.inputs[1].default_value = 1.0
 
     def los_check_27(self):
         """Ray test from counter eye positions to seat 27. Transparent materials let rays through."""
