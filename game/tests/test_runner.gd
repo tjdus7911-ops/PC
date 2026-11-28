@@ -47,6 +47,7 @@ func _ready() -> void:
 	await _test_cooking()
 	await _test_counter()
 	await _test_day1_flow()
+	await _test_npcs()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -901,8 +902,8 @@ func _test_counter() -> void:
 	check("clean: wiped → 빈자리 again, request done", SS.seats[15]["status"] == "empty" and rc["status"] == "done")
 	_empty_hands()
 	# ---- time runs out on its own ----
-	var r12: float = SS.seats[12]["remain"]
-	SS.advance(r12 + 0.5)
+	SS.seats[12]["remain"] = 0.4
+	SS.advance(0.5)
 	check("clock: time over → auto logout + clean job", SS.seats[12]["status"] == "cleaning" and not RQ.find("clean", 12).is_empty())
 	# ---- unanswered customers ping again ----
 	var late_before := RQ.late
@@ -963,3 +964,147 @@ func _test_day1_flow() -> void:
 	q.queue_free()
 	GM.clear()
 	OM.orders.clear()
+
+
+# ---------------------------------------------------------------- Phase 6: NPCs
+var ND: NPCDirector
+
+
+func _pelvis(n: NPC) -> Vector3:
+	return n.global_position + n.global_basis * Vector3(0, 0, -NPC.SIT_BACK * n.height / 1.72)
+
+
+func _wait_until(cond: Callable, budget_s: float) -> bool:
+	for i in int(budget_s * 60):
+		if cond.call():
+			return true
+		await get_tree().physics_frame
+	return cond.call()
+
+
+func _test_npcs() -> void:
+	ND = main.npcs
+	SS = main.seats
+	RQ = main.requests
+	OM = main.orders
+	GM.clear()
+	_empty_hands()
+	# ---- assets ----
+	var meta: Dictionary = NPCDirector._meta()
+	var anims_ok := true
+	var bad := ""
+	for id in meta:
+		var inst: Node = (load("res://assets/models/characters/%s.gltf" % id) as PackedScene).instantiate()
+		var ap: AnimationPlayer = inst.find_children("*", "AnimationPlayer", true, false).front()
+		var sk: Array = inst.find_children("*", "Skeleton3D", true, false)
+		for a in ["idle", "walk", "talk", "pay", "sit", "sit_type", "sit_eat", "sit_call", "sit_nod", "sit_down", "stand_up"]:
+			if not ap.has_animation(a):
+				anims_ok = false
+				bad += "%s:%s " % [id, a]
+		if sk.is_empty() or (sk[0] as Skeleton3D).get_bone_count() != 20:
+			anims_ok = false
+			bad += id + ":skeleton "
+		inst.free()
+	check("npc assets: %d Blender characters, rigged, 11 animations each" % meta.size(), anims_ok and meta.size() >= 10, bad)
+	# ---- walking graph ----
+	var unreachable: Array = []
+	var near_column := false
+	for num in level.seats:
+		if num in SeatSystem.BROKEN:
+			continue
+		var pth := ND.graph.path("street", "seat_%02d" % num)
+		if pth.is_empty():
+			unreachable.append(num)
+		for q in pth:
+			if Vector2(q.x - 12.45, q.z + 6.1).length() < 0.4:
+				near_column = true
+	check("nav: every seat reachable from the street (27번 excluded)", unreachable.is_empty(), str(unreachable))
+	check("nav: the lane blocked by the column beside 27 is dropped, seats 28~30 come from the east aisle",
+		not near_column and ND.graph.dropped.size() >= 1, str(ND.graph.dropped))
+	var stairs := ND.graph.path("street", "vestibule")
+	check("nav: route down the stairs (street 3.4 m → basement 0 m)", stairs.size() >= 3 and stairs[0].y > 3.0 and stairs[stairs.size() - 1].y < 0.1)
+	# ---- seated regulars ----
+	await _wait_until(func(): return not ND.seated.has(15) and not ND.seated.has(12) and ND.seated.has(6) and ND.seated[6].state == "seated", 60.0)
+	var seat_ok := true
+	var why := ""
+	for num in ND.seated:
+		var n: NPC = ND.seated[num]
+		if n.state != "seated":
+			continue
+		var d := Vector2(_pelvis(n).x - ND.seat_point(num).x, _pelvis(n).z - ND.seat_point(num).z).length()
+		if d > 0.15 or not n.current_anim().begins_with("sit"):
+			seat_ok = false
+			why += "%d(%.2f m, %s) " % [num, d, n.current_anim()]
+	check("npc: regulars sit on their chairs (pelvis over the seat, sitting animation)", seat_ok and ND.seated.size() >= 4, why + "seated %s" % str(ND.seated.keys()))
+	check("npc: customers who logged out (12, 15) walked out and are gone", not ND.seated.has(12) and not ND.seated.has(15)
+		and level.find_children("NPC_cust_glasses", "", false, false).is_empty())
+	check("npc: seat move — 새벽감성 walked from 05 and sits at 06", ND.seated.has(6) and ND.seated[6].char_id == "cust_hoodie_f" and ND.seated[6].state == "seated")
+	# ---- a walk-in customer ----
+	AudioDirector.play_log.clear()
+	var door: Door = level.doors["door_entrance"]
+	door.set_open(false, true)
+	var opened := [false]
+	door.toggled.connect(func(_d, on): if on: opened[0] = true)
+	var n: NPC = await ND.walk_in("cust_late_f", 2)
+	check("walk-in: down the stairs, through the door (opens + bell), waits at the counter",
+		n.state == "at_counter" and opened[0] and "door_bell" in AudioDirector.play_log and n.global_position.distance_to(ND.graph.pos["counter_front"]) < 0.1)
+	await _wait_until(func(): return not door.is_open, 5.0)
+	check("walk-in: the door closes behind them", not door.is_open)
+	var tid: String = n.get_meta("guide_id")
+	var task: GuideTask = n.get_meta("task")
+	GM.select_task(task.id)
+	check("walk-in: guide job '카운터 손님 응대' points at the customer", GM.get_task(task.id) != null and GM.has_target(tid))
+	await _go(Vector3(9.6, 0.0, -1.75))
+	await _frames(3)
+	check("walk-in: guide → 손님", _gt() == tid, _gt())
+	_aim_at(n.talk_spot.global_position)
+	await _frames(2)
+	check("walk-in: aiming shows '말 걸기'", player.focused == n.talk_spot and n.talk_spot.verb == "말 걸기")
+	var rev: int = SS.pc_revenue
+	ND._on_talk(n)
+	await _frames(2)
+	check("walk-in: dialogue — '자리 있어요? 2시간이요.' → 결제", main.hud.is_dialogue_open() and main.hud._dlg_text.text.contains("2시간"))
+	main.hud._on_choice(0)
+	await _frames(2)
+	var offered := ND.offer_seats(3)
+	check("walk-in: seat choices are free seats near the counter (never 27)", main.hud.is_dialogue_open() and offered.size() == 3 and not 27 in offered and main.hud._dlg_choices.get_child_count() == 4)
+	main.hud._on_choice(0)
+	await _frames(2)
+	var to: int = offered[0]
+	check("walk-in: paid (2시간 2,400원), logged in on the chosen seat, guide job done",
+		SS.seats[to]["status"] == "in_use" and SS.seats[to]["nick"] == "롱패딩 손님" and SS.pc_revenue - rev == 2400 and GM.get_task(task.id) == null)
+	var sat := await _wait_until(func(): return ND.seated.get(to) == n and n.state == "seated", 60.0)
+	check("walk-in: walks to seat %02d and sits down" % to, sat and Vector2(_pelvis(n).x - ND.seat_point(to).x, _pelvis(n).z - ND.seat_point(to).z).length() < 0.15, n.state)
+	# ---- reactions ----
+	RQ.create("headset", to)
+	await _frames(3)
+	check("npc: a request makes the customer raise a hand", n.current_anim() == "sit_call")
+	ND._on_delivery(to, true, "감사합니다~")
+	check("npc: delivery → speech bubble with the line + nod", n.bubble.visible and n.bubble.text == "감사합니다~" and n.current_anim() == "sit_nod")
+	await _secs(1.6)
+	check("npc: …then eats", n.current_anim() == "sit_eat")
+	ND._on_talk(n)
+	await _frames(2)
+	check("npc: talking to a seated customer shows one of their lines (text only)", main.hud.is_dialogue_open() and main.hud._dlg_name.text == "롱패딩 손님")
+	main.hud._on_choice(0)
+	# ---- leaving ----
+	var left := [false]
+	ND.npc_left.connect(func(x): if x == n: left[0] = true)
+	SS.logout(to)
+	await _frames(2)
+	check("logout: the customer stands up", n.state in ["standing_up", "idle", "walking"])
+	var gone := await _wait_until(func(): return left[0], 70.0)
+	check("logout: …walks out through the door and is gone", gone)
+	# ---- 김 사장 & bumping into people ----
+	var boss := ND.spawn_boss()
+	await _frames(5)
+	player.global_position = boss.global_position + Vector3(-1.6, 0.05, 0)
+	await _frames(3)
+	await _go(boss.global_position, 3.0, 0.05)
+	var gap := Vector2(player.global_position.x - boss.global_position.x, player.global_position.z - boss.global_position.z).length()
+	check("npc: the player can't walk through a person", gap > 0.35, "%.2f m" % gap)
+	var bl := [false]
+	ND.npc_left.connect(func(x): if x == boss: bl[0] = true)
+	ND.boss_leave()
+	check("boss: 김 사장 says goodbye and leaves", await _wait_until(func(): return bl[0], 60.0))
+	GM.clear()

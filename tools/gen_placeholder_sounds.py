@@ -272,7 +272,47 @@ def counter():
         save(f"rag_wipe_{v}", bp(noise(0.9), 600 + 200 * v, 5000) * strokes)
 
 
+
+def voice_like(sec, f0, contour, breath=0.15):
+    """Closed-mouth non-verbal vocal sound ('음', '흠'): buzz through two formants, no words."""
+    tt = t(sec)
+    f = f0 * contour(tt / sec)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    src = sum(np.sin(ph * h) / h for h in range(1, 9))
+    x = bp(src, 180, 900) + 0.4 * bp(src, 1800, 2600)
+    x = x + breath * bp(noise(sec), 500, 3000)
+    return x * np.sin(np.pi * np.clip(tt / sec, 0, 1)) ** 0.8
+
+
+def npc():
+    """Customers' non-verbal sounds (Phase 6): hums, coughs, sighs, chair creaks, mouse clicks."""
+    save("npc_hmm_1", voice_like(0.45, 120, lambda u: 1.0 + 0.12 * u))          # 음?
+    save("npc_hmm_2", voice_like(0.35, 135, lambda u: 1.05 - 0.1 * u))
+    save("npc_hmm_3", voice_like(0.5, 210, lambda u: 1.0 + 0.15 * np.sin(u * 3)))  # higher voice
+    for v in range(1, 4):
+        n = int(SR * 0.5)
+        tt = t(0.5)
+        burst = bp(noise(0.5), 300 + 80 * v, 2500) * (np.exp(-tt * 14) + 0.6 * np.exp(-np.maximum(tt - 0.18, 0) * 18) * (tt > 0.18))
+        save(f"npc_cough_{v}", burst)
+    for v in range(1, 3):
+        tt = t(1.1)
+        save(f"npc_sigh_{v}", bp(noise(1.1), 350, 1800 + 300 * v) * np.sin(np.pi * tt / 1.1) ** 1.5 * np.exp(-tt * 1.2))
+    for v in range(1, 4):
+        tt = t(0.45)
+        f = 180 + 120 * v + 80 * np.sin(tt * 30)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        save(f"chair_creak_{v}", (np.sign(np.sin(ph)) * 0.3 + bp(noise(0.45), 800, 4000) * 0.3) * np.sin(np.pi * tt / 0.45) ** 2)
+    for v in range(1, 3):
+        n = int(SR * 0.25)
+        x = np.zeros(n)
+        for k in range(v + 1):
+            s0 = int(SR * 0.07 * k)
+            m = int(SR * 0.02)
+            x[s0:s0 + m] += hp(noise(0.02), 3000) * env(m, 0.0003, 0.004)
+        save(f"mouse_click_{v}", x)
+
+
 if __name__ == "__main__":
-    footsteps(); ambience(); oneshots(); cooking(); counter()
+    footsteps(); ambience(); oneshots(); cooking(); counter(); npc()
     files = sorted(os.listdir(OUT))
     print(len(files), "placeholder sounds ->", os.path.abspath(OUT))

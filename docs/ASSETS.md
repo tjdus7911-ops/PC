@@ -188,3 +188,20 @@
 | `pc_sign_lightbox` | 0.12×0.76×0.70 | 124 | 골목에 세워진 돌출 라이트박스 간판 (네온 과용 없이 오래된 아크릴 간판). |
 | `shop_shutter` | 3.10×0.30×2.95 | 120 | 이웃 상가의 내려진 셔터 (골목 배경). |
 | `a_frame_sign` | 0.55×0.68×0.99 | 26 | 입구 앞 입간판 (알바 구인 전단 부착). |
+
+### 인물 (NPC, 10명)
+
+공용 휴머노이드 뼈대(20 본) + 거리 기반 스킨 가중치 + 애니메이션 11종 (`idle, walk, talk, pay, sit, sit_type, sit_eat, sit_call, sit_nod, sit_down, stand_up`). `blender/characters.py`·`animations.py`가 원본, `game/assets/models/characters/<id>.gltf`.
+
+| id | 이름 | 키 (m) | 삼각형 |
+| --- | --- | --- | --- |
+| `boss_kim` | 김 사장 | 1.70 | 2762 |
+| `cust_office` | 롤하는직장인 | 1.75 | 2546 |
+| `cust_hoodie_f` | 새벽감성 | 1.62 | 2834 |
+| `cust_puffer` | 막차놓침 | 1.78 | 2818 |
+| `cust_glasses` | dkdlel | 1.71 | 2834 |
+| `cust_heavy` | 치킨은사랑 | 1.74 | 2546 |
+| `cust_jacket` | 광부123 | 1.76 | 2550 |
+| `cust_mask_f` | ㅇㅇ | 1.60 | 2714 |
+| `cust_late_m` | 새벽 손님 | 1.73 | 2746 |
+| `cust_late_f` | 롱패딩 손님 | 1.65 | 2678 |

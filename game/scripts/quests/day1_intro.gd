@@ -10,12 +10,14 @@ var hud: HUD
 var orders: OrderManager
 var requests: RequestManager
 var seats: SeatSystem
+var npcs: NPCDirector
 ## seconds after the first order is served → event
 const SCHEDULE := [
 	[2.0, "order", 5, "kimchi_rice", []], [6.0, "order", 16, "jjapaghetti", ["cheese"]],
 	[40.0, "request", "mouse", 8], [70.0, "request", "topup", 33], [95.0, "order", 21, "hotdog", []],
 	[96.0, "order", 21, "icetea", []], [130.0, "request", "reboot", 19], [170.0, "request", "toilet_paper", 23],
-	[200.0, "logout", 15], [240.0, "request", "move", 5], [260.0, "order", 23, "americano", []],
+	[150.0, "walkin", "cust_late_m", 3], [200.0, "logout", 15], [240.0, "request", "move", 5],
+	[260.0, "order", 23, "americano", []], [320.0, "walkin", "cust_late_f", 2],
 ]
 var _boss_spoken := false
 
@@ -56,6 +58,8 @@ static func task_mouse_request(seat := 8) -> GuideTask:
 
 
 func start() -> void:
+	if npcs:
+		npcs.spawn_boss()
 	GuideManager.set_tutorial(true)
 	GuideManager.add_task(task_commute(), true)
 	GuideManager.objective_changed.connect(_on_objective)
@@ -66,12 +70,18 @@ func _on_objective() -> void:
 	var t := GuideManager.get_task("commute")
 	if t and not _boss_spoken and t.completed.has("counter"):
 		_boss_spoken = true
+		if npcs and npcs.boss:
+			npcs.boss.face(npcs.player.global_position - npcs.boss.global_position)
+			npcs.boss.play("talk")
 		hud.show_dialogue("김 사장", "오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.",
 			["네. 알겠습니다."])
 		await hud.dialogue_choice
 		hud.show_dialogue("김 사장", "주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.", ["네."])
 		await hud.dialogue_choice
 		hud.show_dialogue("김 사장", "아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", ["네."])
+		await hud.dialogue_choice
+		if npcs:
+			npcs.boss_leave()
 
 
 func _on_finished(task: GuideTask) -> void:
@@ -97,3 +107,6 @@ func _on_first_order_done(_t) -> void:
 					requests.create(ev[2], ev[3])
 			"logout":
 				seats.logout(ev[2])
+			"walkin":
+				if npcs:
+					npcs.walk_in(ev[2], ev[3])

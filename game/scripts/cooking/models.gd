@@ -3,7 +3,7 @@ extends RefCounted
 ## Loads Blender-exported asset scenes for use as visuals (colliders stripped).
 
 static var _cache: Dictionary = {}
-const DIRS := ["food", "kitchen", "counter", "hall", "rooms"]
+const DIRS := ["food", "kitchen", "counter", "hall", "rooms", "characters"]
 
 
 static func scene_for(model: String) -> PackedScene:

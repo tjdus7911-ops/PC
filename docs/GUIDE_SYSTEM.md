@@ -41,6 +41,10 @@ HUD ◀── GuideManager.get_display()  (목표 문구, n/m, 대상, 포인터
 
 고객 요청의 단계 트리거: `pickup:spare_mouse` → `swap:mouse:8` → `bin:mouse`, `reboot:19`, `zone:storage` → `pickup:toilet_roll` → `refill:toilet`, 좌석 정리는 `pickup:serving_tray` → `collect:15` → `dump:15` → (`wash:15`) → `pickup:cleaning_rag` → `cleaned:15`.
 
+## 움직이는 대상 — 손님 (Phase 6)
+
+새 손님이 카운터에 오면 '카운터 손님 응대' 업무가 생기고, 포인터는 그 손님(NPC의 말 걸기 영역)을 가리킨다. 대상이 사람이라 위치는 매 프레임 따라간다. 결제·자리 안내가 끝나면(`checkin:<id>`) 업무가 끝나고 대상 등록이 해제된다.
+
 ## 단계 정의 예 (계란라면, 수동 정의)
 
 ```gdscript

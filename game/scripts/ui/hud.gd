@@ -253,7 +253,8 @@ func toast(kind: String, title: String, body: String, seconds := 5.0) -> void:
 	b.add_theme_color_override("font_color", Color(0.85, 0.84, 0.8))
 	v.add_child(t); v.add_child(b); p.add_child(v)
 	_toasts.add_child(p)
-	get_tree().create_timer(seconds).timeout.connect(func(): if is_instance_valid(p): p.queue_free())
+	var wp: WeakRef = weakref(p)        # the panel may already be gone (oldest toasts are dropped first)
+	get_tree().create_timer(seconds).timeout.connect(func(): if wp.get_ref(): wp.get_ref().queue_free())
 
 
 # ------------------------------------------------------------------ notebook (Tab)

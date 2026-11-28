@@ -10,6 +10,7 @@ signal changed(seat: int)
 signal clock_tick(minute: int)
 signal time_warning(seat: int)          ## 10 minutes left
 signal logged_out(seat: int)
+signal moved(from: int, to: int)
 
 const PRICE_PER_HOUR := 1200
 const SHIFT_START := 22 * 60            ## 22:00
@@ -17,12 +18,13 @@ const MINUTES_PER_SECOND := 0.5         ## 8 h shift ≈ 16 real minutes
 const SCREEN_GAMES := ["monitor_game1", "monitor_game2", "monitor_game3", "monitor_game4"]
 const BROKEN := [27]
 
-## Day 1 regulars already playing when the shift starts. seat → [닉네임, 남은 분, 화면 1~4, 회원]
+## Day 1 regulars already playing when the shift starts. seat → [닉네임, 남은 분, 화면 1~4, 회원, 캐릭터]
 ## (night packages: long enough to last the shift; the quest decides who leaves or runs low)
 const DAY1_START := {
-	5: ["새벽감성", 420, 2, true], 8: ["롤하는직장인", 380, 4, true], 12: ["막차놓침", 480, 1, false],
-	15: ["dkdlel", 300, 2, true], 19: ["치킨은사랑", 400, 3, true], 23: ["광부123", 460, 1, true],
-	33: ["ㅇㅇ", 360, 4, false],
+	5: ["새벽감성", 420, 2, true, "cust_hoodie_f"], 8: ["롤하는직장인", 380, 4, true, "cust_office"],
+	12: ["막차놓침", 480, 1, false, "cust_puffer"], 15: ["dkdlel", 300, 2, true, "cust_glasses"],
+	19: ["치킨은사랑", 400, 3, true, "cust_heavy"], 23: ["광부123", 460, 1, true, "cust_jacket"],
+	33: ["ㅇㅇ", 360, 4, false, "cust_mask_f"],
 }
 
 var level: Node
@@ -36,7 +38,7 @@ var _screens: Dictionary = {}           ## model name → Mesh
 
 static func _blank(num: int) -> Dictionary:
 	return {"num": num, "status": "empty", "nick": "", "member": false, "start": 0.0, "remain": 0.0,
-		"paid": 0, "screen": 0, "warned": false, "frozen": false, "call": ""}
+		"paid": 0, "screen": 0, "warned": false, "frozen": false, "call": "", "char": ""}
 
 
 func setup(lvl: Node) -> void:
@@ -53,7 +55,7 @@ func start_day(day: int) -> void:
 	if day == 1:
 		for num in DAY1_START:
 			var c: Array = DAY1_START[num]
-			login(num, c[0], float(c[1]), int(c[2]), c[3], true)
+			login(num, c[0], float(c[1]), int(c[2]), c[3], true, c[4])
 
 
 # ------------------------------------------------------------------ clock
@@ -106,7 +108,7 @@ func in_use_count() -> int:
 	return n
 
 
-func login(num: int, nick: String, minutes: float, screen := 0, member := true, prepaid_before_shift := false) -> bool:
+func login(num: int, nick: String, minutes: float, screen := 0, member := true, prepaid_before_shift := false, character := "") -> bool:
 	if not is_free(num):
 		return false
 	var s: Dictionary = seats[num]
@@ -118,6 +120,7 @@ func login(num: int, nick: String, minutes: float, screen := 0, member := true, 
 	s["warned"] = minutes <= 10.0
 	s["screen"] = screen if screen > 0 else 1 + (num % 4)
 	s["frozen"] = false
+	s["char"] = character
 	if not prepaid_before_shift:
 		_charge(minutes)
 	set_screen(num, SCREEN_GAMES[int(s["screen"]) - 1])
@@ -134,6 +137,7 @@ func logout(num: int, leave_mess := true) -> void:
 	s["nick"] = ""
 	s["remain"] = 0.0
 	s["call"] = ""
+	s["char"] = ""
 	set_screen(num, "monitor_login")
 	changed.emit(num)
 	logged_out.emit(num)
@@ -168,7 +172,7 @@ func move(from: int, to: int) -> bool:
 		return false
 	var a: Dictionary = seats[from]
 	var b: Dictionary = seats[to]
-	for k in ["nick", "member", "start", "remain", "screen", "warned", "paid"]:
+	for k in ["nick", "member", "start", "remain", "screen", "warned", "paid", "char"]:
 		b[k] = a[k]
 	b["status"] = "in_use"
 	seats[from] = _blank(from)
@@ -176,6 +180,7 @@ func move(from: int, to: int) -> bool:
 	set_screen(to, SCREEN_GAMES[int(b["screen"]) - 1])
 	changed.emit(from)
 	changed.emit(to)
+	moved.emit(from, to)
 	AudioDirector.play("ui_click")
 	GuideManager.notify("move:%d" % from)
 	return true

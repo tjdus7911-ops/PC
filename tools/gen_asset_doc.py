@@ -21,5 +21,11 @@ for cat, title in CATS:
         a = man[n]
         sz = a["size"]
         out.append(f"| `{n}` | {sz[0]:.2f}×{sz[1]:.2f}×{sz[2]:.2f} | {a['tris']} | {a.get('desc', '')} |")
+chars = json.load(open(os.path.join(ROOT, "game", "assets", "models", "characters", "characters.json"), encoding="utf-8"))
+out.append(f"\n### 인물 (NPC, {len(chars)}명)\n\n공용 휴머노이드 뼈대(20 본) + 거리 기반 스킨 가중치 + 애니메이션 11종 "
+           "(`idle, walk, talk, pay, sit, sit_type, sit_eat, sit_call, sit_nod, sit_down, stand_up`). "
+           "`blender/characters.py`·`animations.py`가 원본, `game/assets/models/characters/<id>.gltf`.\n\n| id | 이름 | 키 (m) | 삼각형 |\n| --- | --- | --- | --- |")
+for cid, c in chars.items():
+    out.append(f"| `{cid}` | {c['label']} | {c['height']:.2f} | {c['tris']} |")
 open(DOC, "w", encoding="utf-8").write("\n".join(out) + "\n")
 print("ASSETS.md:", len(man), "assets")

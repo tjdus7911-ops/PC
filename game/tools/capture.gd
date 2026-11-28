@@ -11,6 +11,9 @@ func _ready() -> void:
 	add_child(main)
 	await _wait(1.0)
 	main.seats.running = false
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.npcs.spawn_boss()
 	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
 	DirAccess.make_dir_recursive_absolute(out)
 	var p: Player = main.player
@@ -68,6 +71,28 @@ func _ready() -> void:
 	p.flashlight.visible = true
 	await _wait(1.0)
 	await _shot(out.path_join("godot_06_seat_cleaning.png"))
+	# 5) Phase 6 — people: seated customers, a walk-in at the counter, 김 사장
+	p.flashlight.visible = false
+	var walker: NPC = await main.npcs.walk_in("cust_late_m", 3)
+	_place(p, Vector3(9.6, 0.0, -1.8), 0.0, -6.0)
+	await _wait(1.0)
+	await _shot(out.path_join("godot_07_walkin_counter.png"))
+	_place(p, Vector3(9.35, 0.0, -8.35), deg_to_rad(68.0), -12.0)
+	main.npcs.npc_at(12).say("여기 라면 진짜 맛있어요.", 30.0)
+	await _wait(1.0)
+	await _shot(out.path_join("godot_08_seated_customers.png"))
+	var s8: Vector3 = main.npcs.seat_point(8)
+	main.requests.create("keyboard", 8)
+	_place(p, Vector3(s8.x + 1.3, 0.0, s8.z + 1.3), deg_to_rad(40.0), -14.0)
+	await _wait(1.2)
+	await _shot(out.path_join("godot_09_customer_calls.png"))
+	var boss: NPC = main.npcs.boss
+	_place(p, Vector3(9.0, 0.0, -4.3), deg_to_rad(180.0), -9.0)
+	boss.face(p.global_position - boss.global_position, true)
+	boss.play("talk", 0.0)
+	boss.say("27번은 건드리지 마. 고장이라니까.", 30.0)
+	await _wait(0.8)
+	await _shot(out.path_join("godot_10_boss.png"))
 	get_tree().quit()
 
 

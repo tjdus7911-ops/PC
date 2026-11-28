@@ -10,6 +10,7 @@ var orders: OrderManager
 var seats: SeatSystem
 var requests: RequestManager
 var service: ServiceSystem
+var npcs: NPCDirector
 
 
 func _ready() -> void:
@@ -60,6 +61,12 @@ func _ready() -> void:
 		pc.used.connect(func(_id): hud.program.open())
 	seats.time_warning.connect(func(n): hud.toast("chat", "관리 프로그램 · %02d번 좌석" % n, "남은 시간 10분 이하"))
 	seats.start_day(level.day)
+	npcs = NPCDirector.new()
+	npcs.name = "NPCs"
+	npcs.hud = hud
+	npcs.player = player
+	add_child(npcs)
+	npcs.setup(level, seats, requests, orders)
 	GuideManager.player = player
 	if not "--no-quest" in OS.get_cmdline_user_args():
 		quest = preload("res://scripts/quests/day1_intro.gd").new()
@@ -67,5 +74,6 @@ func _ready() -> void:
 		quest.orders = orders
 		quest.requests = requests
 		quest.seats = seats
+		quest.npcs = npcs
 		add_child(quest)
 		quest.start()

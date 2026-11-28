@@ -1,0 +1,282 @@
+{
+ "boss_kim": {
+  "label": "김 사장",
+  "height": 1.7,
+  "sex": "m",
+  "tris": 2762,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_office": {
+  "label": "롤하는직장인",
+  "height": 1.75,
+  "sex": "m",
+  "tris": 2546,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_hoodie_f": {
+  "label": "새벽감성",
+  "height": 1.62,
+  "sex": "f",
+  "tris": 2834,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_puffer": {
+  "label": "막차놓침",
+  "height": 1.78,
+  "sex": "m",
+  "tris": 2818,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_glasses": {
+  "label": "dkdlel",
+  "height": 1.71,
+  "sex": "m",
+  "tris": 2834,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_heavy": {
+  "label": "치킨은사랑",
+  "height": 1.74,
+  "sex": "m",
+  "tris": 2546,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_jacket": {
+  "label": "광부123",
+  "height": 1.76,
+  "sex": "m",
+  "tris": 2550,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_mask_f": {
+  "label": "ㅇㅇ",
+  "height": 1.6,
+  "sex": "f",
+  "tris": 2714,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_late_m": {
+  "label": "새벽 손님",
+  "height": 1.73,
+  "sex": "m",
+  "tris": 2746,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "cust_late_f": {
+  "label": "롱패딩 손님",
+  "height": 1.65,
+  "sex": "f",
+  "tris": 2678,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ }
+}
