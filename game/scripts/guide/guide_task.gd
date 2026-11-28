@@ -54,6 +54,12 @@ func try_complete(trigger: String) -> bool:
 		return false
 	var cur := current()
 	if String(cur.get("complete_on", "")) != trigger:
+		# an action done ahead of time is remembered so that step is never guided later
+		if trigger != "reach" and not trigger.begins_with("zone:"):
+			for i in range(index + 1, steps.size()):
+				if steps[i].get("complete_on", "") == trigger and not completed.has(steps[i].get("id")):
+					completed[steps[i].get("id")] = true
+					break
 		return false
 	_advance()
 	return true

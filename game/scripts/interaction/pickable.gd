@@ -15,7 +15,7 @@ var held := false
 var home_parent: Node
 
 
-static func attach(prop: MeshInstance3D, item_kind: String, label: String, guide_alias := "", snd := "pickup") -> Pickable:
+static func attach(prop: Node3D, item_kind: String, label: String, guide_alias := "", snd := "pickup") -> Pickable:
 	var p := Pickable.new()
 	p.name = "PICK_" + String(prop.name)
 	p.kind = item_kind

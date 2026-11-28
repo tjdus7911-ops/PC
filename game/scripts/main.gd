@@ -6,6 +6,7 @@ var level: Level
 var player: Player
 var hud: HUD
 var quest: Node
+var orders: OrderManager
 
 
 func _ready() -> void:
@@ -24,9 +25,17 @@ func _ready() -> void:
 	player.global_transform = level.spawn
 	player.set_facing(level.spawn.basis.get_euler().y)
 	hud.set_camera(player.camera)
+	orders = OrderManager.new()
+	orders.name = "Orders"
+	orders.hud = hud
+	add_child(orders)
+	level.cooking.player = player
+	level.cooking.hud = hud
+	level.cooking.orders = orders
 	GuideManager.player = player
 	if not "--no-quest" in OS.get_cmdline_user_args():
 		quest = preload("res://scripts/quests/day1_intro.gd").new()
 		quest.hud = hud
+		quest.orders = orders
 		add_child(quest)
 		quest.start()

@@ -6,6 +6,7 @@ extends Node
 ## Cooking interactions are single E presses here; real ingredient handling arrives in Phase 4.
 
 var hud: HUD
+var orders: OrderManager
 var _boss_spoken := false
 
 
@@ -64,10 +65,17 @@ func _on_objective() -> void:
 func _on_finished(task: GuideTask) -> void:
 	match task.id:
 		"commute":
-			hud.toast("order", "신규 주문 · 12번 좌석", "계란라면 ×1 · 요청: 계란은 터뜨리지 말아주세요")
-			GuideManager.add_task(task_egg_ramen(12), true)
+			var first := orders.create(12, "egg_ramen", [], "no_break", true)
+			first["task"].finished.connect(_on_first_order_done, CONNECT_ONE_SHOT)
 			await get_tree().create_timer(40.0).timeout
 			hud.toast("chat", "고객 채팅 · 08번 좌석", "아니 알바님. 여기 마우스가 왜 이래요?")
 			GuideManager.add_task(task_mouse_request(8), false)
-		"order_egg_ramen_12":
-			GuideManager.set_tutorial(false)   # after the first order: pointers only when needed
+
+
+func _on_first_order_done(_t) -> void:
+	GuideManager.set_tutorial(false)   # after the first order: pointers only when needed
+	# SCENE 05: 본격적인 음식 주문 — several orders at once, pick one in the notebook
+	orders.create(5, "kimchi_rice")
+	orders.create(16, "jjapaghetti", ["cheese"])
+	orders.create(21, "hotdog")
+	orders.create(21, "icetea")

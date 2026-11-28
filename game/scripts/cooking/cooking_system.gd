@@ -1,0 +1,483 @@
+class_name CookingSystem
+extends Node
+## Kitchen rules. "Hold A, press E/left-click on B":
+##   냄비/컵 + 싱크대 → 물 받기 / (익은 면) 물 버리기      냄비·팬 + 인덕션·조리기 → 올리기
+##   재료 + 냄비/팬/그릇/컵 → 넣기 (소스·케첩·마요·분말은 도구라 줄지 않음)
+##   냄비·팬 + 그릇·접시 → 담기 (반대로 들어도 됨)         냉동식품 + 튀김기 → 넣기, 접시 + 튀김기 → 건지기
+##   즉석밥·핫도그 + 전자레인지 → 데우기                     컵 + 제빙기 → 얼음, 컵 + 커피머신 → 추출
+##   음식 + 쟁반 / 쟁반 + 음식 → 쟁반에 담기                쟁반 + 좌석 → 배달      무엇이든 + 쓰레기통 → 버리기
+## Empty hands: E on a pot/pan on a hot burner → 젓기/볶기 (empty pan → 기름 두르기),
+##              E on a burner → 전원, E on fridge/freezer → 꺼내기, E on microwave → 꺼내기.
+
+const RESTOCK := ["ramen_pack", "ramen_noodle", "jjapa_pack", "buldak_pack", "soup_packet", "jjapa_sauce",
+	"buldak_sauce", "tteok_sauce", "ramen_bowl", "plate", "plastic_cup"]
+const STATIONS := [
+	# prop name, type, label, guide id
+	["sink_unit_01", "sink", "싱크대", "sink"],
+	["induction_01", "burner", "인덕션", "induction"],
+	["induction_b", "burner", "인덕션", "induction_b"],
+	["ramen_cooker_01", "cooker", "라면 조리기", "ramen_cooker"],
+	["deep_fryer_01", "fryer", "튀김기", "fryer"],
+	["microwave_01", "microwave", "전자레인지", "microwave"],
+	["ice_maker_01", "ice_maker", "제빙기", "ice_maker"],
+	["coffee_machine_01", "coffee", "커피머신", "coffee_machine"],
+	["fridge_01", "source", "냉장고", "fridge"],
+	["freezer_01", "source", "냉동고", "freezer"],
+	["drink_fridge_01", "source", "음료 냉장고", "drink_fridge"],
+	["drink_fridge_b", "source", "음료 냉장고", "drink_fridge_b"],
+	["ingr_egg_tray_01", "source", "계란 보관함", "egg_tray"],
+]
+const SOURCE_OPTIONS := {
+	"fridge": ["kimchi", "spam_slice", "cheese", "green_onion", "rice", "tteok", "fishcake"],
+	"freezer": ["fries_frozen", "nugget_frozen", "hotdog_frozen", "dumpling"],
+	"drink_fridge": ["soda_can"], "drink_fridge_b": ["soda_can"], "egg_tray": ["egg"],
+}
+
+var level: Node
+var player: Node
+var hud: HUD
+var orders: OrderManager
+var stations: Array[Station] = []
+var vessels: Array[Vessel] = []
+var deliveries: Dictionary = {}        ## seat → DeliveryPoint
+var _restock_q: Array = []
+var _spawn_n := 0
+
+
+func setup(lvl: Node) -> void:
+	level = lvl
+	for p in level.pickables:
+		_register_pickable(p)
+	for row in STATIONS:
+		var prop := level.scene.find_child(row[0], true, false) as Node3D
+		if prop == null:
+			push_warning("station prop missing: " + row[0])
+			continue
+		var st := Station.make(prop, row[1], row[2], row[3])
+		_make_snaps(st, prop)
+		for k in SOURCE_OPTIONS.get(row[3], []):
+			st.options.append(k)
+		stations.append(st)
+	for t in level.scene.find_children("trash_can_*", "MeshInstance3D", true, false):
+		var p3: Vector3 = (t as Node3D).global_position
+		if p3.x > 11.5 and p3.z > -3.6:    # counter & kitchen bins
+			stations.append(Station.make(t, "trash", "쓰레기통", "trash_kitchen" if p3.x > 13 else "trash_counter"))
+	for num in level.seats:
+		var sp: Node3D = level.seats[num]
+		var top: Vector3 = sp.global_position + Vector3(0, 0.27, -0.45)
+		deliveries[num] = DeliveryPoint.make(self, num, top, 0.0)
+
+
+func _make_snaps(st: Station, prop: Node3D) -> void:
+	var meshes: Array = prop.find_children("*", "MeshInstance3D", true, false)
+	if prop is MeshInstance3D:
+		meshes.append(prop)
+	var bb := AABB()
+	var first := true
+	for m in meshes:
+		var g := (m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb()
+		bb = g if first else bb.merge(g)
+		first = false
+	match st.stype:
+		"cooker":
+			for x in [-0.15, 0.15]:
+				st.snaps.append(prop.global_transform * Vector3(x, 0.208, 0.02))
+		"burner":
+			st.snaps.append(prop.global_transform * Vector3(0, 0.066, -0.035))
+		_:
+			st.snaps.append(Vector3(bb.get_center().x, bb.end.y, bb.get_center().z))
+
+
+func _register_pickable(p: Pickable) -> void:
+	if Vessel.TYPE_OF_KIND.has(p.kind) and not p.item.has_meta("vessel"):
+		vessels.append(Vessel.attach(p))
+	if p.kind in RESTOCK and not p.has_meta("restock_hooked"):
+		p.set_meta("restock_hooked", true)
+		p.set_meta("home_xf", p.item.global_transform)
+		p.picked.connect(_on_restock_pick, CONNECT_ONE_SHOT)
+
+
+# ------------------------------------------------------------------ frame
+func _process(delta: float) -> void:
+	for st in stations:
+		st.tick(delta)
+	for v in vessels:
+		if not is_instance_valid(v) or v.item == null:
+			continue
+		var on: Station = null
+		if not v.pickable.held and v.is_cookware():
+			on = _station_under(v.item.global_position)
+		v.on_station = on
+		v.tick(delta, on != null and on.powered)
+	for r in _restock_q.duplicate():
+		r["t"] -= delta
+		if r["t"] <= 0.0:
+			_restock_q.erase(r)
+			_respawn(r)
+
+
+func _station_under(pos: Vector3) -> Station:
+	for st in stations:
+		if st.stype != "burner" and st.stype != "cooker":
+			continue
+		for s in st.snaps:
+			if Vector2(pos.x - s.x, pos.z - s.z).length() < 0.16 and absf(pos.y - s.y) < 0.12:
+				return st
+	return null
+
+
+## Snap a pot/pan put down near a burner onto the burner.
+func adjust_drop(p: Pickable, point: Vector3) -> Vector3:
+	var v := Vessel.of(p)
+	if v == null or not v.is_cookware():
+		return point
+	var best := point
+	var bd := 0.32
+	for st in stations:
+		if st.stype != "burner" and st.stype != "cooker":
+			continue
+		for s in st.snaps:
+			var d := Vector2(point.x - s.x, point.z - s.z).length()
+			if d < bd and absf(point.y - s.y) < 0.25 and _snap_free(s, v):
+				bd = d
+				best = s
+	return best
+
+
+func _snap_free(s: Vector3, me: Vessel) -> bool:
+	for v in vessels:
+		if v != me and is_instance_valid(v) and not v.pickable.held and v.item.global_position.distance_to(s) < 0.1:
+			return false
+	return true
+
+
+# ------------------------------------------------------------------ verbs
+## Prompt text for using `held` on `target` ("" = no combination).
+func verb_for(held: Pickable, target: Interactable) -> String:
+	var hv := Vessel.of(held) if held else null
+	var ing := _ingredient_of(held) if held else ""
+	if held == null:
+		if target is Station:
+			return (target as Station).verb
+		var tv0 := Vessel.of(target)
+		if tv0 and tv0.vtype == "pan" and tv0.heating and not tv0.oil:
+			return "기름 두르기"
+		if tv0 and tv0.wants_stir():
+			return "볶기" if tv0.vtype == "pan" else "젓기"
+		return ""
+	if target is DeliveryPoint:
+		return "배달하기" if hv and hv.vtype == "tray" else ""
+	if target is Station:
+		var st := target as Station
+		match st.stype:
+			"sink":
+				if hv and hv.vtype == "pot":
+					return "물 버리기" if hv.water and _any_cooked(hv) else ("물 받기" if not hv.water else "")
+				return "물 받기" if hv and hv.vtype == "cup" and hv.liquid == "" else ""
+			"burner", "cooker":
+				if hv and hv.is_cookware():
+					return "올리기"
+				return "넣기" if ing != "" and _vessel_on(st) != null else ""
+			"fryer":
+				if ing in ["fries", "nugget"]:
+					return "튀김기에 넣기"
+				return "건지기" if hv and hv.vtype == "plate" and not st.fry.is_empty() else ""
+			"microwave":
+				return "데우기" if st.micro_item == null and held.kind in ["rice", "hotdog_frozen"] else ""
+			"ice_maker":
+				return "얼음 담기" if hv and hv.vtype == "cup" and not hv.ice else ""
+			"coffee":
+				return "커피 추출" if hv and hv.vtype == "cup" and hv.liquid == "" else ""
+			"trash":
+				return "버리기"
+		return ""
+	var tv := Vessel.of(target)
+	if tv == null:
+		if hv and hv.vtype == "cup" and (target as Pickable).kind == "icetea_powder":
+			return "분말 넣기"
+		return ""
+	if tv.vtype == "tray" and hv and hv.vtype in ["bowl", "plate", "cup", "can"] and not hv.is_empty():
+		return "쟁반에 담기"
+	if hv and hv.vtype == "tray" and tv.vtype in ["bowl", "plate", "cup", "can"] and not tv.is_empty():
+		return "쟁반에 담기"
+	if hv and hv.is_cookware() and tv.vtype in ["bowl", "plate"]:
+		return "담기"
+	if hv and hv.vtype in ["bowl", "plate"] and tv.is_cookware():
+		return "담기"
+	if ing != "" and tv.vtype != "tray" and tv.vtype != "can":
+		return "넣기"
+	return ""
+
+
+# ------------------------------------------------------------------ actions
+## Empty-handed use. Returns true if something happened (otherwise the caller picks up).
+func empty_use(target: Interactable) -> bool:
+	if target is Station:
+		var st := target as Station
+		match st.stype:
+			"burner", "cooker":
+				st.set_power(not st.powered)
+				return true
+			"source":
+				if st.options.size() == 1 or hud == null:
+					take_from_source(st, st.options[0])
+				else:
+					_choose_source(st)
+				return true
+			"microwave":
+				if st.micro_item:
+					var p := st.microwave_take()
+					_give(p)
+				return true
+		if hud:
+			hud.flash_hint(_hint_for(st))
+		return true
+	var v := Vessel.of(target)
+	if v:
+		if v.vtype == "pan" and v.heating and not v.oil:
+			return v.add_oil()
+		if v.wants_stir():
+			return v.stir()
+	return false
+
+
+func _hint_for(st: Station) -> String:
+	match st.stype:
+		"sink": return "냄비나 컵을 들고 사용하세요"
+		"fryer": return "냉동식품이나 접시를 들고 사용하세요"
+		"ice_maker", "coffee": return "컵을 들고 사용하세요"
+		"trash": return "버릴 것을 들고 사용하세요"
+	return ""
+
+
+func _choose_source(st: Station) -> void:
+	var labels: Array = []
+	for k in st.options:
+		labels.append(FoodDB.SPAWN[k][1])
+	labels.append("닫기")
+	hud.show_dialogue(st.display_name, "무엇을 꺼낼까요?", labels)
+	var i: int = await hud.dialogue_choice
+	if i < st.options.size():
+		take_from_source(st, st.options[i])
+
+
+func take_from_source(st: Station, kind: String) -> Pickable:
+	if player.held != null:
+		return null
+	AudioDirector.play("door_metal" if st.stype == "source" and kind != "egg" else "pickup", st.global_position, -10.0)
+	var p := spawn(kind, st.top_point())
+	_give(p)
+	return p
+
+
+func spawn(kind: String, at: Vector3) -> Pickable:
+	var spec: Array = FoodDB.SPAWN[kind]
+	var root := Models.visual(spec[0])
+	_spawn_n += 1
+	root.name = "%s_spawn%d" % [kind, _spawn_n]
+	level.scene.add_child(root)
+	root.global_position = at
+	var p := Pickable.attach(root, kind, spec[1], "", spec[2])
+	level.pickables.append(p)
+	_register_pickable(p)
+	return p
+
+
+func _give(p: Pickable) -> void:
+	if p == null:
+		return
+	player.held = p
+	p.take(player.hand)
+	if hud:
+		hud.show_hold_hint(p.display_name)
+
+
+func _consume_held() -> void:
+	var p: Pickable = player.held
+	player.held = null
+	if hud:
+		hud.show_hold_hint("")
+	level.pickables.erase(p)
+	p.item.queue_free()
+
+
+func _ingredient_of(p: Pickable) -> String:
+	if p == null:
+		return ""
+	if FoodDB.TOOL_ADDS.has(p.kind):
+		return FoodDB.TOOL_ADDS[p.kind]
+	return FoodDB.INGREDIENT_OF_KIND.get(p.kind, "")
+
+
+func _any_cooked(v: Vessel) -> bool:
+	for c in v.contents:
+		if FoodDB.state_of(c["id"], c["cook"]) != "raw":
+			return true
+	return false
+
+
+func _vessel_on(st: Station) -> Vessel:
+	for v in vessels:
+		if is_instance_valid(v) and v.on_station == st:
+			return v
+	return null
+
+
+## Hold `held`, use on `target`. Returns true when handled.
+func use_with(held: Pickable, target: Interactable) -> bool:
+	if held == null or target == null:
+		return false
+	var hv := Vessel.of(held)
+	var ing := _ingredient_of(held)
+	var tool := FoodDB.TOOL_ADDS.has(held.kind)
+	if target is DeliveryPoint:
+		var dp := target as DeliveryPoint
+		if hv and hv.vtype == "tray":
+			orders.deliver(dp.seat, hv, dp.desk_top)
+		elif orders:
+			orders.deliver(dp.seat, null, dp.desk_top)
+		return true
+	if target is Station:
+		return _use_station(held, hv, ing, tool, target as Station)
+	var tv := Vessel.of(target)
+	if tv == null:
+		if hv and hv.vtype == "cup" and (target as Pickable).kind == "icetea_powder":
+			return hv.add("icetea_powder")
+		return false
+	if tv.vtype == "tray" and hv and hv.vtype in ["bowl", "plate", "cup", "can"] and not hv.is_empty():
+		player.held = null
+		if hud:
+			hud.show_hold_hint("")
+		return put_on_tray(held, tv)
+	if hv and hv.vtype == "tray" and tv.vtype in ["bowl", "plate", "cup", "can"] and not tv.is_empty():
+		return put_on_tray(target as Pickable, hv)
+	if hv and hv.is_cookware() and tv.vtype in ["bowl", "plate"]:
+		return hv.pour_into(tv)
+	if hv and hv.vtype in ["bowl", "plate"] and tv.is_cookware():
+		return tv.pour_into(hv)
+	if ing != "" and tv.vtype != "tray" and tv.vtype != "can":
+		var cook: float = held.item.get_meta("cook", 0.0)
+		if tv.add(ing, cook):
+			if not tool:
+				_consume_held()
+			return true
+	return false
+
+
+func _use_station(held: Pickable, hv: Vessel, ing: String, tool: bool, st: Station) -> bool:
+	match st.stype:
+		"sink":
+			if hv and hv.vtype == "pot":
+				return hv.drain() if hv.water and _any_cooked(hv) else hv.fill_water()
+			if hv and hv.vtype == "cup":
+				return hv.fill_water()
+		"burner", "cooker":
+			if hv and hv.is_cookware():
+				for s in st.snaps:
+					if _snap_free(s, hv):
+						player.held = null
+						held.drop_at(s, st.global_rotation.y)
+						if hud:
+							hud.show_hold_hint("")
+						GuideManager.notify("heat:" + hv.vtype)
+						return true
+				return false
+			var under := _vessel_on(st)
+			if ing != "" and under:
+				var cook: float = held.item.get_meta("cook", 0.0)
+				if under.add(ing, cook):
+					if not tool:
+						_consume_held()
+					return true
+		"fryer":
+			if ing in ["fries", "nugget"]:
+				if st.fryer_add(ing):
+					_consume_held()
+					return true
+			elif hv and hv.vtype == "plate" and not st.fry.is_empty():
+				for c in st.fry:
+					hv.contents.append(c.duplicate())
+				st.fry.clear()
+				st._rebuild_fry()
+				AudioDirector.play("putdown", st.global_position)
+				hv._refresh()
+				return true
+		"microwave":
+			if st.micro_item == null and held.kind in ["rice", "hotdog_frozen"]:
+				player.held = null
+				if hud:
+					hud.show_hold_hint("")
+				held.held = false
+				held.item.reparent(held.home_parent, false)
+				held.item.global_position = st.top_point()
+				held._set_physics(false)
+				st.microwave_put(held, float(held.item.get_meta("cook", 0.0)))
+				return true
+		"ice_maker":
+			if hv and hv.vtype == "cup":
+				return hv.add_ice()
+		"coffee":
+			if hv and hv.vtype == "cup":
+				return hv.add_coffee()
+		"trash":
+			AudioDirector.play("trash_dump", st.global_position)
+			if hv:
+				if hv.vtype == "tray":
+					for p in hv.tray_items:
+						var dv := Vessel.of(p)
+						if dv:
+							dv.clear()
+				else:
+					hv.clear()
+				GuideManager.notify("trash")
+				return true
+			_consume_held()
+			GuideManager.notify("trash")
+			return true
+	return false
+
+
+func put_on_tray(dish: Pickable, tray: Vessel) -> bool:
+	if tray.tray_items.size() >= 3 or dish in tray.tray_items:
+		return false
+	var slot := tray.tray_items.size()
+	tray.tray_items.append(dish)
+	dish.held = false
+	dish._set_physics(false)
+	dish.item.reparent(tray.item, false)
+	dish.item.position = Vector3(-0.12 + 0.12 * slot, 0.01, 0.0 if slot != 1 else -0.03)
+	dish.item.rotation = Vector3.ZERO
+	AudioDirector.play("tray_set", tray.item.global_position)
+	var dv := Vessel.of(dish)
+	if dv and dv.dish.get("menu", "") != "":
+		GuideManager.notify("tray:" + String(dv.dish["menu"]))
+	var menus: Array = tray.tray_items.map(func(p): return Vessel.of(p).dish.get("menu", "") if Vessel.of(p) else "")
+	if "egg_ramen" in menus and "rice_bowl" in menus and "kimchi_side" in menus:
+		GuideManager.notify("tray:ramen_set")
+	return true
+
+
+# ------------------------------------------------------------------ restock
+func _on_restock_pick(p: Pickable) -> void:
+	_restock_q.append({"t": 2.0, "xf": p.get_meta("home_xf"), "mesh": (p.item as MeshInstance3D).mesh if p.item is MeshInstance3D else null,
+		"kind": p.kind, "label": p.display_name, "alias": p.target_id, "sound": p.sound, "name": String(p.item.name)})
+
+
+func _respawn(r: Dictionary) -> void:
+	if r["mesh"] == null:
+		return
+	var xf: Transform3D = r["xf"]
+	for p in level.pickables:
+		if is_instance_valid(p) and not p.held and p.item.global_position.distance_to(xf.origin) < 0.06:
+			_restock_q.append(r.merged({"t": 2.0}, true))   # spot still occupied: try later
+			return
+	var mi := MeshInstance3D.new()
+	mi.mesh = r["mesh"]
+	_spawn_n += 1
+	mi.name = "%s_r%d" % [r["name"], _spawn_n]
+	level.scene.add_child(mi)
+	mi.global_transform = xf
+	var np := Pickable.attach(mi, r["kind"], r["label"], r["alias"], r["sound"])
+	np.set_meta("home_xf", xf)
+	level.pickables.append(np)
+	_register_pickable(np)

@@ -229,11 +229,14 @@ func _build_toasts(root: Control) -> void:
 
 ## kind: "order" (amber accent) or "chat" (blue accent) — visually and (later) audibly distinct.
 func toast(kind: String, title: String, body: String, seconds := 5.0) -> void:
-	AudioDirector.play("ui_order_alert" if kind == "order" else "ui_chat_alert")
+	if kind == "order":
+		AudioDirector.play("ui_order_alert")
+	elif kind == "chat":
+		AudioDirector.play("ui_chat_alert")
 	var p := PanelContainer.new()
 	var sb := _panel_style(0.8)
 	sb.border_width_left = 4
-	sb.border_color = Color(0.95, 0.7, 0.3) if kind == "order" else Color(0.45, 0.7, 0.95)
+	sb.border_color = Color(0.95, 0.7, 0.3) if kind == "order" else (Color(0.45, 0.7, 0.95) if kind == "chat" else Color(0.75, 0.73, 0.68))
 	p.add_theme_stylebox_override("panel", sb)
 	var v := VBoxContainer.new()
 	var t := Label.new(); t.text = title; t.add_theme_font_size_override("font_size", 17)

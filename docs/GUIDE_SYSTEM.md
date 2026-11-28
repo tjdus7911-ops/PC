@@ -24,7 +24,11 @@ Blender GT_<id> 마커 ──▶ Level 이 GuideManager.register_target(id, node
 HUD ◀── GuideManager.get_display()  (목표 문구, n/m, 대상, 포인터 표시 여부, 최소 모드)
 ```
 
-## 단계 정의 예 (계란라면)
+## 주문 가이드 자동 생성 (Phase 4)
+
+주문이 생기면 `OrderManager.create()`가 `RecipeBook.steps_for(메뉴, 좌석, 추가토핑)`으로 단계를 만들어 GuideTask로 등록한다. 단계는 실제 조리 이벤트로 완료된다 — `pickup:pot`, `fill:pot`, `add:egg`, `cooked:noodle`, `drain:pot`, `stir:pot`, `fried:pan`, `heated:hotdog`, `ice:cup`, `dish:<메뉴>`, `tray:<메뉴>`, `deliver:<좌석>`. 재료를 순서와 다르게 먼저 넣어도 그 단계는 다시 안내하지 않는다. 테스트로 확인한 12번 계란라면 포인터 순서: 관리 PC → 냄비 보관대 → 싱크대 → 라면 선반 → 스프 → 계란 → 인덕션 → 그릇 선반 → 쟁반 → 12번 좌석 → 카운터.
+
+## 단계 정의 예 (계란라면, 수동 정의)
 
 ```gdscript
 GuideTask.make("order_egg_ramen_12", "12번 좌석 · 계란라면을 조리하세요.", [

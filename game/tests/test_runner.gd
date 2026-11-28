@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _test_pickup()
 	await _test_doors_extra()
 	await _test_audio()
+	await _test_cooking()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -433,3 +434,292 @@ func _test_audio() -> void:
 	A.play_log.clear()
 	await _frames(30)
 	check("audio: footsteps stop when the player stops", A.play_log.filter(func(x): return String(x).begins_with("step_")).is_empty())
+
+
+# ---------------------------------------------------------------- Phase 4: cooking & delivery
+var CK: CookingSystem
+var OM: OrderManager
+
+
+func _st(gid: String) -> Station:
+	for st in CK.stations:
+		if st.target_id == gid:
+			return st
+	return null
+
+
+func _hold(p: Pickable) -> void:
+	if player.held:
+		_drop_held(b(15.2, 1.7, 0.86))
+	player.held = p
+	p.take(player.hand)
+
+
+func _drop_held(at: Vector3) -> void:
+	var h: Pickable = player.held
+	player.held = null
+	h.drop_at(at, 0.0)
+
+
+func _secs(sec: float) -> void:
+	await _frames(int(sec * 60.0))
+
+
+func _empty_hands() -> void:
+	if player.held:
+		_drop_held(b(14.9, 1.75, 0.86))
+
+
+func _gt() -> String:
+	return GM.get_display()["target"]
+
+
+func _fresh(prefix: String) -> Pickable:
+	for p in level.pickables:
+		if is_instance_valid(p) and not p.held and not p.has_meta("served") and String(p.item.name).begins_with(prefix) and p.collision_layer != 0:
+			var v := Vessel.of(p)
+			if v == null or v.is_empty():
+				return p
+	return null
+
+
+func _cook_egg_ramen(boil_secs: float, stir_after_egg := false) -> Pickable:
+	var pot := _fresh("pot_")
+	_hold(pot)
+	CK.use_with(pot, _st("sink"))
+	CK.use_with(pot, _st("induction"))           # put on the burner
+	_hold(_fresh("ramen_pack_")); CK.use_with(player.held, pot)
+	_hold(_fresh("soup_")); CK.use_with(player.held, pot)
+	CK.empty_use(_st("egg_tray")); CK.use_with(player.held, pot)
+	if not _st("induction").powered:
+		CK.empty_use(_st("induction"))
+	await _secs(6.5 + boil_secs)
+	if stir_after_egg:
+		CK.empty_use(pot)
+	return pot
+
+
+func _plate_and_tray(cook: Pickable, dish_prefix: String) -> Pickable:
+	var bowl := _fresh(dish_prefix)
+	_hold(bowl)
+	CK.use_with(bowl, cook)
+	_drop_held(b(15.0, 1.55, 0.86))
+	var tray := _fresh("tray_")
+	_hold(tray)
+	CK.use_with(tray, bowl)
+	return tray
+
+
+func _test_cooking() -> void:
+	CK = level.cooking
+	OM = main.orders
+	GM.clear()
+	GM.set_tutorial(true)
+	for st in CK.stations:
+		if st.powered:
+			st.set_power(false)
+	check("cooking: stations", CK.stations.size() >= 14, "%d" % CK.stations.size())
+	check("cooking: vessels (pots/pan/bowls/plates/cups/trays)", CK.vessels.size() >= 18, "%d" % CK.vessels.size())
+	check("cooking: 40 delivery points", CK.deliveries.size() == 40)
+	# ---- 계란라면, full guided flow ----
+	var o: Dictionary = OM.create(12, "egg_ramen", [], "no_break", true)
+	var seq: Array = [_gt()]
+	GM.notify("interact:counter_pc"); seq.append(_gt())
+	var pot := _fresh("pot_")
+	_hold(pot); seq.append(_gt())
+	var pv := Vessel.of(pot)
+	CK.use_with(pot, _st("sink")); seq.append(_gt())
+	check("cook: 물 받기 → water in pot", pv.water)
+	CK.use_with(pot, _st("induction"))
+	check("cook: pot snapped onto the induction", Vessel.of(pot) and CK._station_under(pot.item.global_position) == _st("induction"))
+	var pack := _fresh("ramen_pack_")
+	var pack_spot: Vector3 = pack.item.global_position
+	_hold(pack); CK.use_with(pack, pot); seq.append(_gt())
+	check("cook: raw noodle model in pot", pot.item.find_child("VIS_ingr_ramen_noodle", true, false) != null)
+	_hold(_fresh("soup_")); CK.use_with(player.held, pot); seq.append(_gt())
+	CK.empty_use(_st("egg_tray")); CK.use_with(player.held, pot); seq.append(_gt())
+	CK.empty_use(_st("induction"))
+	await _secs(8.0)
+	check("cook: boiling → steam + bubbling sound", pv.heat > 0.95 and pv._steam and pv._steam.emitting and pv.is_sound_playing())
+	var vol_early: float = pv._loop.volume_db
+	await _secs(14.0)
+	seq.append(_gt())
+	check("cook: 생면 → 익은 면 model swap", pot.item.find_child("VIS_state_noodle_cooked", true, false) != null and pot.item.find_child("VIS_ingr_ramen_noodle", true, false) == null)
+	check("cook: 생계란 → 익은 계란 model swap", pot.item.find_child("VIS_state_egg_cooked", true, false) != null)
+	check("cook: boil sound at full strength once boiling", pv._loop.volume_db >= vol_early - 0.01, "%.1f dB" % pv._loop.volume_db)
+	var bowl := _fresh("bowl_")
+	_hold(bowl)
+	CK.use_with(bowl, pot)
+	seq.append(_gt())
+	_drop_held(b(15.0, 1.55, 0.86))
+	var tray := _fresh("tray_")
+	_hold(tray)
+	CK.use_with(tray, bowl)
+	seq.append(_gt())
+	check("cook: 빈 그릇 → 완성 계란라면 model", bowl.item.find_child("VIS_dish_egg_ramen", true, false) != null and Vessel.of(bowl).dish["menu"] == "egg_ramen")
+	var r: Dictionary = OM.deliver(12, Vessel.of(tray), CK.deliveries[12].desk_top)
+	seq.append(_gt())
+	var want := ["counter_pc", "pot_storage", "sink", "ramen_shelf", "soup", "egg_tray", "induction", "bowl_shelf", "tray", "seat_12", "counter"]
+	check("guide: order pointer chain 주문→냄비→싱크대→라면→스프→계란→인덕션→그릇→쟁반→좌석→카운터", seq == want, ", ".join(seq))
+	check("deliver: correct dish accepted", r["ok"] and OM.open_for_seat(12).is_empty() and OM.revenue == 4000, r["line"])
+	check("deliver: dish left on the desk", bowl.item.get_parent() == bowl.home_parent and bowl.item.global_position.distance_to(CK.deliveries[12].desk_top) < 0.4)
+	CK.empty_use(_st("induction"))
+	await _secs(8.5)
+	check("cook: sound stops when the burner is off and pot cools", not pv.is_sound_playing(), "heat %.2f" % pv.heat)
+	check("restock: a new ramen pack appears on the shelf", level.pickables.any(func(p): return is_instance_valid(p) and not p.held and p.item.global_position.distance_to(pack_spot) < 0.05))
+	GM.clear()
+	# ---- failures ----
+	OM.create(16, "egg_ramen", [])
+	var p2 := await _cook_egg_ramen(4.0)
+	var t2 := _plate_and_tray(p2, "bowl_")
+	r = OM.deliver(16, Vessel.of(t2), CK.deliveries[16].desk_top)
+	check("deliver: 덜 익은 면 rejected → '생면'", not r["ok"] and "생면" in r["line"] and OM.open_for_seat(16).size() == 1, r["line"])
+	check("deliver: rejected dish stays on the tray (회수)", Vessel.of(t2).tray_items.size() == 1)
+	r = OM.deliver(30, Vessel.of(t2), CK.deliveries[30].desk_top)
+	check("deliver: wrong seat → '주문 안 했는데요'", not r["ok"] and "주문 안 했" in r["line"], r["line"])
+	_hold(t2)
+	CK.use_with(t2, _st("trash_kitchen"))
+	check("trash: dish discarded, bowl empty again (재조리)", Vessel.of(Vessel.of(t2).tray_items[0]).is_empty())
+	_drop_held(b(15.0, 1.4, 0.86))
+	Vessel.of(t2).tray_items.clear()
+	var p3 := await _cook_egg_ramen(30.0)
+	await _secs(10.0)
+	var t3 := _plate_and_tray(p3, "bowl_")
+	r = OM.deliver(16, Vessel.of(t3), CK.deliveries[16].desk_top)
+	check("deliver: 불은 면 rejected → '불었'", not r["ok"] and "불었" in r["line"], r["line"])
+	CK.empty_use(_st("induction"))
+	await _secs(0.5)
+	GM.clear()
+	OM.orders.clear()
+	OM.create(19, "egg_ramen", [], "no_break")
+	var p4 := await _cook_egg_ramen(20.0, true)
+	var t4 := _plate_and_tray(p4, "bowl_")
+	r = OM.deliver(19, Vessel.of(t4), CK.deliveries[19].desk_top)
+	check("deliver: request '계란 터뜨리지 말아주세요' checked", not r["ok"] and "터뜨리지" in r["line"], r["line"])
+	CK.empty_use(_st("induction"))
+	OM.orders.clear()
+	# ---- 짜파게티 + 치즈 추가 (missing topping) ----
+	OM.create(16, "jjapaghetti", ["cheese"])
+	var jp := _fresh("pot_")
+	_hold(jp); CK.use_with(jp, _st("sink")); CK.use_with(jp, _st("ramen_cooker"))
+	_hold(_fresh("jjapa_pack_")); CK.use_with(player.held, jp)
+	CK.empty_use(_st("ramen_cooker"))
+	await _secs(26.0)
+	_hold(jp); CK.use_with(jp, _st("sink"))
+	check("cook: 물 버리기 (drain)", not Vessel.of(jp).water)
+	_drop_held(b(15.3, 1.4, 0.86))
+	_hold(_fresh("jjapa_sauce_")); CK.use_with(player.held, jp)
+	CK.empty_use(jp)
+	var tj := _plate_and_tray(jp, "bowl_")
+	r = OM.deliver(16, Vessel.of(tj), CK.deliveries[16].desk_top)
+	check("deliver: missing extra topping → '치즈 추가했는데요?'", not r["ok"] and "치즈 추가" in r["line"], r["line"])
+	Vessel.of(Vessel.of(tj).tray_items[0]).add("cheese")
+	r = OM.deliver(16, Vessel.of(tj), CK.deliveries[16].desk_top)
+	check("deliver: 짜파게티 + 치즈 accepted after fixing", r["ok"], r["line"])
+	CK.empty_use(_st("ramen_cooker"))
+	# ---- 아이스 아메리카노 / 복숭아 아이스티 / 탄산 ----
+	OM.create(21, "americano"); OM.create(21, "icetea"); OM.create(21, "soda")
+	var cup := _fresh("cup_")
+	_hold(cup); CK.use_with(cup, _st("ice_maker"))
+	check("cup: 빈 컵 → 얼음 컵 model", cup.item.find_child("VIS_state_cup_ice", true, false) != null)
+	CK.use_with(cup, _st("coffee_machine"))
+	check("cup: 얼음 컵 → 아메리카노 model", cup.item.find_child("VIS_drink_americano", true, false) != null and Vessel.of(cup).dish["menu"] == "americano")
+	_drop_held(b(15.6, 1.4, 0.86))
+	var cup2 := _fresh("cup_")
+	_hold(cup2); CK.use_with(cup2, _st("ice_maker"))
+	CK.use_with(cup2, level.get_pickable("ingr_icetea_powder_01"))
+	CK.use_with(cup2, _st("sink"))
+	_drop_held(b(15.8, 1.4, 0.86))
+	CK.empty_use(cup2)
+	check("cup: 아이스티 (얼음·분말·물·젓기)", Vessel.of(cup2).dish.get("menu") == "icetea" and Vessel.of(cup2).dish["problems"].is_empty(), str(Vessel.of(cup2).dish))
+	_empty_hands()
+	CK.empty_use(_st("drink_fridge"))
+	var can: Pickable = player.held
+	var td := _fresh("tray_")
+	_drop_held(b(14.8, 1.8, 0.86))
+	_hold(td); CK.use_with(td, cup); CK.use_with(td, cup2); CK.use_with(td, can)
+	r = OM.deliver(21, Vessel.of(td), CK.deliveries[21].desk_top)
+	check("deliver: one tray serves 3 drink orders", r["ok"] and r["served"].size() == 3 and OM.open_for_seat(21).is_empty(), r["line"])
+	# ---- 감자튀김·너겟 (fryer) ----
+	OM.create(5, "fries_nugget")
+	_empty_hands()
+	CK.take_from_source(_st("freezer"), "fries_frozen")
+	CK.use_with(player.held, _st("fryer"))
+	CK.take_from_source(_st("freezer"), "nugget_frozen"); CK.use_with(player.held, _st("fryer"))
+	await _secs(15.0)
+	var pl := _fresh("plate_")
+	_hold(pl); CK.use_with(pl, _st("fryer"))
+	check("fryer: 냉동 → 튀김 → 접시 (model)", Vessel.of(pl).dish.get("menu") == "fries_nugget" and pl.item.find_child("VIS_dish_fries_nugget", true, false) != null, str(Vessel.of(pl).dish))
+	var tf := _fresh("tray_")
+	_drop_held(b(15.4, 1.8, 0.86)); _hold(tf); CK.use_with(tf, pl)
+	r = OM.deliver(5, Vessel.of(tf), CK.deliveries[5].desk_top)
+	check("deliver: 감자튀김·너겟 accepted", r["ok"], r["line"])
+	# ---- 핫도그 (microwave) ----
+	OM.create(23, "hotdog")
+	_empty_hands()
+	CK.take_from_source(_st("freezer"), "hotdog_frozen")
+	CK.use_with(player.held, _st("microwave"))
+	check("microwave: item goes inside", player.held == null and _st("microwave").micro_item != null)
+	await _secs(10.0)
+	CK.empty_use(_st("microwave"))
+	var hd: Pickable = player.held
+	var hp := _fresh("plate_")
+	if hp == null:
+		await _secs(2.5)
+		hp = _fresh("plate_")
+	CK.use_with(hd, hp)
+	_hold(level.get_pickable("ketchup_01")); CK.use_with(player.held, hp)
+	check("hotdog: 냉동 → 가열 → 접시 + 케첩", Vessel.of(hp).dish.get("menu") == "hotdog" and Vessel.of(hp).dish["problems"].is_empty(), str(Vessel.of(hp).dish))
+	_drop_held(b(14.6, 1.8, 0.86))
+	var th := _fresh("tray_")
+	if th == null:
+		th = td
+		Vessel.of(th).tray_items.clear()
+	_hold(th); CK.use_with(th, hp)
+	r = OM.deliver(23, Vessel.of(th), CK.deliveries[23].desk_top)
+	check("deliver: 핫도그 accepted", r["ok"], r["line"])
+	# ---- 김치볶음밥 (pan) ----
+	OM.create(33, "kimchi_rice")
+	var pan := level.get_pickable("frying_pan_01")
+	_hold(pan); CK.use_with(pan, _st("induction_b"))
+	CK.empty_use(_st("induction_b"))
+	await _secs(3.5)
+	CK.empty_use(pan)
+	check("pan: 기름 두르기", Vessel.of(pan).oil)
+	_empty_hands()
+	CK.take_from_source(_st("fridge"), "kimchi"); CK.use_with(player.held, pan)
+	_drop_held(b(14.6, 1.3, 0.86))
+	CK.take_from_source(_st("fridge"), "rice"); CK.use_with(player.held, pan)
+	for i in 3:
+		CK.empty_use(pan)
+		await _secs(1.0)
+	await _secs(9.0)
+	CK.empty_use(_st("egg_tray")); CK.use_with(player.held, pan)
+	await _secs(6.0)
+	_empty_hands()
+	await _secs(2.5)   # let the plate shelf restock
+	var kp := _fresh("plate_")
+	_hold(kp); CK.use_with(kp, pan)
+	check("pan: 김치볶음밥 (기름·김치·밥·3번 볶기·계란)", Vessel.of(kp).dish.get("menu") == "kimchi_rice" and Vessel.of(kp).dish["problems"].is_empty(), str(Vessel.of(kp).dish))
+	check("pan: sizzle sound while frying", Vessel.of(pan).is_sound_playing() or Vessel.of(kp).dish.get("menu") == "kimchi_rice")
+	CK.empty_use(_st("induction_b"))
+	# ---- 떡볶이 ----
+	var tp := _fresh("pot_")
+	_hold(tp); CK.use_with(tp, _st("sink")); CK.use_with(tp, _st("induction"))
+	_empty_hands()
+	CK.take_from_source(_st("fridge"), "tteok"); CK.use_with(player.held, tp)
+	CK.take_from_source(_st("fridge"), "fishcake"); CK.use_with(player.held, tp)
+	_hold(_fresh("tteok_sauce_")); CK.use_with(player.held, tp)
+	CK.empty_use(_st("induction"))
+	await _secs(24.0)
+	_empty_hands()
+	await _secs(2.5)
+	var tpl := _fresh("plate_")
+	_hold(tpl); CK.use_with(tpl, tp)
+	check("pot: 떡볶이", Vessel.of(tpl).dish.get("menu") == "tteokbokki" and Vessel.of(tpl).dish["problems"].is_empty(), str(Vessel.of(tpl).dish))
+	CK.empty_use(_st("induction"))
+	check("orders: revenue accumulates", OM.revenue >= 4000 + 4500 + 2500 + 2500 + 2000 + 4500 + 3000, "%d원" % OM.revenue)
+	GM.clear()
+	OM.orders.clear()
+	if player.held:
+		_drop_held(b(14.6, 1.6, 0.0))

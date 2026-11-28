@@ -101,7 +101,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		use_focused()
 	elif event.is_action_pressed("pick_up"):
-		pick_up()
+		if held != null:
+			use_focused()        # left click also "uses" the held item on the target
+		elif not pick_up():
+			use_focused()
 	elif event.is_action_pressed("put_down"):
 		put_down()
 	elif event.is_action_pressed("flashlight"):
@@ -113,10 +116,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.toggle_pause()
 
 
+func _cooking() -> CookingSystem:
+	return level.cooking if level and level.get("cooking") else null
+
+
 func use_focused() -> void:
+	var ck := _cooking()
+	if held != null:
+		if focused and ck and ck.use_with(held, focused):
+			interacted.emit(focused.target_id)
+			if hud and held:
+				hud.show_hold_hint(held.display_name)
+		elif focused and hud:
+			hud.flash_hint("함께 사용할 수 없어요")
+		return
+	if focused == null:
+		return
+	if ck and (focused is Station or focused is Pickable) and ck.empty_use(focused):
+		interacted.emit(focused.target_id)
+		return
 	if focused is Pickable:
 		pick_up()
-	elif focused:
+	else:
 		focused.use()
 		interacted.emit(focused.target_id)
 
@@ -151,7 +172,10 @@ func put_down() -> bool:
 	held = null
 	var flat := -camera.global_transform.basis.z
 	var yaw := atan2(flat.x, flat.z)   # front (+Z of the prop) faces the player
-	item.drop_at(hit["position"] + Vector3.UP * 0.002, yaw)
+	var at: Vector3 = hit["position"] + Vector3.UP * 0.002
+	if _cooking():
+		at = _cooking().adjust_drop(item, at)
+	item.drop_at(at, yaw)
 	if hud:
 		hud.show_hold_hint("")
 	return true
@@ -233,7 +257,7 @@ func _update_focus() -> void:
 	var hit: Interactable = null
 	if ray.is_colliding():
 		var c := ray.get_collider()
-		if c is Interactable and not (c is Pickable and held != null):
+		if c is Interactable:
 			hit = c
 	if hit != focused:
 		if focused:
@@ -244,8 +268,15 @@ func _update_focus() -> void:
 		focus_changed.emit(focused)
 	if hud:
 		var verb := ""
+		var ck := _cooking()
 		if focused:
-			verb = "좌클릭 · E  집기" if focused is Pickable else "E  " + focused.verb
+			var use := ck.verb_for(held, focused) if ck else ""
+			if held != null:
+				verb = ("E  " + use) if use != "" else ""
+			elif use != "":
+				verb = "E  " + use + ("   ·   좌클릭  집기" if focused is Pickable else "")
+			else:
+				verb = "좌클릭 · E  집기" if focused is Pickable else "E  " + focused.verb
 		hud.show_prompt(focused.display_name if focused else "", verb)
 
 

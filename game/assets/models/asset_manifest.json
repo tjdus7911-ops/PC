@@ -1211,6 +1211,42 @@
   "desc": "조리기 위 후드.",
   "interact": {}
  },
+ "cooking_manual_all": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/cooking_manual_all.gltf",
+  "size": [
+   0.74,
+   0.027,
+   0.74
+  ],
+  "tris": 110,
+  "materials": [
+   "frame_brown",
+   "cooking_manual_all"
+  ],
+  "desc": "주방 벽면 메뉴별 조리법 (전 메뉴).",
+  "interact": {
+   "name": "메뉴별 조리법"
+  }
+ },
+ "drink_manual": {
+  "category": "kitchen",
+  "glb": "assets/models/kitchen/drink_manual.gltf",
+  "size": [
+   0.56,
+   0.022,
+   0.43
+  ],
+  "tris": 110,
+  "materials": [
+   "frame_brown",
+   "drink_manual"
+  ],
+  "desc": "음료 코너 매뉴얼.",
+  "interact": {
+   "name": "음료 매뉴얼"
+  }
+ },
  "ingr_ramen_noodle": {
   "category": "food",
   "glb": "assets/models/food/ingr_ramen_noodle.gltf",
@@ -1930,6 +1966,116 @@
   "interact": {
    "name": "끓는 냄비",
    "item": "pot_boiling"
+  }
+ },
+ "ingr_jjapa_pack": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_jjapa_pack.gltf",
+  "size": [
+   0.17,
+   0.13,
+   0.045
+  ],
+  "tris": 188,
+  "materials": [
+   "pkg_pkg_jjapa"
+  ],
+  "desc": "짜장라면 봉지.",
+  "interact": {
+   "name": "짜장라면 봉지",
+   "item": "noodle_jjapa"
+  }
+ },
+ "ingr_buldak_pack": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_buldak_pack.gltf",
+  "size": [
+   0.17,
+   0.13,
+   0.045
+  ],
+  "tris": 188,
+  "materials": [
+   "pkg_pkg_buldak"
+  ],
+  "desc": "불꽃볶음면 봉지.",
+  "interact": {
+   "name": "불꽃볶음면 봉지",
+   "item": "noodle_buldak"
+  }
+ },
+ "ingr_jjapa_sauce": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_jjapa_sauce.gltf",
+  "size": [
+   0.06,
+   0.08,
+   0.008
+  ],
+  "tris": 108,
+  "materials": [
+   "pkg_pkg_jjapa_sauce"
+  ],
+  "desc": "짜장 분말소스 봉지.",
+  "interact": {
+   "name": "짜장소스",
+   "item": "jjapa_sauce"
+  }
+ },
+ "ingr_buldak_sauce": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_buldak_sauce.gltf",
+  "size": [
+   0.06,
+   0.08,
+   0.008
+  ],
+  "tris": 108,
+  "materials": [
+   "pkg_pkg_buldak_sauce"
+  ],
+  "desc": "불닭 액상소스 봉지.",
+  "interact": {
+   "name": "불꽃소스",
+   "item": "buldak_sauce"
+  }
+ },
+ "ingr_tteok_sauce": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_tteok_sauce.gltf",
+  "size": [
+   0.06,
+   0.08,
+   0.008
+  ],
+  "tris": 108,
+  "materials": [
+   "pkg_pkg_tteok_sauce"
+  ],
+  "desc": "떡볶이 고추장 소스 봉지.",
+  "interact": {
+   "name": "떡볶이소스",
+   "item": "tteok_sauce"
+  }
+ },
+ "ingr_ketchup": {
+  "category": "food",
+  "glb": "assets/models/food/ingr_ketchup.gltf",
+  "size": [
+   0.064,
+   0.064,
+   0.2
+  ],
+  "tris": 340,
+  "materials": [
+   "pe_red",
+   "cap_white",
+   "pkg_bottle_ketchup"
+  ],
+  "desc": "케첩 튜브 병.",
+  "interact": {
+   "name": "케첩",
+   "item": "ketchup"
   }
  },
  "wash_basin": {

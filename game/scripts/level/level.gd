@@ -26,7 +26,12 @@ const PICKABLES := [
 	["ramen_pack_", "ramen_pack", "라면 봉지", "ramen_shelf", "plastic_bag"],
 	["noodle_", "ramen_noodle", "라면 사리", "ramen_shelf", "plastic_bag"],
 	["soup_", "soup_packet", "라면 스프", "soup", "plastic_bag"],
-	["ingr_egg_tray", "egg_tray", "계란판", "egg_tray", "pickup"],
+	["jjapa_pack_", "jjapa_pack", "짜장라면 봉지", "noodle_shelf", "plastic_bag"],
+	["buldak_pack_", "buldak_pack", "불꽃볶음면 봉지", "noodle_shelf", "plastic_bag"],
+	["jjapa_sauce_", "jjapa_sauce", "짜장소스", "sauce_shelf", "plastic_bag"],
+	["buldak_sauce_", "buldak_sauce", "불꽃소스", "sauce_shelf", "plastic_bag"],
+	["tteok_sauce_", "tteok_sauce", "떡볶이소스", "sauce_shelf", "plastic_bag"],
+	["ketchup_", "ketchup", "케첩", "", "pickup"],
 	["ingr_cheese", "cheese", "슬라이스 치즈", "", "plastic_bag"],
 	["ingr_fries_frozen", "fries_frozen", "냉동 감자튀김", "", "plastic_bag"],
 	["ingr_nugget_frozen", "nugget_frozen", "냉동 치킨너겟", "", "plastic_bag"],
@@ -79,6 +84,7 @@ const DAY1_CUSTOMERS := 7
 var scene: Node3D
 var pickables: Array[Pickable] = []
 var doors: Dictionary = {}       ## leaf name → Door
+var cooking: CookingSystem
 var markers: Dictionary = {}
 var zones: Array = []            ## [{id, surface, aabb}]
 var lights_by_zone: Dictionary = {}
@@ -105,9 +111,13 @@ func load_level() -> void:
 	_build_zones()
 	_setup_pickables()
 	_setup_doors()
+	_collect_seats_and_sounds()
+	cooking = CookingSystem.new()
+	cooking.name = "Cooking"
+	add_child(cooking)
+	cooking.setup(self)
 	_register_guide_targets()
 	_build_lights()
-	_collect_seats_and_sounds()
 	var s: Array = markers.get("spawn", [1.5, -8.2, 3.4, 0.0])
 	spawn = Transform3D(Basis(Vector3.UP, float(s[3])), b2g(s))
 	_build_environment()
@@ -223,7 +233,7 @@ func _make_interactable(gid: String, marker: Node3D, meta: Dictionary) -> void:
 	it.display_name = meta.get("label", gid)
 	var vis_name: String = OBJ_VISUAL.get(gid, "")
 	var vis: Node3D = scene.find_child(vis_name, true, false) as Node3D if vis_name != "" else null
-	if vis and vis.has_meta("pickable"):
+	if vis and (vis.has_meta("pickable") or vis.has_meta("station")):
 		it.free()
 		return   # the prop itself is a Pickable carrying this guide target
 	it.visual = vis
@@ -319,6 +329,8 @@ func set_zone_power(zone: String, k: float) -> void:
 
 # ------------------------------------------------------------------ seats & sound
 func _collect_seats_and_sounds() -> void:
+	seats.clear()
+	sound_emitters.clear()
 	for n in scene.find_children("SEAT_*", "", true, false):
 		seats[int(String(n.name).trim_prefix("SEAT_"))] = n
 	for s in markers.get("sound", []):

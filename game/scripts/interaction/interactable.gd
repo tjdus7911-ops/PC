@@ -35,8 +35,22 @@ func _ready() -> void:
 
 
 ## Size/position the trigger box to a mesh's local bounds (call after adding as its child).
-func fit_to(mesh: MeshInstance3D, margin := 0.06) -> void:
-	var bb := mesh.get_aabb()
+func fit_to(node: Node3D, margin := 0.06) -> void:
+	var bb := AABB()
+	var first := true
+	var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
+	if node is MeshInstance3D:
+		meshes.push_front(node)
+	var inv := node.global_transform.affine_inverse()
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var local := (inv * mi.global_transform) * mi.get_aabb()
+		bb = local if first else bb.merge(local)
+		first = false
+	if first:
+		bb = AABB(Vector3(-0.1, 0, -0.1), Vector3(0.2, 0.2, 0.2))
 	position = bb.get_center()
 	box_size = (bb.size + Vector3.ONE * margin).max(Vector3.ONE * 0.16)
 	for c in get_children():

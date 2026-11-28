@@ -310,3 +310,22 @@ def exhaust_hood():
     p[0].rotation_euler = (0, 0, 0)
     p.append(box("filter", (1.2, 0.45, 0.01), (0, 0, 0.005), mat("grease_filter", color=(0.35, 0.33, 0.28), rough=0.6, metal=0.8)))
     return join("exhaust_hood", p)
+
+
+@asset("kitchen", col="bbox", interact={"name": "메뉴별 조리법"})
+def cooking_manual_all():
+    """주방 벽면 메뉴별 조리법 (전 메뉴)."""
+    m = M()
+    mm = mat("cooking_manual_all", image="signs/cooking_manual_all.png", rough=0.35)
+    p = [box("frame", (0.74, 0.025, 0.74), (0, 0.0125, 0), mat("frame_brown", color=(0.28, 0.2, 0.13), rough=0.6), bevel=0.006, origin="bottom"),
+         plane("sheet", 0.70, 0.70, (0, -0.002, 0.37), mm)]
+    return join("cooking_manual_all", p)
+
+
+@asset("kitchen", col="bbox", interact={"name": "음료 매뉴얼"})
+def drink_manual():
+    """음료 코너 매뉴얼."""
+    mm = mat("drink_manual", image="signs/drink_manual.png", rough=0.35)
+    p = [box("frame", (0.56, 0.02, 0.43), (0, 0.01, 0), mat("frame_brown", color=(0.28, 0.2, 0.13), rough=0.6), bevel=0.005, origin="bottom"),
+         plane("sheet", 0.53, 0.39, (0, -0.002, 0.215), mm)]
+    return join("drink_manual", p)

@@ -65,6 +65,14 @@
   "GT_fryer",
   "GT_microwave",
   "GT_coffee_machine",
+  "GT_pan",
+  "GT_bowl_shelf",
+  "GT_plate_shelf",
+  "GT_cup_stack",
+  "GT_drink_fridge_kitchen",
+  "GT_noodle_shelf",
+  "GT_sauce_shelf",
+  "GT_trash_kitchen",
   "GT_ice_maker",
   "GT_smoking_room",
   "GT_corridor",
@@ -374,6 +382,38 @@
   },
   "GT_coffee_machine": {
    "label": "커피머신",
+   "kind": "object"
+  },
+  "GT_pan": {
+   "label": "프라이팬",
+   "kind": "object"
+  },
+  "GT_bowl_shelf": {
+   "label": "그릇",
+   "kind": "object"
+  },
+  "GT_plate_shelf": {
+   "label": "접시",
+   "kind": "object"
+  },
+  "GT_cup_stack": {
+   "label": "플라스틱 컵",
+   "kind": "object"
+  },
+  "GT_drink_fridge_kitchen": {
+   "label": "음료 냉장고",
+   "kind": "object"
+  },
+  "GT_noodle_shelf": {
+   "label": "라면 선반",
+   "kind": "object"
+  },
+  "GT_sauce_shelf": {
+   "label": "소스 선반",
+   "kind": "object"
+  },
+  "GT_trash_kitchen": {
+   "label": "음식물 쓰레기통",
    "kind": "object"
   },
   "GT_ice_maker": {

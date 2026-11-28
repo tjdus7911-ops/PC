@@ -194,7 +194,62 @@ def oneshots():
         save(f"knock_{v}", sum(np.concatenate([np.zeros(int(SR * s)), bp(noise(0.12), 80, 900) * env(int(SR * 0.12), 0.001, 0.03), np.zeros(n - int(SR * s) - int(SR * 0.12))]) for s in (0.0, 0.22, 0.44)))
 
 
+def cooking():
+    # boiling: many bubble pops over a low rumble (volume/pitch are driven by heat in game)
+    x = lp(noise(5), 400) * 0.4
+    for _ in range(900):
+        d = rng.uniform(0.01, 0.04); n = int(SR * d); p = rng.integers(0, len(x) - n)
+        f = rng.uniform(300, 1400)
+        x[p:p + n] += np.sin(2 * np.pi * np.cumsum(np.linspace(f, f * 1.8, n)) / SR) * env(n, 0.001, d / 3) * rng.uniform(0.2, 1)
+    save("cook_boil", loopable(x))
+    # sizzle: dense crackle
+    z = hp(noise(5), 3000) * 0.3
+    for _ in range(2500):
+        p = rng.integers(0, len(z) - 300)
+        z[p:p + 300] += bp(noise(300 / SR), 2500, 9000) * env(300, 0.0003, 0.002) * rng.uniform(0.3, 1.5)
+    save("cook_sizzle", loopable(z))
+    fr = bp(noise(5), 1500, 8000) * 0.5
+    for _ in range(1500):
+        p = rng.integers(0, len(fr) - 400)
+        fr[p:p + 400] += bp(noise(400 / SR), 1000, 6000) * env(400, 0.0005, 0.004) * rng.uniform(0.3, 1.2)
+    save("cook_fryer", loopable(fr + np.sin(2 * np.pi * 60 * t(5)) * 0.05))
+    tt = t(4)
+    save("microwave_hum", loopable(np.sin(2 * np.pi * 120 * tt) * 0.6 + np.sin(2 * np.pi * 240 * tt) * 0.2 + lp(noise(4), 600) * 0.3))
+    tt = t(1.5)
+    ding = sum(np.sin(2 * np.pi * 1760 * tt) * np.exp(-np.maximum(tt - s0, 0) / 0.25) * (tt > s0) for s0 in (0.0, 0.45, 0.9))
+    save("microwave_ding", ding)
+    tt = t(3.5)
+    grind = bp(noise(3.5), 300, 3000) * (tt < 1.2) * 0.8
+    pour = bp(noise(3.5), 600, 4000) * (tt > 1.4) * np.clip((3.5 - tt), 0, 1) * 0.5
+    save("coffee_brew", grind + pour + np.sin(2 * np.pi * 50 * tt) * (tt < 1.2) * 0.2)
+    for v in range(1, 4):
+        x = np.zeros(int(SR * 0.6))
+        for k in range(6):
+            p = int(SR * (0.02 + k * 0.07 + rng.uniform(0, 0.03)))
+            n = int(SR * 0.08)
+            x[p:p + n] += sum(np.sin(2 * np.pi * f * t(0.08)) for f in rng.uniform(2500, 6000, 3)) * env(n, 0.0005, 0.015)
+        save(f"ice_cup_{v}", x)
+    for v in range(1, 3):
+        n = int(SR * 0.35)
+        crack = bp(noise(0.35), 1200, 7000) * env(n, 0.0005, 0.01)
+        drip = np.concatenate([np.zeros(int(SR * 0.12)), bp(noise(0.23), 200, 1200) * env(int(SR * 0.23), 0.005, 0.05)])
+        save(f"egg_crack_{v}", crack + drip * 0.6)
+    for v in range(1, 4):
+        n = int(SR * 0.3)
+        save(f"stir_{v}", sum(np.sin(2 * np.pi * f * t(0.3)) * np.exp(-t(0.3) / 0.06) for f in rng.uniform(1800, 4200, 2)) * 0.4 + bp(noise(0.3), 300, 2000) * np.hanning(n) * 0.5)
+    for v in range(1, 3):
+        n = int(SR * 1.2)
+        save(f"pour_liquid_{v}", bp(noise(1.2), 400, 3000) * np.hanning(n) * (0.7 + 0.3 * np.sin(np.linspace(0, 40, n))))
+    tt = t(2.0)
+    save("water_fill", bp(noise(2.0), 700, 5000) * np.clip(tt * 4, 0, 1) * np.clip((2.0 - tt) * 4, 0, 1) * (1 - tt / 4))
+    for v in range(1, 3):
+        n = int(SR * 0.3)
+        save(f"tray_set_{v}", bp(noise(0.3), 200, 3000) * env(n, 0.001, 0.05) + np.sin(2 * np.pi * rng.uniform(500, 900) * t(0.3)) * env(n, 0.001, 0.08) * 0.4)
+    n = int(SR * 0.6)
+    save("trash_dump", bp(noise(0.6), 200, 4000) * env(n, 0.002, 0.15))
+
+
 if __name__ == "__main__":
-    footsteps(); ambience(); oneshots()
+    footsteps(); ambience(); oneshots(); cooking()
     files = sorted(os.listdir(OUT))
     print(len(files), "placeholder sounds ->", os.path.abspath(OUT))

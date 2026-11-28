@@ -416,3 +416,54 @@ def state_pot_boiling():
     water = cyl("water", 0.088, 0.003, (0, 0, 0.06), F("broth", 0.05), 28)
     bub = [sphere("bubble", 0.006, (R.uniform(-0.06, 0.06), R.uniform(-0.06, 0.06), 0.064), M()["water"], 8, 6, (1, 1, 0.5)) for _ in range(14)]
     return join("state_pot_boiling", [pot, water] + _noodle_nest(F("noodle_cooked", 0.3), 0.06, 0.05, 30) + bub)
+
+
+# ---------------------------------------------------------------- Phase 4 extra ingredients
+@asset("food", col="bbox", interact={"name": "짜장라면 봉지", "item": "noodle_jjapa"})
+def ingr_jjapa_pack():
+    """짜장라면 봉지."""
+    b = box("pack", (0.17, 0.13, 0.045), (0, 0, 0), P("pkg_jjapa"), bevel=0.02, segs=3, origin="bottom")
+    decal_uv(b, axis="Z")
+    return join("ingr_jjapa_pack", [b])
+
+
+@asset("food", col="bbox", interact={"name": "불꽃볶음면 봉지", "item": "noodle_buldak"})
+def ingr_buldak_pack():
+    """불꽃볶음면 봉지."""
+    b = box("pack", (0.17, 0.13, 0.045), (0, 0, 0), P("pkg_buldak"), bevel=0.02, segs=3, origin="bottom")
+    decal_uv(b, axis="Z")
+    return join("ingr_buldak_pack", [b])
+
+
+def _sachet(name, tex):
+    b = box("sachet", (0.06, 0.08, 0.008), (0, 0, 0), P(tex), bevel=0.002, origin="bottom")
+    decal_uv(b, axis="Z")
+    return join(name, [b])
+
+
+@asset("food", col="bbox", interact={"name": "짜장소스", "item": "jjapa_sauce"})
+def ingr_jjapa_sauce():
+    """짜장 분말소스 봉지."""
+    return _sachet("ingr_jjapa_sauce", "pkg_jjapa_sauce")
+
+
+@asset("food", col="bbox", interact={"name": "불꽃소스", "item": "buldak_sauce"})
+def ingr_buldak_sauce():
+    """불닭 액상소스 봉지."""
+    return _sachet("ingr_buldak_sauce", "pkg_buldak_sauce")
+
+
+@asset("food", col="bbox", interact={"name": "떡볶이소스", "item": "tteok_sauce"})
+def ingr_tteok_sauce():
+    """떡볶이 고추장 소스 봉지."""
+    return _sachet("ingr_tteok_sauce", "pkg_tteok_sauce")
+
+
+@asset("food", col="bbox", interact={"name": "케첩", "item": "ketchup"})
+def ingr_ketchup():
+    """케첩 튜브 병."""
+    b = lathe("bottle", [(0, 0), (0.03, 0), (0.032, 0.14), (0.02, 0.17), (0.008, 0.18), (0.003, 0.2), (0, 0.2)], (0, 0, 0),
+              mat("pe_red", color=(0.72, 0.08, 0.06), rough=0.3), 20)
+    cap = cyl("cap", 0.021, 0.025, (0, 0, 0.155), mat("cap_white", color=(0.92, 0.92, 0.9), rough=0.4), 16)
+    lab = cyl("label", 0.0315, 0.07, (0, 0, 0.04), P("bottle_ketchup"), 20, cap=False)
+    return join("ingr_ketchup", [b, cap, lab])
