@@ -34,6 +34,20 @@ func _ready() -> void:
 		by_target[target_id] = self
 
 
+## Size/position the trigger box to a mesh's local bounds (call after adding as its child).
+func fit_to(mesh: MeshInstance3D, margin := 0.06) -> void:
+	var bb := mesh.get_aabb()
+	position = bb.get_center()
+	box_size = (bb.size + Vector3.ONE * margin).max(Vector3.ONE * 0.16)
+	for c in get_children():
+		if c is CollisionShape3D and c.shape is BoxShape3D:
+			(c.shape as BoxShape3D).size = box_size
+
+
+func set_enabled(on: bool) -> void:
+	collision_layer = LAYER_INTERACT if on else 0
+
+
 func _exit_tree() -> void:
 	if by_target.get(target_id) == self:
 		by_target.erase(target_id)

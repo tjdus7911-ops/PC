@@ -538,8 +538,15 @@ def _dedupe_slots(ob):
         me.materials.append(m)
 
 
+_COL_N = {}
+
+
 def collider(name, size, loc, coll=None, rot=(0, 0, 0)):
-    ob = box(name + "-colonly", size, loc, None, coll=coll, rot=rot)
+    # names must stay unique AND end in "-colonly" (Blender's ".001" would break Godot's suffix rule)
+    base = name.replace(".", "_")
+    n = _COL_N.get(base, 0)
+    _COL_N[base] = n + 1
+    ob = box((base if n == 0 else f"{base}_{n}") + "-colonly", size, loc, None, coll=coll, rot=rot)
     ob.display_type = "WIRE"
     ob.hide_render = True
     return ob

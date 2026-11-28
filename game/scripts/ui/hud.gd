@@ -30,6 +30,8 @@ var _notebook: PanelContainer
 var _notebook_list: VBoxContainer
 var _pause: PanelContainer
 var _guide_opt: OptionButton
+var _hold: Label
+var _flash: Label
 
 
 func _ready() -> void:
@@ -44,6 +46,22 @@ func _ready() -> void:
 	_build_objective(root)
 	_build_center(root)
 	_build_dialogue(root)
+	_hold = Label.new()
+	_hold.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_hold.position = Vector2(-420, -110)
+	_hold.size = Vector2(390, 30)
+	_hold.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hold.add_theme_font_size_override("font_size", 16)
+	_hold.add_theme_color_override("font_color", Color(0.85, 0.84, 0.8))
+	root.add_child(_hold)
+	_flash = Label.new()
+	_flash.set_anchors_preset(Control.PRESET_CENTER)
+	_flash.position = Vector2(-200, 80)
+	_flash.size = Vector2(400, 30)
+	_flash.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_flash.add_theme_font_size_override("font_size", 17)
+	_flash.modulate.a = 0.0
+	root.add_child(_flash)
 	_build_toasts(root)
 	_build_notebook(root)
 	_build_pause(root)
@@ -127,8 +145,18 @@ func _build_center(root: Control) -> void:
 func show_prompt(name_text: String, verb: String) -> void:
 	_aim_name.text = name_text
 	_aim_name.visible = name_text != ""
-	_key_hint.text = "E  %s" % verb
+	_key_hint.text = verb
 	_key_hint.visible = name_text != ""
+
+
+func show_hold_hint(item_name: String) -> void:
+	_hold.text = "" if item_name == "" else "들고 있음: %s   ·   우클릭  내려놓기" % item_name
+
+
+func flash_hint(text: String) -> void:
+	_flash.text = text
+	_flash.modulate.a = 1.0
+	create_tween().tween_property(_flash, "modulate:a", 0.0, 1.6).set_delay(0.6)
 
 
 # ------------------------------------------------------------------ dialogue
@@ -156,6 +184,7 @@ func _build_dialogue(root: Control) -> void:
 func show_dialogue(speaker: String, text: String, choices: Array = []) -> void:
 	if not _dlg.visible:
 		GuideManager.push_suppress("dialogue")
+		AudioDirector.duck(true)
 	_dlg.visible = true
 	_dlg_name.text = speaker
 	_dlg_text.text = text
@@ -175,6 +204,7 @@ func close_dialogue() -> void:
 	if _dlg.visible:
 		_dlg.visible = false
 		GuideManager.pop_suppress("dialogue")
+		AudioDirector.duck(false)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -199,6 +229,7 @@ func _build_toasts(root: Control) -> void:
 
 ## kind: "order" (amber accent) or "chat" (blue accent) — visually and (later) audibly distinct.
 func toast(kind: String, title: String, body: String, seconds := 5.0) -> void:
+	AudioDirector.play("ui_order_alert" if kind == "order" else "ui_chat_alert")
 	var p := PanelContainer.new()
 	var sb := _panel_style(0.8)
 	sb.border_width_left = 4
@@ -240,6 +271,7 @@ func toggle_notebook() -> void:
 	if _dlg.visible or _pause.visible:
 		return
 	_notebook.visible = not _notebook.visible
+	AudioDirector.play("paper_flip")
 	if _notebook.visible:
 		GuideManager.push_suppress("notebook")
 		_fill_notebook()

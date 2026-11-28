@@ -1,0 +1,200 @@
+"""Procedural PLACEHOLDER sounds so the audio system can be built and tested now.
+
+They are synthesized from noise/oscillators (original, licence-free) and are meant to be
+replaced by recorded/licensed audio later (see docs/SOUND_DESIGN.md). File names = sound ids
+used by AudioDirector; numbered suffixes (_1, _2 ...) are random variants.
+
+Run: python3 tools/gen_placeholder_sounds.py   -> game/assets/audio/placeholder/*.wav
+"""
+import os, wave
+import numpy as np
+from scipy.signal import butter, lfilter
+
+SR = 22050
+OUT = os.path.join(os.path.dirname(__file__), "..", "game", "assets", "audio", "placeholder")
+rng = np.random.default_rng(7)
+
+
+def save(name, x, sr=SR):
+    os.makedirs(OUT, exist_ok=True)
+    x = np.asarray(x, dtype=float)
+    peak = np.max(np.abs(x)) or 1.0
+    x = x / peak * 0.85
+    with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((x * 32767).astype(np.int16).tobytes())
+
+
+def t(sec):
+    return np.arange(int(SR * sec)) / SR
+
+
+def noise(sec):
+    return rng.standard_normal(int(SR * sec))
+
+
+def bp(x, lo, hi, order=2):
+    b, a = butter(order, [lo / (SR / 2), hi / (SR / 2)], btype="band")
+    return lfilter(b, a, x)
+
+
+def lp(x, f, order=2):
+    b, a = butter(order, f / (SR / 2), btype="low")
+    return lfilter(b, a, x)
+
+
+def hp(x, f, order=2):
+    b, a = butter(order, f / (SR / 2), btype="high")
+    return lfilter(b, a, x)
+
+
+def env(n, attack=0.002, decay=0.08):
+    tt = np.arange(n) / SR
+    e = np.minimum(tt / attack, 1.0) * np.exp(-tt / decay)
+    return e
+
+
+def loopable(x, fade=0.25):
+    """Crossfade tail into head so the buffer loops without a click."""
+    n = int(SR * fade)
+    head, tail = x[:n].copy(), x[-n:].copy()
+    w = np.linspace(0, 1, n)
+    x = x[:-n].copy()
+    x[:n] = head * w + tail * (1 - w)
+    return x
+
+
+# ------------------------------------------------------------------ footsteps
+def footsteps():
+    specs = {  # surface: (band lo, hi, decay, body freq, body amount)
+        "vinyl": (300, 2500, 0.05, 110, 0.35),
+        "tile": (900, 6000, 0.035, 180, 0.15),
+        "concrete": (200, 3500, 0.06, 90, 0.5),
+        "stairs": (150, 2200, 0.09, 75, 0.7),
+    }
+    for surf, (lo, hi, dec, f0, body) in specs.items():
+        for v in range(1, 5):
+            n = int(SR * 0.28)
+            heel = bp(noise(0.28), lo * rng.uniform(0.85, 1.15), hi * rng.uniform(0.85, 1.15)) * env(n, 0.002, dec)
+            thump = np.sin(2 * np.pi * f0 * rng.uniform(0.9, 1.1) * t(0.28)) * env(n, 0.003, dec * 1.4) * body
+            toe = np.zeros(n)
+            off = int(SR * rng.uniform(0.06, 0.09))
+            toe[off:] = bp(noise(0.28)[: n - off], lo, hi) * env(n - off, 0.002, dec * 0.6) * 0.5
+            save(f"step_{surf}_{v}", heel + thump + toe)
+
+
+# ------------------------------------------------------------------ ambience loops
+def ambience():
+    tt = t(6)
+    hum = sum(np.sin(2 * np.pi * f * tt) / (i + 1) for i, f in enumerate([50, 100, 150, 220]))
+    comp = lp(noise(6), 300) * 0.6
+    cycle = 0.85 + 0.15 * np.sin(2 * np.pi * 0.3 * tt)
+    save("amb_fridge_hum", loopable((hum * 0.4 + comp) * cycle))
+    tt = t(3)
+    buzz = sum(np.sin(2 * np.pi * 120 * k * tt) / k ** 1.3 for k in range(1, 9))
+    save("amb_fluorescent_buzz", loopable(buzz + hp(noise(3), 4000) * 0.05))
+    save("amb_aircon", loopable(lp(noise(6), 900) + bp(noise(6), 900, 3000) * 0.25 + np.sin(2 * np.pi * 60 * t(6)) * 0.2))
+    tt = t(4)
+    blades = 0.6 + 0.4 * np.sin(2 * np.pi * 23 * tt)
+    save("amb_exhaust_fan", loopable(bp(noise(4), 120, 1600) * blades + np.sin(2 * np.pi * 46 * tt) * 0.3))
+    save("amb_hood_fan", loopable(bp(noise(4), 80, 1200) * (0.8 + 0.2 * np.sin(2 * np.pi * 17 * tt))))
+    tt = t(4)
+    save("amb_electric_hum", loopable(np.sin(2 * np.pi * 60 * tt) + 0.5 * np.sin(2 * np.pi * 120 * tt) + 0.2 * np.sign(np.sin(2 * np.pi * 180 * tt)) * 0.3))
+    # rain: many tiny droplets over a soft hiss
+    rain = lp(noise(8), 5000) * 0.25
+    for _ in range(1800):
+        p = rng.integers(0, len(rain) - 400)
+        rain[p:p + 400] += bp(noise(400 / SR), 2000, 8000) * env(400, 0.0005, 0.004) * rng.uniform(0.2, 1)
+    save("amb_rain", loopable(rain))
+    save("amb_rain_muffled", loopable(lp(rain, 700)))
+    tr = lp(noise(10), 250) * (0.5 + 0.5 * np.clip(np.sin(2 * np.pi * 0.08 * t(10)), 0, 1) ** 2)
+    save("amb_traffic", loopable(tr))
+    # crowd murmur: formant-filtered noise bursts (unintelligible)
+    mur = np.zeros(int(SR * 10))
+    for _ in range(140):
+        d = rng.uniform(0.2, 0.7); n = int(SR * d); p = rng.integers(0, len(mur) - n)
+        f = rng.uniform(250, 700)
+        g = bp(noise(d), f, f * 2.6) * np.hanning(n) * rng.uniform(0.3, 1)
+        mur[p:p + n] += g
+    save("amb_crowd_murmur", loopable(lp(mur, 2500)))
+    # keyboard typing bed (many players)
+    ty = np.zeros(int(SR * 8))
+    for _ in range(420):
+        p = rng.integers(0, len(ty) - 600)
+        ty[p:p + 600] += bp(noise(600 / SR), 1500, 7000) * env(600, 0.0003, 0.006) * rng.uniform(0.2, 1)
+    save("amb_typing_bed", loopable(ty))
+    tt = t(6)
+    save("amb_game_leak", loopable(bp(noise(6), 800, 3500) * (0.3 + 0.7 * (np.sin(2 * np.pi * 3 * tt) > 0.6)) * 0.6
+                                     + np.sin(2 * np.pi * 330 * tt) * (np.sin(2 * np.pi * 0.7 * tt) > 0.3) * 0.15))
+
+
+# ------------------------------------------------------------------ one-shots
+def oneshots():
+    for v in range(1, 3):
+        n = int(SR * 0.05)
+        save(f"clock_tick_{v}", bp(noise(0.05), 2500 + v * 400, 7000) * env(n, 0.0003, 0.006))
+    for v in range(1, 4):
+        n = int(SR * 0.4)
+        f = rng.uniform(900, 1400)
+        sweep = np.sin(2 * np.pi * np.cumsum(np.linspace(f, f * 1.6, n)) / SR)
+        save(f"water_drip_{v}", sweep * env(n, 0.001, 0.04))
+    # doors
+    for v in range(1, 3):
+        d = 1.1; n = int(SR * d)
+        f = 300 + 120 * np.sin(np.linspace(0, 3, n)) + rng.uniform(-40, 40)
+        creak = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * bp(noise(d), 200, 2000) * np.hanning(n)
+        save(f"door_wood_{v}", lp(creak, 3000) + np.concatenate([np.zeros(n - 2000), bp(noise(2000 / SR), 80, 600) * env(2000, 0.001, 0.03)]))
+        clank = sum(np.sin(2 * np.pi * f0 * t(0.9)) * np.exp(-t(0.9) / dk) for f0, dk in [(180, 0.3), (420, 0.15), (1130, 0.06)])
+        save(f"door_metal_{v}", clank + bp(noise(0.9), 100, 800) * env(int(SR * 0.9), 0.001, 0.05))
+        save(f"door_glass_{v}", bp(noise(0.5), 1000, 5000) * env(int(SR * 0.5), 0.001, 0.03) + np.sin(2 * np.pi * 2400 * t(0.5)) * np.exp(-t(0.5) / 0.08) * 0.3)
+    # entrance bell (two-tone chime)
+    tt = t(1.6)
+    bell = np.sin(2 * np.pi * 1318 * tt) * np.exp(-tt / 0.5) + np.sin(2 * np.pi * 1046 * tt) * np.exp(-np.maximum(tt - 0.35, 0) / 0.6) * (tt > 0.35)
+    save("door_bell", bell)
+    # order alert vs chat alert: clearly different
+    tt = t(0.9)
+    order = sum(np.sin(2 * np.pi * f * tt) * ((tt > s) & (tt < s + 0.18)) * np.exp(-(tt - s) / 0.12) for f, s in [(880, 0.0), (1175, 0.2), (1568, 0.4)])
+    save("ui_order_alert", order)
+    tt = t(0.4)
+    chat = np.sin(2 * np.pi * 620 * tt) * np.exp(-tt / 0.05) + np.sin(2 * np.pi * 930 * tt) * np.exp(-np.maximum(tt - 0.09, 0) / 0.05) * (tt > 0.09)
+    save("ui_chat_alert", chat)
+    tt = t(1.2)
+    order_bad = order[: len(tt)] if len(order) >= len(tt) else np.pad(order, (0, len(tt) - len(order)))
+    warp = np.sin(2 * np.pi * np.cumsum(np.linspace(880, 420, len(tt))) / SR) * np.exp(-tt / 0.5)
+    save("ui_order_alert_distorted", np.tanh(3 * (order_bad * 0.6 + warp * 0.6)))
+    # phone ring (Korean office phone: double ring)
+    tt = t(2.4)
+    ring = (np.sin(2 * np.pi * 440 * tt) + np.sin(2 * np.pi * 480 * tt)) * (np.sin(2 * np.pi * 20 * tt) > 0) * (((tt % 1.2) < 0.4) | (((tt % 1.2) > 0.55) & ((tt % 1.2) < 0.95)))
+    save("phone_ring", ring)
+    # handling
+    for v in range(1, 4):
+        n = int(SR * 0.15)
+        save(f"pickup_{v}", bp(noise(0.15), 400, 4000) * env(n, 0.002, 0.03) + np.sin(2 * np.pi * rng.uniform(300, 700) * t(0.15)) * env(n, 0.001, 0.02) * 0.3)
+        n = int(SR * 0.25)
+        save(f"putdown_{v}", bp(noise(0.25), 150, 2500) * env(n, 0.001, 0.04) + np.sin(2 * np.pi * rng.uniform(120, 260) * t(0.25)) * env(n, 0.001, 0.05) * 0.6)
+        n = int(SR * 0.3)
+        save(f"pickup_metal_{v}", sum(np.sin(2 * np.pi * f0 * t(0.3)) * np.exp(-t(0.3) / 0.12) for f0 in rng.uniform(600, 2600, 3)) * 0.5 + bp(noise(0.3), 1000, 6000) * env(n, 0.001, 0.02))
+    for v in range(1, 3):
+        n = int(SR * 0.4)
+        save(f"paper_flip_{v}", hp(noise(0.4), 1500) * np.hanning(n) * (0.5 + 0.5 * np.abs(np.sin(np.linspace(0, 9, n)))))
+    for v in range(1, 4):
+        n = int(SR * 0.35)
+        save(f"plastic_bag_{v}", hp(noise(0.35), 2500) * (rng.random(n) > 0.6) * np.hanning(n))
+    n = int(SR * 0.08)
+    save("flashlight_click", bp(noise(0.08), 2000, 8000) * env(n, 0.0005, 0.008))
+    # horror placeholders used by the silence/scare test hooks
+    tt = t(4)
+    save("hor_drone", loopable(np.sin(2 * np.pi * 41 * tt) + 0.6 * np.sin(2 * np.pi * 43.5 * tt) + lp(noise(4), 120) * 0.5))
+    n = int(SR * 0.9)
+    save("hor_stinger", np.tanh(4 * (sum(np.sin(2 * np.pi * f * t(0.9)) for f in (311, 330, 466, 622)) * env(n, 0.002, 0.35) + bp(noise(0.9), 500, 6000) * env(n, 0.001, 0.2))))
+    n = int(SR * 0.6)
+    save("plate_break", bp(noise(0.6), 1500, 9000) * env(n, 0.0005, 0.12) + sum(np.sin(2 * np.pi * f * t(0.6)) * np.exp(-t(0.6) / 0.08) for f in (2100, 3300, 4700)) * 0.4)
+    for v in range(1, 3):
+        n = int(SR * 0.6)
+        save(f"knock_{v}", sum(np.concatenate([np.zeros(int(SR * s)), bp(noise(0.12), 80, 900) * env(int(SR * 0.12), 0.001, 0.03), np.zeros(n - int(SR * s) - int(SR * 0.12))]) for s in (0.0, 0.22, 0.44)))
+
+
+if __name__ == "__main__":
+    footsteps(); ambience(); oneshots()
+    files = sorted(os.listdir(OUT))
+    print(len(files), "placeholder sounds ->", os.path.abspath(OUT))

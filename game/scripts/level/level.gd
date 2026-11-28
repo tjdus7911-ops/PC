@@ -19,7 +19,66 @@ const OBJ_VISUAL := {
 	"distribution_board": "distribution_board_01",
 }
 
+## prop name prefix → [kind, 표시 이름, guide target alias, pickup sound]
+const PICKABLES := [
+	["pot_", "ramen_pot", "냄비", "pot_storage", "pickup_metal"],
+	["frying_pan_", "frying_pan", "프라이팬", "", "pickup_metal"],
+	["ramen_pack_", "ramen_pack", "라면 봉지", "ramen_shelf", "plastic_bag"],
+	["noodle_", "ramen_noodle", "라면 사리", "ramen_shelf", "plastic_bag"],
+	["soup_", "soup_packet", "라면 스프", "soup", "plastic_bag"],
+	["ingr_egg_tray", "egg_tray", "계란판", "egg_tray", "pickup"],
+	["ingr_cheese", "cheese", "슬라이스 치즈", "", "plastic_bag"],
+	["ingr_fries_frozen", "fries_frozen", "냉동 감자튀김", "", "plastic_bag"],
+	["ingr_nugget_frozen", "nugget_frozen", "냉동 치킨너겟", "", "plastic_bag"],
+	["ingr_coffee", "coffee_beans", "원두커피", "", "plastic_bag"],
+	["ingr_icetea_powder", "icetea_powder", "아이스티 분말", "", "pickup"],
+	["ingr_spam_slice", "spam_slice", "스팸 조각", "", "pickup"],
+	["ingr_spam", "spam_can", "스팸 캔", "", "pickup_metal"],
+	["ingr_tteok", "tteok", "떡볶이떡", "", "plastic_bag"],
+	["ingr_fishcake", "fishcake", "어묵", "", "plastic_bag"],
+	["ingr_kimchi", "kimchi", "김치", "", "pickup"],
+	["ingr_green_onion", "green_onion", "대파", "", "pickup"],
+	["ingr_rice", "rice", "즉석밥", "", "pickup"],
+	["ingr_sauce", "sauce_mayo", "마요 소스", "", "pickup"],
+	["ingr_dumpling", "dumpling", "만두", "", "pickup"],
+	["ingr_hotdog_frozen", "hotdog_frozen", "냉동 핫도그", "", "plastic_bag"],
+	["ingr_ice_scoop", "ice_scoop", "얼음 스쿱", "", "pickup_metal"],
+	["ingr_soda_can", "soda_can", "콜라", "", "pickup_metal"],
+	["tray_", "serving_tray", "쟁반", "tray", "pickup"],
+	["bowl_", "ramen_bowl", "그릇", "", "pickup"],
+	["plate_", "plate", "접시", "", "pickup"],
+	["cup_", "plastic_cup", "플라스틱 컵", "", "pickup"],
+	["ladle_", "ladle", "국자", "", "pickup_metal"],
+	["chopsticks_", "chopsticks", "젓가락", "", "pickup_metal"],
+	["spare_mouse", "spare_mouse", "여분 마우스", "spare_mouse", "pickup"],
+	["spare_keyboard", "spare_keyboard", "여분 키보드", "", "pickup"],
+	["spare_headset", "spare_headset", "여분 헤드셋", "spare_headset", "pickup"],
+	["work_notebook", "work_notebook", "업무수첩", "work_notebook", "paper_flip"],
+	["ballpen_", "ballpen", "볼펜", "", "pickup"],
+	["flashlight_", "flashlight", "손전등", "", "pickup_metal"],
+	["floor_can_", "trash_can", "빈 캔", "", "pickup_metal"],
+	["tissue_crumpled_", "trash_tissue", "구겨진 휴지", "", "plastic_bag"],
+	["CLUE_hard_disk", "clue_hard_disk", "하드디스크", "", "pickup_metal"],
+	["CLUE_old_notebook", "clue_old_notebook", "낡은 업무수첩", "", "paper_flip"],
+	["CLUE_old_photo", "clue_old_photo", "사진", "", "pickup"],
+	["CLUE_documents", "clue_documents", "서류 더미", "", "paper_flip"],
+]
+
+## door leaf → [표시 이름, closed yaw (deg), start open, sound, locked, rings bell]
+const DOORS := {
+	"door_entrance": ["출입문", 90.0, false, "door_glass", false, true],
+	"door_kitchen": ["주방 문", -90.0, true, "door_wood", false, false],
+	"door_toilet": ["화장실 문", 0.0, false, "door_wood", false, false],
+	"door_smoking": ["흡연실 문", 0.0, false, "door_glass", false, false],
+	"door_electric": ["전기실 문", 0.0, false, "door_metal", false, false],
+	"door_storage": ["창고 문", 0.0, false, "door_metal", false, false],
+	"door_emergency": ["비상구 철문", 0.0, false, "door_metal", true, false],
+}
+const DAY1_CUSTOMERS := 7
+
 var scene: Node3D
+var pickables: Array[Pickable] = []
+var doors: Dictionary = {}       ## leaf name → Door
 var markers: Dictionary = {}
 var zones: Array = []            ## [{id, surface, aabb}]
 var lights_by_zone: Dictionary = {}
@@ -44,12 +103,79 @@ func load_level() -> void:
 	add_child(scene)
 	markers = JSON.parse_string(FileAccess.get_file_as_string(MARKERS))
 	_build_zones()
+	_setup_pickables()
+	_setup_doors()
 	_register_guide_targets()
 	_build_lights()
 	_collect_seats_and_sounds()
 	var s: Array = markers.get("spawn", [1.5, -8.2, 3.4, 0.0])
 	spawn = Transform3D(Basis(Vector3.UP, float(s[3])), b2g(s))
 	_build_environment()
+	_setup_audio()
+
+
+# ------------------------------------------------------------------ interaction
+func _setup_pickables() -> void:
+	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		var nm := String(n.name)
+		for row in PICKABLES:
+			if nm.begins_with(row[0]):
+				pickables.append(Pickable.attach(n, row[1], row[2], row[3], row[4]))
+				break
+
+
+func _setup_doors() -> void:
+	for leaf_name in DOORS:
+		var leaf := scene.find_child(leaf_name, true, false) as MeshInstance3D
+		if leaf == null:
+			push_warning("door not found: " + leaf_name)
+			continue
+		var c: Array = DOORS[leaf_name]
+		doors[leaf_name] = Door.attach(leaf, c[0], c[1], c[2], c[3], c[4], c[5])
+
+
+func get_pickable(prop_name: String) -> Pickable:
+	for p in pickables:
+		if p.item and String(p.item.name) == prop_name:
+			return p
+	return null
+
+
+# ------------------------------------------------------------------ audio
+func _setup_audio() -> void:
+	AudioDirector.reset()
+	for e in sound_emitters:
+		var kind: String = e["kind"]
+		if AudioDirector.EMITTER_LOOPS.has(kind):
+			var far := 25.0 if kind in ["rain", "traffic"] else 10.0
+			AudioDirector.add_loop(AudioDirector.EMITTER_LOOPS[kind], self, e["position"], far)
+		elif kind == "clock_tick":
+			AudioDirector.schedule("clock_tick", e["position"], 1.0, 1.0)
+		elif kind == "water_drip":
+			AudioDirector.schedule("water_drip", e["position"], 2.0, 6.5)
+	for z in lights_by_zone:   # every lit fluorescent tube hums faintly
+		for l in lights_by_zone[z]:
+			if l is OmniLight3D and l.get_meta("state", "") != "" and z != "street":
+				AudioDirector.add_loop("amb_fluorescent_buzz", l, l.global_position, 3.5, 0.0 if l.get_meta("state") == "on" else -6.0)
+	for z in zones:   # room acoustics
+		if AudioDirector.REVERBS.has(z["id"]):
+			var a := Area3D.new()
+			a.name = "REVERB_" + z["id"]
+			a.collision_layer = 1 << 5
+			a.collision_mask = 0
+			a.monitoring = false
+			a.reverb_bus_enabled = true
+			a.reverb_bus_name = "Reverb_" + z["id"]
+			a.reverb_bus_amount = 0.7
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			var bb: AABB = z["aabb"]
+			bs.size = bb.size
+			cs.shape = bs
+			a.add_child(cs)
+			add_child(a)
+			a.global_position = bb.get_center()
+	AudioDirector.set_crowd(DAY1_CUSTOMERS)
 
 
 # ------------------------------------------------------------------ zones
@@ -97,6 +223,9 @@ func _make_interactable(gid: String, marker: Node3D, meta: Dictionary) -> void:
 	it.display_name = meta.get("label", gid)
 	var vis_name: String = OBJ_VISUAL.get(gid, "")
 	var vis: Node3D = scene.find_child(vis_name, true, false) as Node3D if vis_name != "" else null
+	if vis and vis.has_meta("pickable"):
+		it.free()
+		return   # the prop itself is a Pickable carrying this guide target
 	it.visual = vis
 	var center := marker.global_position
 	var size := Vector3(0.35, 0.35, 0.35)

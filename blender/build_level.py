@@ -64,6 +64,7 @@ class Level:
                 continue
             if o.get("asset"):
                 self.lib[o["asset"]] = o
+                o.name = "TEMPLATE_" + o["asset"]   # free the plain name for placed instances
         for o in dst.objects:
             if o and o.name.endswith("-colonly") and o.parent and o.parent.get("asset"):
                 self.lib_cols.setdefault(o.parent["asset"], []).append(o)

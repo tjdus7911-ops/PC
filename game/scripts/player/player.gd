@@ -24,6 +24,9 @@ var camera: Camera3D
 var ray: RayCast3D
 var flashlight: SpotLight3D
 var focused: Interactable
+var hand: Node3D
+var held: Pickable
+var last_place_hit: Dictionary = {}
 var autopilot := false
 var autopilot_target := Vector3.INF
 var autopilot_run := false
@@ -62,6 +65,10 @@ func _ready() -> void:
 	ray.collide_with_areas = true
 	ray.add_exception(self)
 	camera.add_child(ray)
+	hand = Node3D.new()
+	hand.name = "Hand"
+	hand.position = Vector3(0.26, -0.26, -0.55)
+	camera.add_child(hand)
 	flashlight = SpotLight3D.new()
 	flashlight.light_energy = 2.2
 	flashlight.spot_range = 14.0
@@ -93,8 +100,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotation.x = _pitch
 	elif event.is_action_pressed("interact"):
 		use_focused()
+	elif event.is_action_pressed("pick_up"):
+		pick_up()
+	elif event.is_action_pressed("put_down"):
+		put_down()
 	elif event.is_action_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
+		AudioDirector.play("flashlight_click")
 	elif event.is_action_pressed("notebook") and hud:
 		hud.toggle_notebook()
 	elif event.is_action_pressed("pause") and hud:
@@ -102,9 +114,47 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func use_focused() -> void:
-	if focused:
+	if focused is Pickable:
+		pick_up()
+	elif focused:
 		focused.use()
 		interacted.emit(focused.target_id)
+
+
+## Pick up the aimed-at prop (hands must be empty).
+func pick_up() -> bool:
+	if held != null or not (focused is Pickable):
+		return false
+	held = focused as Pickable
+	focused = null
+	held.take(hand)
+	if hud:
+		hud.show_hold_hint(held.display_name)
+	return true
+
+
+## Put the held prop on the surface under the crosshair. Fails safely (keeps holding).
+func put_down() -> bool:
+	if held == null:
+		return false
+	var from := camera.global_position
+	var to := from + -camera.global_transform.basis.z * (REACH + 0.4)
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	last_place_hit = hit
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+		if hud:
+			hud.flash_hint("여기에는 놓을 수 없어요")
+		return false
+	var item := held
+	held = null
+	var flat := -camera.global_transform.basis.z
+	var yaw := atan2(flat.x, flat.z)   # front (+Z of the prop) faces the player
+	item.drop_at(hit["position"] + Vector3.UP * 0.002, yaw)
+	if hud:
+		hud.show_hold_hint("")
+	return true
 
 
 func _physics_process(delta: float) -> void:
@@ -169,7 +219,9 @@ func _update_head(delta: float, running: bool) -> void:
 		var stride := 0.85 if running else 0.68
 		if _step_dist >= stride:   # footsteps stop the instant movement stops
 			_step_dist = 0.0
-			footstep.emit(level.surface_at(global_position) if level else "vinyl", running)
+			var surf: String = level.surface_at(global_position) if level else "vinyl"
+			footstep.emit(surf, running)
+			AudioDirector.play("step_" + surf, global_position + Vector3.UP * 0.05, 3.0 if running else 0.0)
 	else:
 		_bob_t = 0.0
 		_step_dist = 0.0
@@ -181,7 +233,7 @@ func _update_focus() -> void:
 	var hit: Interactable = null
 	if ray.is_colliding():
 		var c := ray.get_collider()
-		if c is Interactable:
+		if c is Interactable and not (c is Pickable and held != null):
 			hit = c
 	if hit != focused:
 		if focused:
@@ -191,7 +243,10 @@ func _update_focus() -> void:
 			focused.set_focused(true)
 		focus_changed.emit(focused)
 	if hud:
-		hud.show_prompt(focused.display_name if focused else "", focused.verb if focused else "")
+		var verb := ""
+		if focused:
+			verb = "좌클릭 · E  집기" if focused is Pickable else "E  " + focused.verb
+		hud.show_prompt(focused.display_name if focused else "", verb)
 
 
 func _update_zone() -> void:

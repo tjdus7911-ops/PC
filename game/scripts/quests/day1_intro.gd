@@ -12,9 +12,9 @@ var _boss_spoken := false
 static func task_commute() -> GuideTask:
 	return GuideTask.make("commute", "PC방으로 출근하세요.", [
 		{"id": "stairs", "text": "지하 계단으로 내려가세요.", "target": "stairs_top", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4},
-		{"id": "enter", "text": "PC방 출입문으로 들어가세요.", "target": "entrance_door", "kind": "destination", "complete_on": "zone:counter"},
+		{"id": "enter", "text": "출입문을 열고 PC방으로 들어가세요.", "target": "entrance_door", "kind": "destination", "complete_on": "zone:counter"},
 		{"id": "counter", "text": "카운터로 가서 사장님을 만나세요.", "target": "counter", "kind": "destination", "complete_on": "reach", "reach_radius": 1.2},
-		{"id": "notebook", "text": "카운터 위 업무수첩을 챙기세요.", "target": "work_notebook"},
+		{"id": "notebook", "text": "카운터 위 업무수첩을 집으세요.", "target": "work_notebook"},
 		{"id": "manual", "text": "주방 벽면 조리 매뉴얼을 확인하세요.", "target": "cooking_manual"},
 		{"id": "seats", "text": "관리 PC에서 좌석 현황을 확인하세요.", "target": "counter_pc"},
 	], "tutorial")
