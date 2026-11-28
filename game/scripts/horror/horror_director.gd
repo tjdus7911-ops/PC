@@ -353,6 +353,7 @@ func power_cut() -> void:
 			var L := l as Light3D
 			_base_energy[L] = L.light_energy
 			L.light_energy = 0.0
+			L.visible = false            # off, not just black: frees the per-object light budget for the flashlight
 	if level.environment:
 		_base_energy["ambient"] = level.environment.ambient_light_energy
 		level.environment.ambient_light_energy = 0.012
@@ -370,6 +371,7 @@ func restore_power() -> void:
 	for L in _base_energy:
 		if L is Light3D and is_instance_valid(L):
 			(L as Light3D).light_energy = _base_energy[L]
+			(L as Light3D).visible = true
 	if level.environment and _base_energy.has("ambient"):
 		level.environment.ambient_light_energy = _base_energy["ambient"]
 	for num in seats.seats:
