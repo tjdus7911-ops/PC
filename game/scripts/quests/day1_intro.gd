@@ -1,25 +1,46 @@
 extends Node
-## DAY 1 slice (Phase 5): the first night of work driven through the counter program.
-##   1) 출근하기 (tutorial, active pointers) → 관리 PC에서 좌석 현황 확인
-##   2) 첫 주문: 12번 계란라면 — 관리 프로그램에서 [접수] → 조리 → 배달 (튜토리얼 끝)
-##   3) 본격적인 업무: 주문 여러 건 + 고객 채팅 요청(마우스 교체·시간 충전·PC 재부팅·휴지·좌석 이동)
-##      + 시간이 끝난 손님이 나간 자리 정리. 업무수첩(Tab)에서 따라갈 일을 고른다.
+## DAY 1 — the whole first night (Phase 7).
+##   타이틀 → DAY 1 카드 → 출근(계단·출입문) → 김 사장 브리핑 → 업무수첩·매뉴얼·관리 PC
+##   → 첫 주문(12번 계란라면, 튜토리얼) → 근무 시작: 22:00부터 시계가 흐름
+##   → 주문·요청·새 손님·퇴실·좌석 정리가 게임 시각에 맞춰 들어옴 (할 일이 없으면 시계 ×3)
+##   → 02:00 화장실 점검 (3번 칸 노크) → 03:00 27번 좌석 주문 알림 (업무수첩엔 없는 주문, 곧 사라짐)
+##   → 06:00 마감 정산 → 하루 결산(★) → 다음 날 / 다시 하기
+## Horror is ~10 % of the night, as in the design doc (DAY 1: 화장실 노크, 27번 주문 알림).
 ## The static task_* builders are kept for the guide-system tests.
+
+signal day_finished(stats: Dictionary)
 
 var hud: HUD
 var orders: OrderManager
 var requests: RequestManager
 var seats: SeatSystem
 var npcs: NPCDirector
-## seconds after the first order is served → event
-const SCHEDULE := [
-	[2.0, "order", 5, "kimchi_rice", []], [6.0, "order", 16, "jjapaghetti", ["cheese"]],
-	[40.0, "request", "mouse", 8], [70.0, "request", "topup", 33], [95.0, "order", 21, "hotdog", []],
-	[96.0, "order", 21, "icetea", []], [130.0, "request", "reboot", 19], [170.0, "request", "toilet_paper", 23],
-	[150.0, "walkin", "cust_late_m", 3], [200.0, "logout", 15], [240.0, "request", "move", 5],
-	[260.0, "order", 23, "americano", []], [320.0, "walkin", "cust_late_f", 2],
+var level: Node
+var skip_title := false
+var fast_tutorial := false           ## tests: skip the briefing dialogue
+## [minutes after 22:00, event, args...]
+const EVENTS := [
+	[4, "order", 5, "kimchi_rice", []], [10, "order", 16, "jjapaghetti", ["cheese"]],
+	[30, "request", "mouse", 8], [50, "request", "topup", 33],
+	[70, "order", 19, "hotdog", []], [71, "order", 19, "icetea", []],
+	[95, "request", "reboot", 19], [110, "walkin", "cust_late_m", 3],
+	[135, "request", "toilet_paper", 23], [150, "logout", 15],
+	[175, "request", "move", 5], [195, "order", 23, "americano", []],
+	[215, "walkin", "cust_late_f", 2], [240, "toilet_check"],
+	[270, "order_walkin", "egg_ramen"], [300, "ghost27"],
+	[330, "logout", 33], [360, "request", "headset", 23],
+	[390, "order", 8, "soda", []], [440, "logout", 12], [480, "close"],
 ]
+const IDLE_SPEEDUP := 3.0
+const GHOST_LIFETIME := 90.0
+var phase := "title"                 ## title | commute | tutorial | work | closing | done
+var fired: Array = []                ## event indices already run
+var log_lines: Array = []            ## what happened, in order (tests / debugging)
+var ghost: Dictionary = {}
+var _ghost_t := 0.0
 var _boss_spoken := false
+var _knocked := false
+var _stalls_checked: Dictionary = {}
 
 
 static func task_commute() -> GuideTask:
@@ -58,18 +79,36 @@ static func task_mouse_request(seat := 8) -> GuideTask:
 
 
 func start() -> void:
+	seats.running = false
+	hud.set_clock("")
+	if not skip_title:
+		hud.screens.show_title()
+		await hud.screens.started
+		await hud.screens.show_day_card("DAY 1", "11월 28일 금요일 · 밤 9시 55분 · 비")
+	phase = "commute"
+	hud.set_clock("21:55")
 	if npcs:
 		npcs.spawn_boss()
 	GuideManager.set_tutorial(true)
 	GuideManager.add_task(task_commute(), true)
 	GuideManager.objective_changed.connect(_on_objective)
 	GuideManager.task_finished.connect(_on_finished)
+	hud.program.day_closed.connect(_on_day_closed)
+	_note("start")
+
+
+func _note(s: String) -> void:
+	log_lines.append(s)
 
 
 func _on_objective() -> void:
 	var t := GuideManager.get_task("commute")
 	if t and not _boss_spoken and t.completed.has("counter"):
 		_boss_spoken = true
+		if fast_tutorial:
+			if npcs:
+				npcs.boss_leave()
+			return
 		if npcs and npcs.boss:
 			npcs.boss.face(npcs.player.global_position - npcs.boss.global_position)
 			npcs.boss.play("talk")
@@ -78,7 +117,9 @@ func _on_objective() -> void:
 		await hud.dialogue_choice
 		hud.show_dialogue("김 사장", "주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.", ["네."])
 		await hud.dialogue_choice
-		hud.show_dialogue("김 사장", "아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", ["네."])
+		hud.show_dialogue("김 사장", "벽에 붙은 야간 근무 수칙도 꼭 지키고. 화장실은 두 시간마다 한 번씩 보고.", ["네."])
+		await hud.dialogue_choice
+		hud.show_dialogue("김 사장", "아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", ["…네."])
 		await hud.dialogue_choice
 		if npcs:
 			npcs.boss_leave()
@@ -86,27 +127,202 @@ func _on_objective() -> void:
 
 func _on_finished(task: GuideTask) -> void:
 	if task.id == "commute":
+		phase = "tutorial"
+		hud.set_clock("22:00")
 		var first := orders.create(12, "egg_ramen", [], "no_break", true)
+		first["late"] = true            # learning the kitchen: the first customer doesn't chase
 		first["task"].finished.connect(_on_first_order_done, CONNECT_ONE_SHOT)
+		_note("first_order")
+	elif task.id == "toilet_check":
+		_note("toilet_checked")
 
 
 func _on_first_order_done(_t) -> void:
 	GuideManager.set_tutorial(false)   # after the first order: pointers only when needed
-	var t0 := 0.0
-	for ev in SCHEDULE:
-		await get_tree().create_timer(float(ev[0]) - t0).timeout
-		t0 = float(ev[0])
-		match ev[1]:
-			"order":
+	phase = "work"
+	seats.clock = float(SeatSystem.SHIFT_START)
+	seats.running = true
+	hud.toast("chat", "근무 시작", "오전 6시까지 혼자 근무합니다. 할 일은 업무수첩(Tab)에.")
+	_note("work")
+
+
+# ------------------------------------------------------------------ the night
+func _process(delta: float) -> void:
+	if phase == "work":
+		var m := seats.shift_minutes()
+		hud.set_clock(seats.clock_text())
+		# nothing to do → the night moves on faster
+		var busy := GuideManager.tasks.size() > 0 or (npcs and not npcs.walkers.is_empty())
+		seats.time_scale = 1.0 if busy else IDLE_SPEEDUP
+		for i in EVENTS.size():
+			if i in fired or m < float(EVENTS[i][0]):
+				continue
+			fired.append(i)
+			_run(EVENTS[i])
+		if not ghost.is_empty() and ghost["status"] == "pending":
+			_ghost_t += delta
+			var near := npcs and npcs.player and npcs.player.global_position.distance_to(npcs.seat_point(27)) < 2.2
+			if _ghost_t > GHOST_LIFETIME or near:
+				_vanish_ghost()
+
+
+func _run(ev: Array) -> void:
+	_note(String(ev[1]) + ("" if ev.size() < 3 else ":" + str(ev[2])))
+	match ev[1]:
+		"order":
+			if seats.seats.get(ev[2], {}).get("status", "") == "in_use":
 				orders.create(ev[2], ev[3], ev[4])
-			"request":
-				if seats.seats.get(ev[3], {}).get("status", "") == "in_use":
-					if ev[2] == "topup":      # the customer asks because the time is nearly up
-						seats.seats[ev[3]]["remain"] = minf(float(seats.seats[ev[3]]["remain"]), 8.0)
-						seats.advance(0.0)
-					requests.create(ev[2], ev[3])
-			"logout":
-				seats.logout(ev[2])
-			"walkin":
-				if npcs:
-					npcs.walk_in(ev[2], ev[3])
+		"order_walkin":
+			for num in seats.seats:
+				if seats.seats[num].get("char", "").begins_with("cust_late"):
+					orders.create(num, ev[2], [])
+					break
+		"request":
+			if seats.seats.get(ev[3], {}).get("status", "") == "in_use":
+				if ev[2] == "topup":      # the customer asks because the time is nearly up
+					seats.seats[ev[3]]["remain"] = minf(float(seats.seats[ev[3]]["remain"]), 8.0)
+					seats.advance(0.0)
+				requests.create(ev[2], ev[3])
+		"logout":
+			seats.logout(ev[2])
+		"walkin":
+			if npcs:
+				npcs.walk_in(ev[2], ev[3])
+		"toilet_check":
+			_start_toilet_check()
+		"ghost27":
+			_ghost_order()
+		"close":
+			_begin_closing()
+
+
+# ------------------------------------------------------------------ 02:00 화장실 점검
+static func task_toilet_check() -> GuideTask:
+	return GuideTask.make("toilet_check", "화장실 점검 (02:00)", [
+		{"id": "go", "text": "화장실로 가세요.", "target": "toilet", "kind": "destination", "complete_on": "zone:toilet"},
+		{"id": "s1", "text": "1번 칸을 확인하세요.", "target": "stall_1", "complete_on": "interact:stall_1"},
+		{"id": "s2", "text": "2번 칸을 확인하세요.", "target": "stall_2", "complete_on": "interact:stall_2"},
+		{"id": "s3", "text": "3번 칸을 확인하세요.", "target": "stall_3", "complete_on": "interact:stall_3"},
+	], "work")
+
+
+func _start_toilet_check() -> void:
+	GuideManager.add_task(task_toilet_check(), false)
+	hud.toast("chat", "야간 근무 수칙 3", "화장실 2시간마다 점검")
+	for i in [1, 2, 3]:
+		var it: Interactable = Interactable.by_target.get("stall_%d" % i)
+		if it and not it.used.is_connected(_on_stall):
+			it.used.connect(_on_stall)
+
+
+func _on_stall(id: String) -> void:
+	if phase != "work" or GuideManager.get_task("toilet_check") == null:
+		return
+	_stalls_checked[id] = true
+	if id == "stall_3":
+		_knocked = true
+		AudioDirector.set_snapshot("normal")
+		hud.flash_hint("…아무도 없다.")
+		AudioDirector.play("door_wood", (Interactable.by_target["stall_3"] as Node3D).global_position, -10.0)
+		_note("stall3_empty")
+		return
+	hud.flash_hint("휴지 확인 완료")
+	if _stalls_checked.size() == 2 and not _knocked:
+		_knock()
+
+
+func _knock() -> void:
+	_note("knock")
+	var at: Vector3 = (Interactable.by_target["stall_3"] as Node3D).global_position
+	AudioDirector.set_snapshot("silence")
+	for round in 2:
+		await get_tree().create_timer(0.9 if round == 0 else 1.6).timeout
+		if _knocked:
+			break
+		for k in 3:
+			AudioDirector.play("knock", at, -2.0 - round * 4.0)
+			await get_tree().create_timer(0.32).timeout
+	await get_tree().create_timer(6.0).timeout
+	if not _knocked:
+		AudioDirector.set_snapshot("normal")
+
+
+# ------------------------------------------------------------------ 03:00 27번 주문 알림
+func _ghost_order() -> void:
+	ghost = orders.create_ghost(27, "egg_ramen", "late")
+	_ghost_t = 0.0
+	# every keyboard in the hall stops for a moment; the dead monitor at 27 lights up once
+	AudioDirector.set_snapshot("silence")
+	seats.set_screen(27, "monitor_login")
+	await get_tree().create_timer(1.6).timeout
+	seats.set_screen(27, "monitor_off")
+	await get_tree().create_timer(1.2).timeout
+	AudioDirector.set_snapshot("normal")
+
+
+func _vanish_ghost() -> void:
+	orders.vanish(ghost)
+	_note("ghost_vanished")
+	hud.toast("chat", "관리 프로그램", "주문 내역을 찾을 수 없습니다. (27번 좌석: 점검중)")
+
+
+# ------------------------------------------------------------------ 06:00 마감
+func _begin_closing() -> void:
+	phase = "closing"
+	seats.running = false
+	seats.time_scale = 1.0
+	hud.set_clock("06:00")
+	hud.program.can_close_day = true
+	GuideManager.add_task(GuideTask.make("close_day", "마감 정산 (06:00)", [
+		{"id": "close", "text": "관리 PC 정산 탭에서 [마감 정산]을 누르세요.", "target": "counter_pc", "complete_on": "close_day"},
+	], "work"), true)
+	hud.toast("chat", "오전 6시", "근무가 끝났습니다. 관리 PC에서 마감 정산을 하세요.")
+
+
+func day_stats() -> Dictionary:
+	var open_orders := orders.orders.filter(func(o): return not o.get("ghost", false)).size()
+	var open_req := requests.open_requests().size()
+	var late := orders.late_orders + requests.late
+	var stars := 5
+	stars -= orders.failed
+	stars -= late / 2
+	stars -= (open_orders + open_req) / 2
+	stars = clampi(stars, 1, 5)
+	var text := "근무          22:00 – 06:00\nPC 이용료     %s원\n음식 판매     %s원\n배달 완료     %d건   (잘못 배달 %d건)\n요청 처리     %d건\n늦은 응대     %d건\n남은 업무     %d건" % [
+		_won(seats.pc_revenue), _won(orders.revenue), orders.served.size(), orders.failed,
+		requests.done_count, late, open_orders + open_req]
+	var msg := ""
+	if stars >= 4:
+		msg = "사장님 문자: 첫날치곤 잘했네. 내일도 10시까지 와."
+	elif stars >= 2:
+		msg = "사장님 문자: 처음이니까 그럴 수 있어. 내일은 좀 더 빨리 하자."
+	else:
+		msg = "사장님 문자: …손님들 불만이 많더라. 내일 얘기 좀 하자."
+	if ghost.get("status", "") == "delivered_nobody":
+		msg += "\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아."
+	return {"stars": stars, "text": text, "message": msg, "late": late, "open": open_orders + open_req}
+
+
+static func _won(v: int) -> String:
+	var s := str(v)
+	var out := ""
+	for i in s.length():
+		if i > 0 and (s.length() - i) % 3 == 0:
+			out += ","
+		out += s[i]
+	return out
+
+
+func _on_day_closed() -> void:
+	if phase != "closing":
+		return
+	phase = "done"
+	var st := day_stats()
+	_note("summary")
+	hud.screens.show_summary(1, st)
+	day_finished.emit(st)
+	var choice: String = await hud.screens.summary_choice
+	hud.screens.hide_summary()
+	if choice == "next":
+		await hud.screens.show_day_card("DAY 2", "다음 단계(Phase 8)에서 이어집니다.", 2.4)
+	get_tree().reload_current_scene()

@@ -11,6 +11,9 @@ extends Control
 ## frame (no blinking), following the same display policy as the 3D pointer.
 
 signal closed
+signal day_closed
+
+var can_close_day := false            ## quest: true from 06:00
 
 const IVORY := Color(0.95, 0.92, 0.82)
 const C_BG := Color(0.11, 0.13, 0.16)
@@ -91,7 +94,9 @@ func close() -> void:
 ## Open on the tab the current job needs (a new order → 주문, a new message → 메시지).
 func _auto_tab() -> void:
 	var need := _step_need()
-	if need.begins_with("accept:"):
+	if need == "close_day":
+		show_tab("sales")
+	elif need.begins_with("accept:"):
 		show_tab("orders")
 	elif need.begins_with("reply:"):
 		var r := _req_by_id(need.trim_prefix("reply:"))
@@ -339,10 +344,29 @@ func _build_chat() -> Control:
 
 func _build_sales() -> Control:
 	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
 	v.add_child(_label("오늘 정산", 20))
 	_sales = _label("", 18)
 	v.add_child(_sales)
+	var b := _button("마감 정산 (근무 종료)", _on_close_day, "close_day", 17)
+	b.custom_minimum_size = Vector2(300, 46)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(b)
+	_close_hint = _label("오전 6시가 되면 마감할 수 있습니다.", 14, C_DIM)
+	v.add_child(_close_hint)
 	return v
+
+
+var _close_hint: Label
+
+
+func _on_close_day() -> void:
+	if not can_close_day:
+		return
+	AudioDirector.play("ui_click")
+	GuideManager.notify("close_day")
+	close()
+	day_closed.emit()
 
 
 # ------------------------------------------------------------------ refresh
@@ -470,7 +494,8 @@ func _refresh_orders() -> void:
 		var name: String = info["name"]
 		if not o["extras"].is_empty():
 			name += " (+%s)" % ", ".join(o["extras"].map(func(e): return RecipeBook.TOPPING_NAMES.get(e, e)))
-		var l1 := _label("%02d번" % o["seat"], 17); l1.custom_minimum_size.x = 60
+		var ghost: bool = o.get("ghost", false)
+		var l1 := _label("%02d번" % o["seat"], 17, Color(0.78, 0.62, 0.6) if ghost else C_TEXT); l1.custom_minimum_size.x = 60
 		var l2 := _label(name, 17); l2.custom_minimum_size.x = 330
 		var req: String = OrderManager.REQUEST_TEXT.get(o["request"], "")
 		var l3 := _label(req if req != "" else "-", 15, C_DIM); l3.custom_minimum_size.x = 260
@@ -478,8 +503,10 @@ func _refresh_orders() -> void:
 		var l4 := _label(st.get(o["status"], o["status"]), 15, Color(0.85, 0.72, 0.4) if o["status"] == "pending" else C_DIM)
 		l4.custom_minimum_size.x = 90
 		h.add_child(l1); h.add_child(l2); h.add_child(l3); h.add_child(l4)
-		if o["status"] == "pending":
+		if o["status"] == "pending" and not ghost:
 			h.add_child(_button("접수", func(): orders.accept(o["id"]), "accept_" + String(o["id"])))
+		elif ghost:
+			h.add_child(_button("접수", func(): AudioDirector.play("ui_order_alert_distorted", null, -8.0), "accept_" + String(o["id"])))
 		_order_list.add_child(row)
 
 
@@ -552,9 +579,13 @@ func _refresh_requests() -> void:
 
 
 func _refresh_sales() -> void:
-	_sales.text = "PC 이용료        %s원\n음식 판매        %s원  (%d건 배달)\n합계               %s원\n\n처리한 요청      %d건\n늦은 답장         %d건" % [
-		_won(seats.pc_revenue), _won(orders.revenue), orders.served.size(), _won(seats.pc_revenue + orders.revenue),
-		requests.done_count, requests.late]
+	var cb: Button = buttons.get("close_day")
+	if cb:
+		cb.disabled = not can_close_day
+		_close_hint.visible = not can_close_day
+	_sales.text = "PC 이용료        %s원\n음식 판매        %s원  (%d건 배달 · 잘못 배달 %d건 · 늦은 음식 %d건)\n합계               %s원\n\n처리한 요청      %d건\n늦은 답장         %d건" % [
+		_won(seats.pc_revenue), _won(orders.revenue), orders.served.size(), orders.failed, orders.late_orders,
+		_won(seats.pc_revenue + orders.revenue), requests.done_count, requests.late]
 
 
 # ------------------------------------------------------------------ in-program guide
@@ -599,6 +630,9 @@ func _apply_guide() -> void:
 			_hl(buttons.get("topup" if need.begins_with("topup:") else "move"))
 	elif need == "interact:counter_pc":
 		_hl(_nav["seats"])
+	elif need == "close_day":
+		_hl(_nav["sales"])
+		_hl(buttons.get("close_day"))
 
 
 func _hl(b: Variant) -> void:

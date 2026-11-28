@@ -31,6 +31,7 @@ var level: Node
 var seats: Dictionary = {}              ## num → Dictionary (see _blank)
 var clock := float(SHIFT_START)         ## minutes since 00:00 of the shift's first day (may pass 1440)
 var running := true
+var time_scale := 1.0                  ## quest: ×3 while the player has nothing to do
 var pc_revenue := 0
 var _last_min := -1
 var _screens: Dictionary = {}           ## model name → Mesh
@@ -62,8 +63,8 @@ func start_day(day: int) -> void:
 func _process(delta: float) -> void:
 	if not running:
 		return
-	clock += delta * MINUTES_PER_SECOND
-	advance(delta * MINUTES_PER_SECOND)
+	clock += delta * MINUTES_PER_SECOND * time_scale
+	advance(delta * MINUTES_PER_SECOND * time_scale)
 
 
 ## Spend `minutes` of game time on every logged-in seat (tests call this directly).
@@ -83,6 +84,11 @@ func advance(minutes: float) -> void:
 	if m != _last_min:
 		_last_min = m
 		clock_tick.emit(m)
+
+
+## Minutes since the shift started (22:00 → 0, 06:00 → 480).
+func shift_minutes() -> float:
+	return clock - SHIFT_START
 
 
 func clock_text() -> String:

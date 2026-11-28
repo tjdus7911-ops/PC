@@ -53,6 +53,7 @@ func _ready() -> void:
 	add_child(service)
 	service.setup(level, seats, requests, orders)
 	requests.service = service
+	orders.requests = requests
 	level.cooking.service = service
 	hud.program.setup(seats, orders, requests)
 	var pc: Interactable = Interactable.by_target.get("counter_pc")
@@ -75,5 +76,7 @@ func _ready() -> void:
 		quest.requests = requests
 		quest.seats = seats
 		quest.npcs = npcs
+		quest.level = level
+		quest.skip_title = "--skip-title" in OS.get_cmdline_user_args()
 		add_child(quest)
 		quest.start()

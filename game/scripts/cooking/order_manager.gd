@@ -8,7 +8,7 @@ signal order_served(order: Dictionary)
 signal delivery_result(seat: int, ok: bool, line: String)
 signal orders_changed
 
-const REQUEST_TEXT := {"no_break": "계란은 터뜨리지 말아주세요.", "": ""}
+const REQUEST_TEXT := {"no_break": "계란은 터뜨리지 말아주세요.", "late": "늦지 않게 와 주세요.", "": ""}
 
 var hud: HUD
 var orders: Array = []        ## open orders
@@ -17,12 +17,54 @@ var revenue := 0
 var _next := 1
 var last_line := ""
 var last_ok := false
+var requests: Node                     ## RequestManager (late-order chat)
+var late_orders := 0
+var failed := 0
+var ghost_log: Array = []              ## orders that should not exist (27번)
+const LATE_AFTER := 150.0              ## seconds before the customer asks where the food is
+const LATE_LINES := ["제 주문 아직이에요?", "음식 언제 나와요?", "주문한 거 들어갔죠?"]
+
+
+## 27번 좌석의 주문: 업무수첩(가이드)에는 없고, 관리 프로그램에만 잠깐 떴다가 사라진다.
+func create_ghost(seat: int, menu: String, request := "late") -> Dictionary:
+	var info: Dictionary = RecipeBook.MENUS[menu]
+	var o := {"id": "order_%d" % _next, "seat": seat, "menu": menu, "extras": [], "request": request,
+		"items": info.get("items", [menu]), "status": "pending", "price": 0, "ghost": true, "age": 0.0}
+	_next += 1
+	orders.append(o)
+	ghost_log.append(o)
+	AudioDirector.play("ui_order_alert_distorted")
+	if hud:
+		hud.toast("order", "신규 주문 · %02d번 좌석" % seat, info["name"] + " ×1 · 요청: " + REQUEST_TEXT.get(request, ""))
+	order_created.emit(o)
+	orders_changed.emit()
+	return o
+
+
+## The ghost order leaves no record.
+func vanish(o: Dictionary) -> void:
+	if o in orders:
+		orders.erase(o)
+		o["status"] = "vanished"
+		orders_changed.emit()
+
+
+func _process(delta: float) -> void:
+	for o in orders:
+		o["age"] = float(o.get("age", 0.0)) + delta
+		if o.get("ghost", false) or o.get("late", false):
+			continue
+		if float(o["age"]) > LATE_AFTER:
+			o["late"] = true
+			late_orders += 1
+			if requests:
+				requests.post(o["seat"], "customer", LATE_LINES[late_orders % LATE_LINES.size()])
 
 
 func create(seat: int, menu: String, extras: Array = [], request := "", select := false) -> Dictionary:
 	var info: Dictionary = RecipeBook.MENUS[menu]
 	var o := {"id": "order_%d" % _next, "seat": seat, "menu": menu, "extras": extras, "request": request,
-		"items": info.get("items", [menu]), "status": "pending", "price": info["price"]}
+		"items": info.get("items", [menu]), "status": "pending", "price": info["price"], "age": 0.0}
 	_next += 1
 	var title := "%02d번 좌석 · %s" % [seat, info["name"]]
 	if not extras.is_empty():
@@ -72,6 +114,24 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 	if mine.is_empty():
 		res["line"] = RecipeBook.line("wrong_seat")
 		return _finish(seat, res)
+	if mine.any(func(o): return o.get("ghost", false)):
+		# nobody answers at 27: the food just stays on the desk
+		var p: Pickable = tray.tray_items[0]
+		tray.tray_items.erase(p)
+		p.item.reparent(p.home_parent, true)
+		p.item.global_position = desk_top + Vector3(0, 0.002, 0.05)
+		p.set_enabled(false)
+		p.set_meta("served", seat)
+		for o in mine:
+			o["status"] = "delivered_nobody"
+			orders.erase(o)
+		orders_changed.emit()
+		GuideManager.notify("deliver:%d" % seat)
+		AudioDirector.play("putdown", desk_top)
+		res["ok"] = true
+		last_line = ""
+		last_ok = true
+		return res
 	var used: Array = []
 	var fail_line := ""
 	for o in mine:
@@ -131,6 +191,8 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 
 
 func _finish(seat: int, res: Dictionary) -> Dictionary:
+	if not res["ok"]:
+		failed += 1
 	last_line = res["line"]
 	last_ok = res["ok"]
 	if hud:

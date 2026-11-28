@@ -256,10 +256,12 @@ func _update_head(delta: float, running: bool) -> void:
 
 
 func _update_focus() -> void:
+	if not is_instance_valid(focused):
+		focused = null                 # e.g. a customer who just walked out (freed refs aren't == null)
 	var hit: Interactable = null
 	if ray.is_colliding():
 		var c := ray.get_collider()
-		if c is Interactable:
+		if is_instance_valid(c) and c is Interactable:
 			hit = c
 	if hit != focused:
 		if focused:
@@ -271,6 +273,8 @@ func _update_focus() -> void:
 	if hud:
 		var verb := ""
 		var ck := _cooking()
+		if not is_instance_valid(held):
+			held = null                # the held prop was consumed / freed elsewhere
 		if focused:
 			var use := ck.verb_for(held, focused) if ck else ""
 			if held != null:

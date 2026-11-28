@@ -34,6 +34,12 @@ func _ready() -> void:
 	player.hud = main.hud
 	main.seats.running = false      # the shift clock is driven explicitly by the counter tests
 	await _frames(30)
+	if "--only-night" in OS.get_cmdline_user_args():
+		await _test_day1_night()
+		var f := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f.size()])
+		get_tree().quit(1 if f.size() > 0 else 0)
+		return
 	_test_level()
 	await _test_walkthrough()
 	await _test_wall_block()
@@ -46,8 +52,8 @@ func _ready() -> void:
 	await _test_audio()
 	await _test_cooking()
 	await _test_counter()
-	await _test_day1_flow()
 	await _test_npcs()
+	await _test_day1_night()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -937,35 +943,6 @@ func _finish_task(t: GuideTask) -> void:
 		t.complete_step(st["id"])
 
 
-func _test_day1_flow() -> void:
-	GM.clear()
-	OM.orders.clear()
-	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
-	q.hud = main.hud
-	q.orders = OM
-	q.requests = RQ
-	q.seats = SS
-	q.set("_boss_spoken", true)
-	main.add_child(q)
-	q.start()
-	var commute: GuideTask = GM.get_task("commute")
-	check("day1: shift starts with the commute tutorial", commute != null and GM.tutorial_active and commute.steps.back()["target"] == "counter_pc")
-	_finish_task(commute)
-	await _frames(2)
-	var first: Array = OM.orders.filter(func(o): return o["seat"] == 12)
-	check("day1: first order arrives in the program as 접수 대기, guide → 관리 PC", first.size() == 1 and first[0]["status"] == "pending" and _gt() == "counter_pc")
-	OM.accept(first[0]["id"])
-	_finish_task(first[0]["task"])
-	await _frames(2)
-	check("day1: tutorial ends after the first order", not GM.tutorial_active)
-	await _secs(6.5)
-	var seats_ordered: Array = OM.orders.map(func(o): return o["seat"])
-	check("day1: then several orders at once (05 김치볶음밥, 16 짜파게티+치즈)", 5 in seats_ordered and 16 in seats_ordered, str(seats_ordered))
-	q.queue_free()
-	GM.clear()
-	OM.orders.clear()
-
-
 # ---------------------------------------------------------------- Phase 6: NPCs
 var ND: NPCDirector
 
@@ -1024,7 +1001,8 @@ func _test_npcs() -> void:
 	var stairs := ND.graph.path("street", "vestibule")
 	check("nav: route down the stairs (street 3.4 m → basement 0 m)", stairs.size() >= 3 and stairs[0].y > 3.0 and stairs[stairs.size() - 1].y < 0.1)
 	# ---- seated regulars ----
-	await _wait_until(func(): return not ND.seated.has(15) and not ND.seated.has(12) and ND.seated.has(6) and ND.seated[6].state == "seated", 60.0)
+	await _wait_until(func(): return not ND.seated.has(15) and not ND.seated.has(12) and ND.seated.has(6) and ND.seated[6].state == "seated" \
+		and level.find_children("NPC_cust_glasses", "", false, false).is_empty() and level.find_children("NPC_cust_puffer", "", false, false).is_empty(), 90.0)
 	var seat_ok := true
 	var why := ""
 	for num in ND.seated:
@@ -1108,3 +1086,112 @@ func _test_npcs() -> void:
 	ND.boss_leave()
 	check("boss: 김 사장 says goodbye and leaves", await _wait_until(func(): return bl[0], 60.0))
 	GM.clear()
+
+
+# ---------------------------------------------------------------- Phase 7: the whole first night
+func _test_day1_night() -> void:
+	# fresh shift: a new main scene with untouched seats, people and systems
+	GM.clear()
+	main.queue_free()
+	await _frames(3)
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	player = main.player
+	level = main.level
+	player.hud = main.hud
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	var hud: HUD = main.hud
+	PG = hud.program
+	main.seats.running = false
+	# ---- title ----
+	hud.screens.show_title()
+	check("title: 심야 PC방 title screen blocks play until 근무 시작", hud.is_menu_open() and hud.screens.is_title_open())
+	var started := [false]
+	hud.screens.started.connect(func(): started[0] = true, CONNECT_ONE_SHOT)
+	hud.screens.buttons["start"].pressed.emit()
+	check("title: 근무 시작 → game", started[0] and not hud.screens.is_title_open() and not hud.is_menu_open())
+	# ---- quest ----
+	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
+	q.hud = hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats; q.npcs = main.npcs; q.level = level
+	q.skip_title = true
+	q.fast_tutorial = true
+	main.add_child(q)
+	q.start()
+	await _frames(2)
+	var SSx: SeatSystem = main.seats
+	var OMx: OrderManager = main.orders
+	var RQx: RequestManager = main.requests
+	check("day1: commute tutorial, clock stopped at 21:55 until work starts", q.phase == "commute" and not SSx.running and GM.tutorial_active and main.npcs.boss != null)
+	var commute: GuideTask = GM.get_task("commute")
+	_finish_task(commute)
+	await _frames(3)
+	var first: Array = OMx.orders.filter(func(o): return o["seat"] == 12)
+	check("day1: first order (12번 계란라면) in the program, guide → 관리 PC", first.size() == 1 and _gt() == "counter_pc" and q.phase == "tutorial")
+	OMx.accept(first[0]["id"])
+	_finish_task(first[0]["task"])
+	await _frames(2)
+	check("day1: first order done → tutorial off, shift clock starts at 22:00", q.phase == "work" and SSx.running and not GM.tutorial_active and SSx.clock_text() == "22:00")
+	# idle speed-up
+	OMx.orders.clear()
+	GM.clear()
+	await _frames(3)
+	check("pacing: no open jobs → the night runs ×3", SSx.time_scale == 3.0)
+	# ---- drive the clock through the night ----
+	SSx.running = false
+	var saw := {}
+	for m in range(1, 481):
+		SSx.clock = float(SeatSystem.SHIFT_START + m)
+		SSx.advance(1.0)
+		await _frames(2)
+		if m == 72:
+			saw["orders_19"] = OMx.orders.filter(func(o): return o["seat"] == 19).size()
+		if m == 241:
+			saw["toilet_task"] = GM.get_task("toilet_check") != null
+			GM.notify("zone:toilet")
+			Interactable.by_target["stall_1"].use()
+			Interactable.by_target["stall_2"].use()
+			await _secs(2.2)
+			saw["knock"] = "knock" in AudioDirector.play_log and AudioDirector.snapshot == "silence"
+			Interactable.by_target["stall_3"].use()
+			await _frames(3)
+			saw["stall3"] = "stall3_empty" in q.log_lines and AudioDirector.snapshot == "normal" and GM.get_task("toilet_check") == null
+		if m == 301:
+			var g: Dictionary = q.ghost
+			saw["ghost"] = not g.is_empty() and g["seat"] == 27 and g in OMx.orders and GM.get_task(String(g["id"])) == null \
+				and "ui_order_alert_distorted" in AudioDirector.play_log
+			main.hud.program.open()
+			main.hud.program.show_tab("orders")
+			main.hud.program._refresh()
+			saw["ghost_row"] = main.hud.program.buttons.has("accept_" + String(g["id"]))
+			main.hud.program.close()
+			q._ghost_t = 999.0
+			await _frames(3)
+			saw["ghost_gone"] = not (g in OMx.orders) and "ghost_vanished" in q.log_lines
+	check("day1: 70분 orders for an occupied seat (19 핫도그·아이스티)", saw.get("orders_19", 0) == 2, str(saw.get("orders_19")))
+	check("day1: 02:00 화장실 점검 job appears", saw.get("toilet_task", false))
+	check("day1: after two stalls, knocking from stall 3 while the hall goes quiet", saw.get("knock", false))
+	check("day1: stall 3 is empty — sound returns, job done", saw.get("stall3", false))
+	check("day1: 03:00 27번 order — distorted alert, only in the program (no guide job)", saw.get("ghost", false) and saw.get("ghost_row", false))
+	check("day1: …and the order disappears without a record", saw.get("ghost_gone", false))
+	await _frames(5)
+	check("day1: every scheduled event of the night ran, in order", q.fired.size() == q.EVENTS.size() and q.fired == range(q.EVENTS.size()), "%d/%d" % [q.fired.size(), q.EVENTS.size()])
+	var kinds: Array = q.log_lines.map(func(x): return String(x).get_slice(":", 0))
+	check("day1: walk-ins arrived, customers left, a seat move — the hall changes over the night",
+		kinds.count("walkin") == 2 and kinds.count("logout") == 3 and main.npcs.walkers.size() + main.npcs.seated.size() > 0)
+	# ---- 06:00 close ----
+	check("close: 06:00 → clock stops, 마감 정산 job, program allows closing", q.phase == "closing" and not SSx.running and main.hud.program.can_close_day and GM.get_task("close_day") != null)
+	var stats := [{}]
+	q.day_finished.connect(func(st): stats[0] = st, CONNECT_ONE_SHOT)
+	GM.select_task("close_day")
+	main.hud.program.open()
+	check("close: program opens on the 정산 tab", main.hud.program.tab == "sales" and not main.hud.program.buttons["close_day"].disabled)
+	await _secs(Settings.guide_idle_seconds + 0.5)
+	check("close: (guide 'when needed') the 마감 button gets framed after a while", _guided("close_day"))
+	main.hud.program.buttons["close_day"].pressed.emit()
+	await _frames(3)
+	check("close: day summary — stars, takings, record, boss's text", main.hud.screens.is_summary_open() and int(stats[0].get("stars", 0)) >= 1
+		and String(stats[0].get("text", "")).contains("PC 이용료") and String(stats[0].get("message", "")).begins_with("사장님 문자"))
+	main.hud.screens.hide_summary()
+	q.queue_free()

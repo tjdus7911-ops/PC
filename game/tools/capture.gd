@@ -10,6 +10,10 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await _wait(1.0)
+	if "--phase7" in OS.get_cmdline_user_args():
+		await _phase7()
+		get_tree().quit()
+		return
 	main.seats.running = false
 	while not main.npcs.ready_done:
 		await get_tree().process_frame
@@ -112,3 +116,61 @@ func _shot(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
 	print("saved ", path)
+
+
+## DAY 1 screens: title, day card, 27번 order in the program, toilet stalls, day summary.
+func _phase7() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.seats.running = false
+	var p: Player = main.player
+	var hud: HUD = main.hud
+	_place(p, Vector3(1.5, 3.4, 8.2), deg_to_rad(180.0), 4.0)    # street, looking at the sign & stairs
+	hud.screens.show_title()
+	await _wait(1.5)
+	await _shot(out.path_join("godot_11_title.png"))
+	hud.screens.buttons["start"].pressed.emit()
+	hud.screens.show_day_card("DAY 1", "11월 28일 금요일 · 밤 9시 55분 · 비", 30.0)
+	await _wait(0.8)
+	await _shot(out.path_join("godot_12_day_card.png"))
+	hud.screens._card.visible = false
+	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
+	q.hud = hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats; q.npcs = main.npcs; q.level = main.level
+	q.skip_title = true
+	q.fast_tutorial = true
+	main.add_child(q)
+	q.start()
+	await _wait(0.3)
+	q.phase = "work"
+	main.seats.clock = float(SeatSystem.SHIFT_START + 299)
+	for i in q.EVENTS.size():
+		if q.EVENTS[i][0] < 300:
+			q.fired.append(i)
+	main.seats.clock += 1.0
+	await _wait(0.5)
+	_place(p, Vector3(9.6, 0.0, -1.95), 0.0, -14.0)
+	hud.program.open()
+	hud.program.show_tab("orders")
+	await _wait(1.0)
+	await _shot(out.path_join("godot_13_ghost_order.png"))
+	hud.program.close()
+	# toilet round at 02:00
+	var st3: Node3D = Interactable.by_target["stall_3"]
+	_place(p, Vector3(1.6, 0.0, -14.05), 0.0, -4.0)
+	p.flashlight.visible = true
+	GuideManager.add_task(q.task_toilet_check(), true)
+	GuideManager.notify("zone:toilet")
+	GuideManager.notify("interact:stall_1")
+	GuideManager.notify("interact:stall_2")
+	await _wait(1.0)
+	await _shot(out.path_join("godot_14_toilet_round.png"))
+	p.flashlight.visible = false
+	# 06:00 close and summary
+	q._begin_closing()
+	hud.program.open()
+	await _wait(0.6)
+	await _shot(out.path_join("godot_15_close_day.png"))
+	hud.program.buttons["close_day"].pressed.emit()
+	await _wait(1.0)
+	await _shot(out.path_join("godot_16_day_summary.png"))

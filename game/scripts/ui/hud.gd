@@ -33,6 +33,8 @@ var _guide_opt: OptionButton
 var _hold: Label
 var _flash: Label
 var program: CounterProgram
+var screens: DayScreens
+var _clock: Label
 
 
 func _ready() -> void:
@@ -70,6 +72,17 @@ func _ready() -> void:
 	program.name = "CounterProgram"
 	root.add_child(program)
 	program.visible = false
+	_clock = Label.new()
+	_clock.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_clock.offset_left = -80; _clock.offset_right = 80; _clock.offset_top = 22; _clock.offset_bottom = 50
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clock.add_theme_font_size_override("font_size", 17)
+	_clock.add_theme_color_override("font_color", Color(0.82, 0.8, 0.74, 0.85))
+	_clock.visible = false
+	root.add_child(_clock)
+	screens = DayScreens.new()
+	screens.name = "DayScreens"
+	root.add_child(screens)
 	GuideManager.objective_changed.connect(_refresh_objective)
 	_refresh_objective()
 
@@ -362,7 +375,19 @@ func toggle_pause() -> void:
 
 
 func is_menu_open() -> bool:
-	return _pause.visible or _notebook.visible or _dlg.visible or (program != null and program.visible)
+	return _pause.visible or _notebook.visible or _dlg.visible or (program != null and program.visible) \
+		or (screens != null and screens.any_open())
+
+
+func _process(_d: float) -> void:
+	# no crosshair over full-screen moments (title, day card, summary, program, menus)
+	_cross.visible = not is_menu_open() and not (screens and screens.is_card_open())
+
+
+## Small shift clock at the top centre ("" hides it).
+func set_clock(text: String) -> void:
+	_clock.visible = text != ""
+	_clock.text = text
 
 
 func is_program_open() -> bool:

@@ -121,6 +121,7 @@ func load_level() -> void:
 	add_child(cooking)
 	cooking.setup(self)
 	_register_guide_targets()
+	_setup_stalls()
 	_build_lights()
 	var s: Array = markers.get("spawn", [1.5, -8.2, 3.4, 0.0])
 	spawn = Transform3D(Basis(Vector3.UP, float(s[3])), b2g(s))
@@ -146,6 +147,26 @@ func _setup_doors() -> void:
 			continue
 		var c: Array = DOORS[leaf_name]
 		doors[leaf_name] = Door.attach(leaf, c[0], c[1], c[2], c[3], c[4], c[5])
+
+
+## Toilet stalls 1~3: checked on the 02:00 toilet round (and where something knocks on DAY 1).
+func _setup_stalls() -> void:
+	for i in 3:
+		var stall := scene.find_child("toilet_stall_%d" % i, true, false) as Node3D
+		if stall == null:
+			continue
+		var it := Interactable.new()
+		it.name = "INT_stall_%d" % (i + 1)
+		it.target_id = "stall_%d" % (i + 1)
+		it.display_name = "화장실 %d번 칸" % (i + 1)
+		it.verb = "확인하기"
+		it.visual = stall
+		var bb := _global_aabb(stall)
+		it.box_size = Vector3(0.9, 1.6, 0.35)
+		add_child(it)
+		# the stall's door side faces the toilet room (south): put the trigger on the door
+		it.global_position = Vector3(bb.get_center().x, 1.0, bb.end.z - 0.05)
+		GuideManager.register_target(it.target_id, it, {"label": it.display_name})
 
 
 func get_pickable(prop_name: String) -> Pickable:
