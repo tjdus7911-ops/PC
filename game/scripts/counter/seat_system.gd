@@ -51,12 +51,28 @@ func setup(lvl: Node) -> void:
 			seats[b]["status"] = "broken"
 
 
+## Who is already playing when the shift starts, DAY 2~5 (fewer people as the week goes on).
+const DAY_STARTS := {
+	2: {4: ["새벽감성", 440, 2, true, "cust_hoodie_f"], 9: ["치킨은사랑", 420, 3, true, "cust_heavy"],
+		14: ["dkdlel", 460, 2, true, "cust_glasses"], 18: ["광부123", 470, 1, true, "cust_jacket"],
+		22: ["롤하는직장인", 300, 4, true, "cust_office"], 31: ["ㅇㅇ", 470, 4, false, "cust_mask_f"],
+		35: ["막차놓침", 400, 1, false, "cust_puffer"]},
+	3: {6: ["새벽감성", 470, 2, true, "cust_hoodie_f"], 11: ["dkdlel", 470, 2, true, "cust_glasses"],
+		18: ["광부123", 470, 1, true, "cust_jacket"], 24: ["치킨은사랑", 300, 3, true, "cust_heavy"],
+		33: ["ㅇㅇ", 470, 4, false, "cust_mask_f"]},
+	4: {8: ["롤하는직장인", 470, 4, true, "cust_office"], 13: ["광부123", 470, 1, true, "cust_jacket"],
+		21: ["막차놓침", 470, 1, false, "cust_puffer"], 33: ["ㅇㅇ", 470, 4, false, "cust_mask_f"]},
+	5: {12: ["막차놓침", 470, 1, false, "cust_puffer"], 26: ["ㅇㅇ", 470, 4, false, "cust_mask_f"],
+		28: ["광부123", 470, 1, true, "cust_jacket"]},
+}
+
+
 func start_day(day: int) -> void:
 	clock = float(SHIFT_START)
-	if day == 1:
-		for num in DAY1_START:
-			var c: Array = DAY1_START[num]
-			login(num, c[0], float(c[1]), int(c[2]), c[3], true, c[4])
+	var table: Dictionary = DAY1_START if day == 1 else DAY_STARTS.get(day, {})
+	for num in table:
+		var c: Array = table[num]
+		login(num, c[0], float(c[1]), int(c[2]), c[3], true, c[4])
 
 
 # ------------------------------------------------------------------ clock

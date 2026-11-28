@@ -189,7 +189,7 @@
 | `shop_shutter` | 3.10×0.30×2.95 | 120 | 이웃 상가의 내려진 셔터 (골목 배경). |
 | `a_frame_sign` | 0.55×0.68×0.99 | 26 | 입구 앞 입간판 (알바 구인 전단 부착). |
 
-### 인물 (NPC, 10명)
+### 인물 (NPC, 12명)
 
 공용 휴머노이드 뼈대(20 본) + 거리 기반 스킨 가중치 + 애니메이션 11종 (`idle, walk, talk, pay, sit, sit_type, sit_eat, sit_call, sit_nod, sit_down, stand_up`). `blender/characters.py`·`animations.py`가 원본, `game/assets/models/characters/<id>.gltf`.
 
@@ -204,4 +204,6 @@
 | `cust_jacket` | 광부123 | 1.76 | 2550 |
 | `cust_mask_f` | ㅇㅇ | 1.60 | 2714 |
 | `cust_late_m` | 새벽 손님 | 1.73 | 2746 |
+| `ghost_worker` | 민재 | 1.74 | 2754 |
+| `burnt_figure` | ??? | 1.80 | 2754 |
 | `cust_late_f` | 롱패딩 손님 | 1.65 | 2678 |

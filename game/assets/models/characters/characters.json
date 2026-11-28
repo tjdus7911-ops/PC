@@ -251,6 +251,62 @@
    "sit_call"
   ]
  },
+ "ghost_worker": {
+  "label": "민재",
+  "height": 1.74,
+  "sex": "m",
+  "tris": 2754,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
+ "burnt_figure": {
+  "label": "???",
+  "height": 1.8,
+  "sex": "m",
+  "tris": 2754,
+  "anims": [
+   "idle",
+   "walk",
+   "talk",
+   "pay",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call",
+   "sit_nod",
+   "sit_down",
+   "stand_up"
+  ],
+  "loops": [
+   "idle",
+   "walk",
+   "talk",
+   "sit",
+   "sit_type",
+   "sit_eat",
+   "sit_call"
+  ]
+ },
  "cust_late_f": {
   "label": "롱패딩 손님",
   "height": 1.65,

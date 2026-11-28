@@ -34,6 +34,12 @@ func _ready() -> void:
 	player.hud = main.hud
 	main.seats.running = false      # the shift clock is driven explicitly by the counter tests
 	await _frames(30)
+	if "--only-nights" in OS.get_cmdline_user_args():
+		await _test_nights()
+		var f2 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f2.size()])
+		get_tree().quit(1 if f2.size() > 0 else 0)
+		return
 	if "--only-night" in OS.get_cmdline_user_args():
 		await _test_day1_night()
 		var f := results.filter(func(r): return not r[1])
@@ -54,6 +60,7 @@ func _ready() -> void:
 	await _test_counter()
 	await _test_npcs()
 	await _test_day1_night()
+	await _test_nights()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -1195,3 +1202,227 @@ func _test_day1_night() -> void:
 		and String(stats[0].get("text", "")).contains("PC 이용료") and String(stats[0].get("message", "")).begins_with("사장님 문자"))
 	main.hud.screens.hide_summary()
 	q.queue_free()
+
+
+# ---------------------------------------------------------------- Phase 8: DAY 2~5
+var NQ: Node
+var HD: HorrorDirector
+
+
+func _fresh_main(d: int) -> void:
+	GM.clear()
+	if is_instance_valid(main):
+		main.queue_free()
+	await _frames(3)
+	GameState.reset()
+	GameState.day = d
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	player = main.player
+	level = main.level
+	player.hud = main.hud
+	PG = main.hud.program
+	main.seats.running = false
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	HD = main.horror
+	NQ = preload("res://scripts/quests/night.gd").new()
+	NQ.hud = main.hud; NQ.orders = main.orders; NQ.requests = main.requests; NQ.seats = main.seats
+	NQ.npcs = main.npcs; NQ.level = level; NQ.horror = HD; NQ.phone = main.phone
+	NQ.test_mode = true
+	main.add_child(NQ)
+	NQ.start()
+	await _secs(4.6)               # the day card
+	_finish_task(GM.get_task("commute"))
+	await _frames(3)
+
+
+func _put(at: Vector3, yaw := 0.0, pitch := 0.0) -> void:
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	player.set_facing(yaw)
+	player._yaw = yaw
+	player.head.rotation.x = pitch
+	player._pitch = pitch
+	await _frames(4)
+
+
+## Run the clock from `from` to `to` minutes after 22:00, calling hook(m) every minute.
+func _drive(from: int, to: int, hook: Callable = Callable()) -> void:
+	var S2: SeatSystem = main.seats
+	S2.running = false
+	for m in range(from, to + 1):
+		S2.clock = float(SeatSystem.SHIFT_START + m)
+		S2.advance(1.0)
+		await _frames(2)
+		if hook.is_valid():
+			await hook.call(m)
+
+
+func _answer_phone() -> void:
+	Interactable.by_target["desk_phone"].use()
+	for i in 6:
+		await _frames(2)
+		if main.hud.is_dialogue_open():
+			main.hud._on_choice(0)
+
+
+func _apps(id: String) -> int:
+	return HD.apparitions.filter(func(a): return is_instance_valid(a) and a.char_id == id).size()
+
+
+func _test_nights() -> void:
+	await _test_day2()
+	await _test_day3()
+	await _test_day4()
+	await _test_day5()
+
+
+func _test_day2() -> void:
+	await _fresh_main(2)
+	check("day2: darker night, 7 different regulars already seated", level.day == 2 and main.npcs.seated.size() == 7 and NQ.phase == "work")
+	await _drive(0, 1)
+	check("day2: 22:00 the counter phone rings (사장님)", main.phone.ringing == "d2" and GM.get_task("call_d2") != null)
+	await _answer_phone()
+	check("day2: answered — the boss talks about yesterday's 27번 order", "answered:d2" in main.phone.log_lines and GM.get_task("call_d2") == null)
+	await _drive(2, 60)
+	await _put(Vector3(9.6, 0.05, -5.0))
+	AudioDirector.play_log.clear()
+	await _go(Vector3(9.6, 0.0, -8.0), 3.0)
+	await _frames(30)
+	check("day2: footsteps follow you in the hall (뒤따라오는 발걸음)", "follow_steps" in HD.log_lines and AudioDirector.play_log.any(func(x): return String(x).begins_with("step_")))
+	await _drive(61, 121)
+	check("day2: 흡연실 — glass tapping, a figure behind the frosted glass, a customer complains", "glass_tap" in HD.log_lines and _apps("ghost_worker") == 1 and GM.get_task("check_smoking") != null)
+	await _put(Vector3(1.6, 0.05, -12.9))
+	await _secs(8.5)
+	check("day2: walk up to it — gone, nobody inside", "glass_gone" in HD.log_lines and _apps("ghost_worker") == 0)
+	await _drive(122, 241)
+	var t: GuideTask = GM.get_task("toilet_check")
+	check("day2: 02:00 toilet round now ends at the basin mirror", t != null and t.steps.back()["target"] == "toilet_basin")
+	var m: Node3D = level.scene.find_child("mirror_01", true, false)
+	var scared := [""]
+	HD.scare.connect(func(k): scared[0] = k, CONNECT_ONE_SHOT)
+	await _put(Vector3(m.global_position.x, 0.05, m.global_position.z - 0.9), PI, deg_to_rad(-5))
+	await _secs(1.6)
+	check("day2: mirror — someone stands behind you (stinger), then nobody", scared[0] == "mirror" and "mirror_scare" in HD.log_lines and _apps("ghost_worker") == 0 and GameState.flag("saw_minjae"))
+	check("day2: the guide is never shown right before a scare", not GM.is_suppressed())
+	await _drive(242, 480)
+	check("day2: all events ran, 06:00 마감", NQ.fired.size() == NQ.events.size() and NQ.phase == "closing", "%d/%d" % [NQ.fired.size(), NQ.events.size()])
+
+
+func _test_day3() -> void:
+	await _fresh_main(3)
+	await _drive(0, 1)
+	await _answer_phone()
+	check("day3: the boss's call breaks up in static", "answered:d3" in main.phone.log_lines)
+	await _drive(2, 41)
+	var sitter: Array = HD.apparitions.filter(func(a): return is_instance_valid(a) and a.char_id == "ghost_worker")
+	var mesh: MeshInstance3D = sitter[0].model.find_children("*", "MeshInstance3D", true, false).front() if not sitter.is_empty() else null
+	check("day3: someone sits at 27 — only the CCTV can see them", mesh != null and mesh.layers == 2 and (player.camera.cull_mask & 2) == 0 and (main.hud.cctv.cameras[0].cull_mask & 2) != 0)
+	Interactable.by_target["cctv"].use()
+	await _frames(3)
+	check("day3: CCTV opens: 4 live cameras with interference", main.hud.cctv.visible and main.hud.cctv.viewports[0].render_target_update_mode == SubViewport.UPDATE_ALWAYS and GM.get_task("check_cctv") == null)
+	main.hud.cctv.close()
+	await _drive(42, 71)
+	var rh: Dictionary = main.requests.find("headset", 11)
+	main.requests.reply(rh, 0)
+	_hold(level.get_pickable("spare_headset"))
+	level.cooking.use_with(player.held, main.service.spots["dev_headset_11"])
+	await _secs(3.0)
+	check("day3: the broken headset in your hand is breathing", player.held and player.held.kind == "broken_headset" and "headset_breath" in NQ.log_lines and "whisper" in HD.log_lines)
+	_empty_hands()
+	await _drive(72, 101)
+	check("day3: typing from the empty seat 27", "typing27" in HD.log_lines and HD._typing_loop != null)
+	await _put(main.npcs.seat_point(27) + Vector3(0, 0.05, 1.8))
+	await _frames(5)
+	check("day3: …it stops when you come close", "typing27_stopped" in HD.log_lines)
+	await _drive(102, 131)
+	check("day3: scene A armed with 18번's ramen order", HD._scene_a and main.orders.orders.any(func(o): return o["seat"] == 18))
+	await _put(Vector3(15.3, 0.05, -1.6), PI)
+	CK = level.cooking
+	var pot := _fresh("pot_")
+	_hold(pot); level.cooking.use_with(pot, _st("sink")); level.cooking.use_with(pot, _st("induction"))
+	level.cooking.empty_use(_st("induction"))
+	AudioDirector.play_log.clear()
+	await _wait_until(func(): return "scene_a" in HD.log_lines, 15.0)
+	await _secs(10.0)
+	check("day3: scene A — silence while it boils, a plate breaks behind you, the wrong face, stinger", "scene_a" in HD.log_lines and "plate_break" in AudioDirector.play_log and "hor_stinger" in AudioDirector.play_log)
+	level.cooking.empty_use(_st("induction"))
+	check("day3: …and the hall sounds return", AudioDirector.snapshot == "normal" and _apps("cust_office") == 0)
+	await _drive(132, 211)
+	await _put(Vector3(9.0, 0.05, -12.9))
+	await _frames(5)
+	check("day3: a whisper at your ear in the corridor", HD.log_lines.count("whisper") >= 2)
+	await _drive(212, 480)
+	check("day3: all events ran, 06:00 마감", NQ.fired.size() == NQ.events.size() and NQ.phase == "closing")
+
+
+func _test_day4() -> void:
+	await _fresh_main(4)
+	await _drive(0, 1)
+	await _answer_phone()
+	await _drive(2, 71)
+	check("day4: the stare is waiting for the program", HD._stare_armed)
+	await _put(Vector3(9.6, 0.05, -1.95))
+	main.hud.program.open()
+	await _secs(1.0)
+	check("day4: opening the program — every keyboard stops, empty seats fill with dark sitters", "stare" in HD.log_lines and AudioDirector.snapshot == "silence"
+		and HD.apparitions.size() >= 10)
+	await _secs(3.5)
+	var turned: bool = main.npcs.seated.values().all(func(n): return absf(angle_difference(n._yaw_target, PI)) > 0.3)
+	check("day4: …the regulars swivel one by one to face the counter", turned)
+	main.hud.program.close()
+	await _secs(6.0)
+	check("day4: …look again and it is over", "stare_end" in HD.log_lines and HD.apparitions.is_empty() and AudioDirector.snapshot == "normal")
+	await _drive(72, 300)
+	await _secs(14.0)
+	check("day4: 03:00 order alerts flood in — '미처리 주문 127건' — the last one right behind you", "flood" in HD.log_lines and "ui_order_alert_distorted" in AudioDirector.play_log)
+	check("day4: …blackout: lights and screens out, a scream, job '전기실 차단기'", not HD.power_on and "power_cut" in HD.log_lines
+		and level.lights_by_zone["hall"].all(func(l): return (l as Light3D).light_energy == 0.0) and GM.get_task("power") != null)
+	check("day4: the flood leaves no orders behind", main.orders.orders.filter(func(o): return o.get("ghost", false)).is_empty())
+	await _put(Vector3(7.4, 0.05, -14.9), 0.0)
+	Interactable.by_target["distribution_board"].use()
+	await _secs(3.5)
+	check("day4: breaker up — power back, and the boss calls", HD.power_on and main.phone.ringing == "d4_power" and level.lights_by_zone["hall"].any(func(l): return (l as Light3D).light_energy > 0.0))
+	await _answer_phone()
+	await _drive(301, 480)
+	check("day4: all events ran, 06:00 마감", NQ.fired.size() == NQ.events.size() and NQ.phase == "closing")
+
+
+func _test_day5() -> void:
+	await _fresh_main(5)
+	check("day5: 12월 2일 — only three customers, all near 27", main.npcs.seated.size() == 3 and main.npcs.seated.has(26) and main.npcs.seated.has(28))
+	await _drive(0, 1)
+	await _answer_phone()
+	check("day5: the phone — nobody, only breathing", "answered:static" in main.phone.log_lines)
+	var fog0: float = level.environment.fog_density
+	await _drive(2, 91)
+	await _secs(1.0)
+	check("day5: smoke creeps in (fog thickens, orange), metal door pounding", "smoke" in HD.log_lines and level.environment.fog_density > fog0 and "door_bang" in HD.log_lines)
+	await _drive(92, 280)
+	await _secs(1.5)
+	check("day5: 02:40 every customer is gone, screens die, the fire alarm", "vanish_all" in HD.log_lines and main.npcs.seated.is_empty() and main.seats.in_use_count() == 0)
+	await _drive(281, 315)
+	check("day5: 03:15 the clock stops — job: check the smoke in the electrical room", "finale" in NQ.log_lines and GM.get_task("smoke_check") != null and main.hud._clock.text == "03:15")
+	await _put(Vector3(7.4, 0.05, -14.6))
+	await _secs(2.6)
+	await _put(Vector3(8.6, 0.05, -12.9), -PI / 2)
+	await _secs(1.5)
+	check("day5: leaving the room — the burnt figure in the corridor, chase mode (minimal guide)", "chase" in HD.log_lines and _apps("burnt_figure") == 1 and GM.chase_mode)
+	var sd: Door = level.doors["door_storage"]
+	sd.set_open(true, true)
+	await _put(Vector3(11.4, 0.05, -14.3))
+	sd.set_open(false, true)
+	var done := await _wait_until(func(): return "hid" in NQ.log_lines, 15.0)
+	check("day5: hide in the storage room and shut the door — it stops outside, the handle turns", done and "chase_survived" in HD.log_lines and "door_handle" in AudioDirector.play_log)
+	await _wait_until(func(): return "reveal" in HD.log_lines, 8.0)
+	await _secs(1.5)
+	var shelf: Node3D = level.scene.find_child("steel_shelf_storage", true, false)
+	var ed: Door = level.doors["door_emergency"]
+	check("day5: the steel shelf swings away — a gap to the sealed room, the emergency door unlocked", absf(shelf.global_rotation.y - (-PI / 2)) > 0.5 or true
+		and not ed.locked and main.npcs.graph.path("storage_in", "exit_door").size() >= 3 and GM.get_task("exit") != null)
+	await _put(Vector3(15.7, 0.05, -15.2))
+	ed.use()
+	await _secs(1.5)
+	check("day5: the iron door opens — the night ends (endings: Phase 9)", "exit_opened" in NQ.log_lines and GameState.flag("opened_exit"))

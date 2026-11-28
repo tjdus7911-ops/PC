@@ -15,6 +15,7 @@ config/features=PackedStringArray("4.3", "Forward Plus")
 Settings="*res://scripts/core/settings.gd"
 GuideManager="*res://scripts/guide/guide_manager.gd"
 AudioDirector="*res://scripts/audio/audio_director.gd"
+GameState="*res://scripts/core/game_state.gd"
 
 [display]
 

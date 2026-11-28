@@ -10,6 +10,10 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await _wait(1.0)
+	if "--phase8" in OS.get_cmdline_user_args():
+		await _phase8()
+		get_tree().quit()
+		return
 	if "--phase7" in OS.get_cmdline_user_args():
 		await _phase7()
 		get_tree().quit()
@@ -174,3 +178,108 @@ func _phase7() -> void:
 	hud.program.buttons["close_day"].pressed.emit()
 	await _wait(1.0)
 	await _shot(out.path_join("godot_16_day_summary.png"))
+
+
+func _night(d: int) -> Node:
+	if is_instance_valid(main):
+		main.queue_free()
+	await _wait(0.3)
+	GuideManager.clear()
+	GameState.reset()
+	GameState.day = d
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.seats.running = false
+	var q: Node = preload("res://scripts/quests/night.gd").new()
+	q.hud = main.hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats
+	q.npcs = main.npcs; q.level = main.level; q.horror = main.horror; q.phone = main.phone
+	q.test_mode = true
+	main.add_child(q)
+	q.start()
+	main.hud.screens._card.visible = false
+	await _wait(0.2)
+	q.phase = "work"
+	GuideManager.clear()
+	return q
+
+
+## DAY 2~5 moments.
+func _phase8() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	# DAY 2 — figure behind the smoking-room glass, seen from the hall
+	await _night(2)
+	var p: Player = main.player
+	main.horror.glass_tap()
+	_place(p, Vector3(2.6, 0.0, -10.6), 0.0, -4.0)
+	p.flashlight.visible = true
+	await _wait(1.2)
+	await _shot(out.path_join("godot_17_smoking_glass.png"))
+	# DAY 2 — the mirror
+	var m: Node3D = main.level.scene.find_child("mirror_01", true, false)
+	main.horror.arm_mirror()
+	_place(p, Vector3(m.global_position.x + 0.25, 0.0, m.global_position.z - 1.0), PI + 0.2, -6.0)
+	var back := p.camera.global_basis.z
+	back.y = 0
+	var g: Apparition = main.horror.spawn("ghost_worker", p.global_position + back.normalized() * 0.8 + Vector3(0.3, 0, 0), {"anim": "idle"})
+	g.face_point(p.global_position)
+	main.horror._mirror_armed = false
+	await _wait(1.5)
+	await _shot(out.path_join("godot_18_mirror.png"))
+	main.horror.remove(g)
+	p.flashlight.visible = false
+	# DAY 3 — CCTV: someone at 27 only the cameras see
+	await _night(3)
+	p = main.player
+	main.horror.cctv_sitter()
+	main.hud.cctv.noise_level = 0.3
+	_place(p, Vector3(9.0, 0.0, -1.9), 0.0, -10.0)
+	main.hud.cctv.open(false)
+	await _wait(1.5)
+	await _shot(out.path_join("godot_19_cctv_27.png"))
+	main.hud.cctv.close()
+	# a clue
+	main.hud.doc.show_doc(Story.CLUES["clue_old_notebook"][0], Story.CLUES["clue_old_notebook"][1])
+	await _wait(0.6)
+	await _shot(out.path_join("godot_20_clue_notebook.png"))
+	main.hud.doc.close()
+	# DAY 4 — everyone looks at the counter
+	await _night(4)
+	p = main.player
+	main.horror.arm_stare()
+	_place(p, Vector3(9.6, 0.0, -1.95), 0.0, -4.0)
+	main.hud.program.open()
+	await _wait(4.5)
+	main.hud.program.close()
+	await _wait(0.6)
+	await _shot(out.path_join("godot_21_everyone_stares.png"))
+	await _wait(6.0)
+	# DAY 4 — blackout, electrical room by flashlight
+	main.horror.power_cut()
+	_place(p, Vector3(6.6, 0.0, -14.1), deg_to_rad(-35.0), -8.0)
+	p.flashlight.visible = true
+	await _wait(1.0)
+	await _shot(out.path_join("godot_22_blackout.png"))
+	main.horror.restore_power()
+	p.flashlight.visible = false
+	# DAY 5 — smoke, the corridor, the burnt figure
+	await _night(5)
+	p = main.player
+	main.horror.smoke(1.4)
+	await _wait(0.5)
+	main.level.environment.fog_density = 0.06
+	main.level.environment.fog_light_color = Color(0.16, 0.08, 0.04)
+	var c: Apparition = main.horror.spawn("burnt_figure", main.npcs.graph.pos["c_elec"], {"anim": "walk"})
+	_place(p, Vector3(10.2, 0.0, -12.9), deg_to_rad(90.0), -3.0)
+	c.face_point(p.global_position)
+	p.flashlight.visible = true
+	await _wait(1.2)
+	await _shot(out.path_join("godot_23_chase.png"))
+	main.horror.remove(c)
+	# DAY 5 — behind the shelf
+	await main.horror.reveal_hidden_exit()
+	_place(p, Vector3(12.3, 0.0, -14.6), deg_to_rad(-90.0), -4.0)
+	await _wait(1.2)
+	await _shot(out.path_join("godot_24_hidden_exit.png"))

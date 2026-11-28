@@ -34,6 +34,8 @@ var _hold: Label
 var _flash: Label
 var program: CounterProgram
 var screens: DayScreens
+var cctv: CctvView
+var doc: DocumentView
 var _clock: Label
 
 
@@ -80,6 +82,12 @@ func _ready() -> void:
 	_clock.add_theme_color_override("font_color", Color(0.82, 0.8, 0.74, 0.85))
 	_clock.visible = false
 	root.add_child(_clock)
+	cctv = CctvView.new()
+	cctv.name = "Cctv"
+	root.add_child(cctv)
+	doc = DocumentView.new()
+	doc.name = "Document"
+	root.add_child(doc)
 	screens = DayScreens.new()
 	screens.name = "DayScreens"
 	root.add_child(screens)
@@ -376,7 +384,7 @@ func toggle_pause() -> void:
 
 func is_menu_open() -> bool:
 	return _pause.visible or _notebook.visible or _dlg.visible or (program != null and program.visible) \
-		or (screens != null and screens.any_open())
+		or (screens != null and screens.any_open()) or (cctv != null and cctv.visible) or (doc != null and doc.visible)
 
 
 func _process(_d: float) -> void:

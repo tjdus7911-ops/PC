@@ -11,13 +11,22 @@ var seats: SeatSystem
 var requests: RequestManager
 var service: ServiceSystem
 var npcs: NPCDirector
+var horror: HorrorDirector
+var phone: CounterPhone
 
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--day=") and not GameState.has_meta("cli_day"):
+			GameState.set_meta("cli_day", true)     # only once: later reloads follow the story
+			GameState.day = clampi(int(a.trim_prefix("--day=")), 1, GameState.LAST_DAY)
+			GameState.skip_title = true
 	level = Level.new()
 	level.name = "Level"
 	add_child(level)
+	level.day = GameState.day
 	level.load_level()
+	level.apply_day(GameState.day)
 	hud = HUD.new()
 	hud.name = "HUD"
 	add_child(hud)
@@ -68,15 +77,43 @@ func _ready() -> void:
 	npcs.player = player
 	add_child(npcs)
 	npcs.setup(level, seats, requests, orders)
+	horror = HorrorDirector.new()
+	horror.name = "Horror"
+	add_child(horror)
+	horror.setup(level, player, hud, npcs, seats, orders, requests)
+	phone = CounterPhone.new()
+	phone.name = "Phone"
+	add_child(phone)
+	phone.setup(hud)
+	var cctv: Interactable = Interactable.by_target.get("cctv")
+	if cctv:
+		cctv.verb = "CCTV 보기"
+		cctv.used.connect(func(_id): hud.cctv.open(false))
+	for p in level.pickables:
+		if p.kind.begins_with("clue_"):
+			p.picked.connect(_on_clue)
 	GuideManager.player = player
 	if not "--no-quest" in OS.get_cmdline_user_args():
-		quest = preload("res://scripts/quests/day1_intro.gd").new()
+		var night := GameState.day > 1
+		quest = (preload("res://scripts/quests/night.gd") if night else preload("res://scripts/quests/day1_intro.gd")).new()
+		if night:
+			quest.horror = horror
+			quest.phone = phone
 		quest.hud = hud
 		quest.orders = orders
 		quest.requests = requests
 		quest.seats = seats
 		quest.npcs = npcs
 		quest.level = level
-		quest.skip_title = "--skip-title" in OS.get_cmdline_user_args()
+		quest.skip_title = "--skip-title" in OS.get_cmdline_user_args() or GameState.skip_title
 		add_child(quest)
 		quest.start()
+
+
+## A story document was picked up: read it (it stays in your hand afterwards).
+func _on_clue(p: Pickable) -> void:
+	var c: Array = Story.CLUES.get(p.kind, [])
+	if c.is_empty():
+		return
+	GameState.set_flag(p.kind)
+	hud.doc.show_doc(c[0], c[1])

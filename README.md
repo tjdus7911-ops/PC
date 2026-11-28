@@ -4,7 +4,7 @@
 
 > 기획 · 서연 / 개발 · Claude (Blender bpy + Godot 4.3)
 
-## 현재 상태 — Phase 7 완료 (DAY 1 처음부터 끝까지 플레이 가능)
+## 현재 상태 — Phase 8 완료 (DAY 1~5 플레이 가능, 엔딩 분기는 Phase 9)
 
 | 항목 | 결과 |
 | --- | --- |
@@ -22,6 +22,7 @@
 | NPC (Phase 6) | Blender로 만든 사람 10명(김 사장 + 첫날 단골 7명 + 새벽에 들어오는 손님 2명): 공용 뼈대 20개, 거리 기반 스킨 가중치, 옷(후드·셔츠·롱패딩·플리스·가디건·조끼)·머리 모양·안경·마스크·모자·손으로 그린 얼굴, 1인당 약 2.5~2.8천 삼각형. 애니메이션 11종(서기·걷기·대화·결제·앉기/일어서기·앉아서 게임·먹기·손 들어 호출·끄덕임·기대 앉기). 홀 동선 그래프(계단→출입문→카운터→통로→좌석, 기둥에 막힌 길은 충돌 검사로 자동 제외)를 따라 걷고, 출입문은 지나갈 때 열리고 벨이 울린 뒤 닫힘 |
 | 손님 행동 (Phase 6) | 단골 7명은 출근 시 자리에 앉아 게임 중(가끔 등을 기대거나 기침·의자 삐걱·마우스 클릭). 요청을 보내면 손을 들고, PC가 멈추면 등을 기대고 멈춘 화면을 봄. 배달하면 말풍선(텍스트) + 끄덕임 → 먹기, 실패면 한숨. 시간이 끝나면 일어나 출입문으로 나가고, 좌석 이동 시 새 자리로 걸어감. 새벽 손님은 계단을 내려와 카운터에서 기다리고, 말을 걸면 결제(시간당 1,200원) → 빈자리 3곳 중 안내(27번은 절대 안 줌) → 그 자리로 걸어가 앉음. 김 사장은 카운터에서 업무를 알려준 뒤 퇴근. 손님에게 말 걸기(E)로 인물별 대사(일부는 이야기 복선). 플레이어는 사람을 통과할 수 없음 |
 | DAY 1 전체 (Phase 7) | 타이틀 → DAY 1 카드 → 출근·김 사장 브리핑 → 튜토리얼 첫 주문 → 22:00~06:00 근무(주문 8건·고객 요청 6건·새 손님 2명·퇴실 3명·좌석 정리, 할 일이 없으면 시계 ×3) → 02:00 화장실 점검(3번 칸 노크) → 03:00 27번 좌석 주문 알림(관리 프로그램에만 떴다가 사라짐) → 06:00 마감 정산 → 하루 결산(별점·사장님 문자) → 다음 날/다시 하기. 상단 가운데 근무 시계, 늦은 배달은 손님이 채팅으로 재촉. 자세한 타임라인은 `docs/DAY1.md` |
+| DAY 2~5 (Phase 8) | 날마다 손님이 줄고 더 어두워지며 공포 비중이 75:25 → 20:80으로 커짐. DAY 2 사장님 전화·뒤따라오는 발걸음·흡연실 유리 두드림과 실루엣·화장실 거울 / DAY 3 잡음으로 끊기는 전화·CCTV에만 보이는 27번 손님·숨 쉬는 헤드셋·빈 27번 타이핑·라면 끓이는 중 일그러진 얼굴(장면 A)·귓가 속삭임 / DAY 4 홀 전체가 카운터를 봄(장면 B)·주문 알림 폭주 "미처리 127건"(장면 C)→정전→전기실 차단기 / DAY 5 숨소리뿐인 전화·연기·비상구 철문 두드림·손님 전원 소멸과 화재 경보·불탄 사람 복도 추격(장면 D)→창고에 숨기→선반 뒤 비상구. 새 인물 2명(민재, 불탄 사람), 단서 4개(수첩·서류·사진·CCTV 하드디스크 녹화), 카운터 유선전화, 4분할 CCTV(실시간 카메라 4대), 문서 보기. 이야기·일정은 `docs/STORY.md` |
 | 검수 | 자동 테스트 228개 통과 (레벨·충돌·전 구역 보행·문·집기/놓기·가이드·조명·오디오·조리·배달·관리 프로그램·고객 요청·좌석 정리·DAY 1 흐름·NPC 에셋·동선·착석·입장/결제/퇴장·반응·하룻밤 전체 진행) |
 
 렌더 이미지: `renders/` (조감도 `level_00_birdseye.png`, 공간별 1인칭 `level_01~13_*.png`, 에셋 카탈로그 `catalog_*.png`, 인물 `characters_lineup|faces|poses.png`, **실제 Godot 게임 화면** `godot_*.png` — `xvfb-run godot --path game --rendering-driver opengl3 res://tools/capture.tscn -- --no-quest`로 재촬영)
@@ -45,12 +46,14 @@ game/                    Godot 4.3 프로젝트
   scripts/guide          가이드 시스템 (GuideManager, GuideTask, GuidePointer)
   scripts/cooking        조리·배달 (CookingSystem, Vessel, Station, RecipeBook, OrderManager)
   scripts/counter        좌석·시계(SeatSystem), 고객 요청(RequestManager), 홀 업무(ServiceSystem, DeviceSpot)
+  scripts/horror         HorrorDirector(공포 연출 블록), Apparition(유령·CCTV 전용 인물), CounterPhone
+  scripts/story          Story(단서·전화·날짜별 대사)
   scripts/npc            NPC(애니메이션·말풍선·걷기), NavGraph(동선), NPCDirector(입장·착석·반응·퇴장), Roster(대사)
   scripts/ui             HUD, 관리 프로그램(CounterProgram)
   scripts/player|level|interaction|quests|core|audio
   tests/test_runner.tscn 자동 검수
   tools/capture.tscn     실제 게임 화면 캡처 (xvfb)
-docs/                    설계 문서 (DAY 1 흐름, 가이드 시스템, 사운드, 에셋·라이선스)
+docs/                    설계 문서 (DAY 1 흐름, 이야기·DAY 2~5, 가이드 시스템, 사운드, 에셋·라이선스)
 renders/                 검토용 렌더 이미지
 ```
 
@@ -59,6 +62,9 @@ renders/                 검토용 렌더 이미지
 ```bash
 # 게임 (Godot 4.3 이상)
 godot --path game
+
+# 특정 날짜부터 (테스트용)
+godot --path game -- --day=3
 
 # 자동 테스트
 godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn -- --no-quest
@@ -87,7 +93,7 @@ WASD 이동 · 마우스 시점 · Shift 달리기 · Ctrl 웅크리기 · E 상
 5. ✅ 카운터 관리 프로그램 및 고객 요청
 6. ✅ NPC 모델링·애니메이션·대화
 7. ✅ DAY 1 전체 플레이
-8. DAY 2~5 스토리·공포 이벤트
+8. ✅ DAY 2~5 스토리·공포 이벤트
 9. 엔딩 분기·저장·다국어
 10. 그래픽 최적화·전체 플레이 테스트
 

@@ -70,9 +70,10 @@ func _ready() -> void:
 	hand.position = Vector3(0.26, -0.26, -0.55)
 	camera.add_child(hand)
 	flashlight = SpotLight3D.new()
-	flashlight.light_energy = 2.2
-	flashlight.spot_range = 14.0
-	flashlight.spot_angle = 28.0
+	flashlight.light_energy = 4.0          # bright enough to work through the DAY 4 blackout
+	flashlight.spot_range = 16.0
+	flashlight.spot_angle = 30.0
+	flashlight.spot_attenuation = 0.85
 	flashlight.light_color = Color(1.0, 0.95, 0.85)
 	flashlight.shadow_enabled = true
 	flashlight.visible = false

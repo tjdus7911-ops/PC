@@ -11,9 +11,11 @@ extends Control
 ## frame (no blinking), following the same display policy as the 3D pointer.
 
 signal closed
+signal opened
 signal day_closed
 
 var can_close_day := false            ## quest: true from 06:00
+var unprocessed_override := -1         ## horror: show a number that cannot be right
 
 const IVORY := Color(0.95, 0.92, 0.82)
 const C_BG := Color(0.11, 0.13, 0.16)
@@ -79,6 +81,7 @@ func open() -> void:
 	_auto_tab()
 	_dirty = true
 	_refresh()
+	opened.emit()
 
 
 func close() -> void:
@@ -380,13 +383,15 @@ func _refresh() -> void:
 	var pend := orders.orders.filter(func(o): return o["status"] == "pending").size()
 	var unread := requests.unread_total()
 	var open_req := requests.open_requests().size()
+	if unprocessed_override >= 0:
+		pend = unprocessed_override
 	(_nav["orders"] as Button).text = "주문" + (" (%d)" % pend if pend > 0 else "")
 	(_nav["chat"] as Button).text = "메시지" + (" (%d)" % unread if unread > 0 else "")
 	(_nav["requests"] as Button).text = "요청" + (" (%d)" % open_req if open_req > 0 else "")
 	for t in _nav:
 		var b: Button = _nav[t]
 		b.add_theme_stylebox_override("normal", _sb(Color(0.25, 0.31, 0.4) if t == tab else Color(0.2, 0.23, 0.28)))
-	_status.text = "이용 중 %d / %d석   ·   대기 주문 %d   ·   안 읽은 메시지 %d   ·   오늘 매출 %s원" % [
+	_status.text = ("미처리 주문 %d건   ·   " % unprocessed_override if unprocessed_override >= 0 else "") + "이용 중 %d / %d석   ·   대기 주문 %d   ·   안 읽은 메시지 %d   ·   오늘 매출 %s원" % [
 		seats.in_use_count(), seats.seats.size(), pend, unread, _won(seats.pc_revenue + orders.revenue)]
 	match tab:
 		"seats": _refresh_seats()

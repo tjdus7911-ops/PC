@@ -46,6 +46,7 @@ func setup(lvl: Node, seat_sys: SeatSystem, req: RequestManager, om: OrderManage
 	_rng.seed = 1127
 	_door = level.doors.get("door_entrance")
 	graph.build(level)
+	graph.build_back(level)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	graph.validate(get_viewport().get_world_3d().direct_space_state)
@@ -285,7 +286,7 @@ func _on_talk(n: NPC) -> void:
 	if n == boss:
 		boss.face(player.global_position - boss.global_position)
 		boss.play("talk")
-	var lines: Array = n.persona.get("talk", ["…"])
+	var lines: Array = Story.TALK.get(GameState.day, {}).get(n.char_id, n.persona.get("talk", ["…"]))
 	var i: int = int(n.get_meta("talk_i", 0))
 	n.set_meta("talk_i", i + 1)
 	AudioDirector.play("npc_hmm", n.global_position + Vector3.UP * 1.3, -6.0)

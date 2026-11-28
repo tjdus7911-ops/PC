@@ -18,6 +18,7 @@ var npcs: NPCDirector
 var level: Node
 var skip_title := false
 var fast_tutorial := false           ## tests: skip the briefing dialogue
+var test_mode := false               ## tests: never reload the scene
 ## [minutes after 22:00, event, args...]
 const EVENTS := [
 	[4, "order", 5, "kimchi_rice", []], [10, "order", 16, "jjapaghetti", ["cheese"]],
@@ -31,6 +32,8 @@ const EVENTS := [
 	[330, "logout", 33], [360, "request", "headset", 23],
 	[390, "order", 8, "soda", []], [440, "logout", 12], [480, "close"],
 ]
+var events: Array = EVENTS          ## nights 2~5 replace this table
+var day := 1
 const IDLE_SPEEDUP := 3.0
 const GHOST_LIFETIME := 90.0
 var phase := "title"                 ## title | commute | tutorial | work | closing | done
@@ -154,11 +157,11 @@ func _process(delta: float) -> void:
 		# nothing to do → the night moves on faster
 		var busy := GuideManager.tasks.size() > 0 or (npcs and not npcs.walkers.is_empty())
 		seats.time_scale = 1.0 if busy else IDLE_SPEEDUP
-		for i in EVENTS.size():
-			if i in fired or m < float(EVENTS[i][0]):
+		for i in events.size():
+			if i in fired or m < float(events[i][0]):
 				continue
 			fired.append(i)
-			_run(EVENTS[i])
+			_run(events[i])
 		if not ghost.is_empty() and ghost["status"] == "pending":
 			_ghost_t += delta
 			var near := npcs and npcs.player and npcs.player.global_position.distance_to(npcs.seat_point(27)) < 2.2
@@ -221,6 +224,7 @@ func _on_stall(id: String) -> void:
 	_stalls_checked[id] = true
 	if id == "stall_3":
 		_knocked = true
+		GameState.set_flag("opened_stall3")
 		AudioDirector.set_snapshot("normal")
 		hud.flash_hint("…아무도 없다.")
 		AudioDirector.play("door_wood", (Interactable.by_target["stall_3"] as Node3D).global_position, -10.0)
@@ -300,6 +304,7 @@ func day_stats() -> Dictionary:
 		msg = "사장님 문자: …손님들 불만이 많더라. 내일 얘기 좀 하자."
 	if ghost.get("status", "") == "delivered_nobody":
 		msg += "\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아."
+		GameState.set_flag("fed_27_day%d" % day)
 	return {"stars": stars, "text": text, "message": msg, "late": late, "open": open_orders + open_req}
 
 
@@ -319,10 +324,14 @@ func _on_day_closed() -> void:
 	phase = "done"
 	var st := day_stats()
 	_note("summary")
-	hud.screens.show_summary(1, st)
+	hud.screens.show_summary(day, st)
 	day_finished.emit(st)
+	if test_mode:
+		return
 	var choice: String = await hud.screens.summary_choice
 	hud.screens.hide_summary()
 	if choice == "next":
-		await hud.screens.show_day_card("DAY 2", "다음 단계(Phase 8)에서 이어집니다.", 2.4)
+		GameState.next_day(st)
+	else:
+		GameState.reset()
 	get_tree().reload_current_scene()

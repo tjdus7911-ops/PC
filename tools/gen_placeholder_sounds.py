@@ -312,7 +312,72 @@ def npc():
         save(f"mouse_click_{v}", x)
 
 
+
+def horror():
+    """DAY 2~5 horror set (Phase 8). Placeholders only — replace with recorded/licensed audio."""
+    for v in range(1, 4):      # fingertip/knuckle on glass
+        tt = t(0.25)
+        f = 1900 + 300 * v
+        save(f"glass_tap_{v}", (np.sin(2 * np.pi * f * tt) * 0.5 + bp(noise(0.25), 1500, 6000)) * np.exp(-tt * 38))
+    for v in range(1, 4):      # whisper: breathy noise shaped by fake syllables (no words)
+        sec = 1.6
+        tt = t(sec)
+        syl = np.clip(np.sin(2 * np.pi * (2.6 + 0.4 * v) * tt) ** 2, 0, 1) * np.sin(np.pi * tt / sec)
+        save(f"whisper_{v}", (bp(noise(sec), 1800, 6500) * 0.7 + bp(noise(sec), 400, 1200) * 0.3) * syl)
+    tt = t(3.0)
+    breath = np.abs(np.sin(np.pi * tt / 1.5)) ** 2
+    save("breath_close", bp(noise(3.0), 300, 2200) * breath, )
+    tt = t(1.8)
+    f = 520 + 180 * np.sin(tt * 2.3) - tt * 120
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    scream = bp(np.sign(np.sin(ph)) * 0.3 + np.sin(ph * 2) * 0.4 + noise(1.8) * 0.3, 300, 3500) * np.sin(np.pi * tt / 1.8)
+    save("scream_distant", lp(scream, 1800) * 0.6)
+    crack = np.zeros(int(SR * 6))
+    for i in range(140):
+        s0 = rng.integers(0, len(crack) - 600)
+        crack[s0:s0 + 600] += hp(noise(600 / SR), 1200) * env(600, 0.0003, 0.006) * rng.uniform(0.2, 1)
+    save("fire_crackle", loopable(crack + lp(noise(6.0), 300) * 0.4))
+    tt = t(2.0)
+    alarm = np.sign(np.sin(2 * np.pi * 900 * tt)) * (np.floor(tt * 4) % 2 == 0) * 0.5
+    save("fire_alarm", bp(alarm, 500, 3000))
+    for v in range(1, 4):
+        tt = t(0.9)
+        save(f"metal_door_bang_{v}", (bp(noise(0.9), 60, 500) * np.exp(-tt * 6) + np.sin(2 * np.pi * (95 + 10 * v) * tt) * np.exp(-tt * 4) * 0.8))
+    tt = t(1.0)
+    beat = np.exp(-((tt - 0.05) / 0.03) ** 2) + 0.7 * np.exp(-((tt - 0.28) / 0.03) ** 2)
+    save("heartbeat", lp(noise(1.0) * 0.1 + np.sin(2 * np.pi * 48 * tt) * beat, 150))
+    tt = t(1.6)
+    save("power_down", np.sin(2 * np.pi * np.cumsum(120 * np.exp(-tt * 1.6)) / SR) * np.exp(-tt * 1.4) + bp(noise(1.6), 100, 900) * np.exp(-tt * 3) * 0.5)
+    tt = t(1.4)
+    save("power_up", (hp(noise(1.4), 3000) * env(len(tt), 0.0005, 0.02) + np.sin(2 * np.pi * np.cumsum(60 + 80 * tt) / SR) * np.clip(tt, 0, 1) * 0.4))
+    save("cctv_static", loopable(bp(noise(4.0), 1500, 8000) * (0.8 + 0.2 * np.sin(np.linspace(0, 90, int(SR * 4))))))
+    tt = t(3.0)
+    save("headset_breath", hp(noise(3.0), 2500) * 0.15 + bp(noise(3.0), 400, 1800) * np.abs(np.sin(np.pi * tt / 1.5)) ** 2)
+    n = int(SR * 4)
+    typing = np.zeros(n)
+    for i in range(36):
+        s0 = int(rng.uniform(0, 3.9) * SR)
+        m = int(SR * 0.05)
+        typing[s0:s0 + m] += bp(noise(0.05), 900, 6000) * env(m, 0.0008, 0.012)
+    save("typing_ghost", loopable(typing, 0.05))
+    tt = t(2.0)
+    save("panting", bp(noise(2.0), 300, 1800) * np.abs(np.sin(np.pi * tt / 0.5)) ** 1.5)
+    for v in range(1, 3):
+        tt = t(0.45)
+        save(f"chase_step_{v}", bp(noise(0.45), 50, 400) * np.exp(-tt * 14) + bp(noise(0.45), 300, 1500) * np.exp(-tt * 30) * 0.3)
+    tt = t(1.2)
+    rat = np.zeros(len(tt))
+    for k in range(5):
+        s0 = int(SR * 0.22 * k)
+        m = int(SR * 0.12)
+        rat[s0:s0 + m] += bp(noise(0.12), 700, 4000) * env(m, 0.001, 0.04)
+    save("door_handle", rat)
+    tt = t(1.8)
+    save("shelf_fall", bp(noise(1.8), 60, 3000) * np.exp(-((tt - 0.6) / 0.25) ** 2) + bp(noise(1.8), 1500, 7000) * np.exp(-np.maximum(tt - 0.6, 0) * 4) * (tt > 0.6) * 0.6)
+    save("phone_static", loopable(bp(noise(3.0), 300, 3400) * 0.5 + np.sin(2 * np.pi * 50 * t(3.0)) * 0.2))
+
+
 if __name__ == "__main__":
-    footsteps(); ambience(); oneshots(); cooking(); counter(); npc()
+    footsteps(); ambience(); oneshots(); cooking(); counter(); npc(); horror()
     files = sorted(os.listdir(OUT))
     print(len(files), "placeholder sounds ->", os.path.abspath(OUT))

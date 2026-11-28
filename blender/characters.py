@@ -43,6 +43,13 @@ CHARACTERS = [
     dict(id="cust_late_m", label="새벽 손님", sex="m", h=1.73, w=0.98, skin="medium",
          top=("hoodie", "cl_hoodie_black", "long"), pants="cl_jeans_black", shoes=(210, 205, 200),
          hair=("messy", "hair_brown"), face=dict(brow=((50, 36, 28), 1.0), eye=(0.043, 0.7), lips=(160, 95, 88), stubble=0.3, scalp=(86, 58, 40))),
+    # the night of 2016-12-02 (DAY 2~5)
+    dict(id="ghost_worker", label="민재", sex="m", h=1.74, w=0.95, skin="pale",
+         top=("tee", "cl_shirt_white", "short"), outer=("vest", "cl_apron_black"), pants="cl_slacks_charcoal", shoes=(24, 24, 26),
+         hair=("short", "hair_black"), face=dict(hollow=True, eye=(0.05, 0.0), scalp=(22, 20, 20))),
+    dict(id="burnt_figure", label="???", sex="m", h=1.8, w=0.92, skin="charred",
+         top=("tee", "cl_charred", "short"), outer=("vest", "cl_charred"), pants="cl_charred", shoes=(14, 12, 12),
+         hair=("buzz", "cl_charred"), face=dict(charred=True, eye=(0.05, 0.0))),
     dict(id="cust_late_f", label="롱패딩 손님", sex="f", h=1.65, w=0.95, skin="light",
          top=("puffer", "cl_puffer_black", "long"), pants="cl_leggings_black", shoes=(225, 222, 215),
          hair=("long", "hair_black"), face=dict(brow=((30, 24, 22), 0.8), eye=(0.046, 0.5), lips=(180, 100, 100), blush=True)),

@@ -85,6 +85,8 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 		return "교체하기" if d.dev != "pc" and held.kind == SPARE_KIND.get(d.dev, "-") and _broken(d) else ""
 	if target.target_id == "broken_box":
 		return "넣기" if held.kind.begins_with("broken_") else ""
+	if target.target_id == "cctv":
+		return "하드디스크 연결" if held.kind == "clue_hard_disk" else ""
 	if target.target_id == "toilet_paper":
 		return "휴지 채우기" if held.kind == "toilet_roll" else ""
 	if target is DeliveryPoint:
@@ -121,6 +123,10 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 		return false
 	if target is DeviceSpot:
 		return _swap(held, target as DeviceSpot)
+	if target.target_id == "cctv":
+		hud.cctv.open(true)
+		GuideManager.notify("interact:cctv")
+		return true
 	if target.target_id == "broken_box":
 		var dev := held.kind.trim_prefix("broken_")
 		_consume_held()

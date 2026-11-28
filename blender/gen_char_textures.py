@@ -84,6 +84,20 @@ def hair(name, color):
     save_pbr(SURF, name, np.clip(col, 0, 1), 0.48 - 0.12 * s, s, 2.0)
 
 
+def charred(name, kind):
+    """Burnt skin / cloth: black-brown crust, cracks with a faint ember glow in the albedo."""
+    n = fbm(S, 10, 6)
+    cells = value_noise(S, 40)
+    crack = (np.abs(cells - 0.5) < 0.03).astype(float)
+    crack = np.asarray(Image.fromarray((crack * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) / 255.0
+    base = np.array([0.06, 0.045, 0.04]) if kind == "skin" else np.array([0.035, 0.032, 0.03])
+    col = base * (0.6 + 0.9 * n[..., None])
+    ash = np.clip(fbm(S, 5, 4) - 0.55, 0, 1) * 2
+    col = lerp(col, np.array([0.32, 0.3, 0.28]), ash * 0.6)
+    col = lerp(col, np.array([0.45, 0.12, 0.03]), crack * (0.6 if kind == "skin" else 0.25))
+    save_pbr(SURF, name, np.clip(col, 0, 1), 0.85 - 0.2 * crack, n - crack * 0.6, 3.0)
+
+
 def skin(name, color):
     base = srgb(color)
     n = fbm(S, 24, 4)
@@ -120,6 +134,23 @@ def face(name, skin_rgb, f):
     d.rectangle([0, V(0.12), W * k, H * k], fill=(60, 30, 20, 40))
     ew, tired = f.get("eye", (0.045, 0.0))
     eye_v = 0.535
+    if f.get("hollow") or f.get("charred"):
+        # no eyes, only dark sockets (ghosts): skip the normal features
+        if f.get("charred"):
+            img = Image.new("RGB", (W * k, H * k), (16, 12, 10))
+            d = ImageDraw.Draw(img, "RGBA")
+            rng = np.random.default_rng(9)
+            for i in range(260):
+                x, y = rng.uniform(0, W * k), rng.uniform(0, H * k)
+                d.line([x, y, x + rng.uniform(-40, 40), y + rng.uniform(-40, 40)], fill=(120, 40, 12, 120), width=2)
+        for s in (-1, 1):
+            ex = cx + s * 0.062
+            d.ellipse([U(ex - ew * 0.9), V(eye_v + 0.05), U(ex + ew * 0.9), V(eye_v - 0.045)], fill=(4, 3, 3, 255))
+        d.ellipse([U(cx - 0.03), V(0.27), U(cx + 0.03), V(0.22)], fill=(10, 6, 6, 230))
+        img = img.filter(ImageFilter.GaussianBlur(2 * k)).resize((W, H), Image.LANCZOS)
+        os.makedirs(CHAR, exist_ok=True)
+        img.save(os.path.join(CHAR, f"face_{name}.png"))
+        return
     for s in (-1, 1):
         ex = cx + s * 0.062
         # eye socket shadow / eye bags
@@ -191,11 +222,13 @@ def main():
         hair(name, c)
     for t, c in SKINS.items():
         skin("skin_" + t, c)
+    charred("skin_charred", "skin")
+    charred("cl_charred", "cloth")
     import bpy  # noqa: F401  (mathutils comes with bpy)
     sys.path.insert(0, HERE)
     from characters import CHARACTERS
     for spec in CHARACTERS:
-        face(spec["id"], SKINS[spec["skin"]], spec["face"])
+        face(spec["id"], SKINS.get(spec["skin"], (20, 14, 12)), spec["face"])
     print("character textures:", len(FABRICS), "fabrics,", len(HAIRS), "hair,", len(CHARACTERS), "faces")
 
 

@@ -110,8 +110,9 @@ func validate(space: PhysicsDirectSpaceState3D) -> void:
 				continue
 			if a in ["street", "stairs_top", "stairs_bottom"] and b in ["street", "stairs_top", "stairs_bottom", "vestibule"]:
 				continue             # stair ramp collider sits under the feet
-			if [a, b] in [["door_out", "door_in"], ["door_in", "door_out"]]:
-				continue             # the entrance door is opened by the walker
+			if [a, b] in [["door_out", "door_in"], ["door_in", "door_out"]] or a.begins_with("c_") and b.ends_with("_in") \
+					or b.begins_with("c_") and a.ends_with("_in") or "smoke" in a or "smoke" in b:
+				continue             # doors (entrance, back rooms, smoking room) are opened by the walker
 			var pa: Vector3 = pos[a]
 			var pb: Vector3 = pos[b]
 			var n := maxi(2, int(pa.distance_to(pb) / 0.2))
@@ -125,6 +126,37 @@ func validate(space: PhysicsDirectSpaceState3D) -> void:
 			if blocked:
 				astar.disconnect_points(ids[a], bid)
 				dropped.append([a, b])
+
+
+## Hall north → corridor → back rooms (used by apparitions and the DAY 5 chase).
+func build_back(level: Node) -> void:
+	add("hall_n1", p(9.6, 11.45))
+	add("hall_n2", p(9.0, 11.85))
+	add("c_mid", p(9.0, 12.9))
+	for n in [["c_toilet", 4.92], ["c_elec", 6.45], ["c_storage", 10.75], ["c_e1", 13.3], ["c_e2", 15.7], ["c_end", 17.3]]:
+		add(n[0], p(n[1], 12.9))
+	add("toilet_in", p(4.3, 14.35))
+	add("elec_in", p(7.2, 14.45))
+	add("storage_in", p(11.5, 14.3))
+	add("storage_gap", p(13.0, 14.8))
+	add("hidden_in", p(14.6, 14.8))
+	add("exit_door", p(15.7, 15.45))
+	add("smoke_out", p(0.9, 11.55))
+	add("smoke_in", p(2.3, 13.0))
+	for e in [["m1", "hall_n1"], ["hall_n1", "hall_n2"], ["hall_n2", "c_mid"], ["c_toilet", "c_elec"], ["c_elec", "c_mid"],
+			["c_mid", "c_storage"], ["c_storage", "c_e1"], ["c_e1", "c_e2"], ["c_e2", "c_end"], ["c_toilet", "toilet_in"],
+			["c_elec", "elec_in"], ["c_storage", "storage_in"], ["storage_in", "storage_gap"], ["w1", "smoke_out"], ["smoke_out", "smoke_in"]]:
+		link(e[0], e[1])
+	_hidden_edges = [["storage_gap", "hidden_in"], ["hidden_in", "exit_door"]]
+
+
+var _hidden_edges: Array = []
+
+
+## DAY 5: the shelf is gone — the sealed room joins the graph.
+func unlock_hidden() -> void:
+	for e in _hidden_edges:
+		link(e[0], e[1])
 
 
 func _name_of(id: int) -> String:
