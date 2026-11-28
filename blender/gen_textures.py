@@ -590,17 +590,17 @@ def screens():
     dr.rectangle([0, 0, w, 48], fill=(20, 24, 32))
     dr.text((20, 8), "세븐 PC방 관리 프로그램", font=font(24, True), fill=(225, 230, 240))
     dr.text((w - 200, 10), "DAY 1 · 22:00", font=font(22), fill=(220, 220, 220))
-    for i, t in enumerate(["주문 관리", "고객 채팅", "좌석 현황", "CCTV", "정산"]):
+    for i, t in enumerate(["좌석 현황", "주문", "메시지", "요청", "정산"]):
         dr.rectangle([20 + i * 130, 60, 140 + i * 130, 96], fill=(45, 52, 66) if i else (60, 70, 90))
         center_text(dr, (20 + i * 130, 60, 140 + i * 130, 96), t, font(18), (220, 225, 235))
-    used = {8, 12, 15, 19, 23}
+    used = {5, 8, 12, 15, 19, 23, 33}     # same regulars as SeatSystem.DAY1_START
     for i in range(40):
         x, y = 30 + (i % 10) * 98, 120 + (i // 10) * 108
-        c = (180, 70, 60) if i + 1 == 27 else ((70, 130, 90) if i + 1 in used else (55, 62, 76))
+        c = (30, 30, 34) if i + 1 == 27 else ((70, 130, 90) if i + 1 in used else (55, 62, 76))
         dr.rectangle([x, y, x + 86, y + 92], fill=c)
         dr.text((x + 8, y + 6), f"{i+1:02d}", font=font(22, True), fill=(235, 235, 235))
         if i + 1 == 27:
-            dr.text((x + 8, y + 56), "사용불가", font=font(16), fill=(240, 220, 220))
+            dr.text((x + 8, y + 56), "점검중", font=font(16), fill=(240, 220, 220))
     img.save(os.path.join(SCREEN, "counter_program.png"))
     # CCTV quad
     a = np.zeros((288, 512, 3))
@@ -704,6 +704,9 @@ def packaging():
     _pack("pkg_buldak_sauce", 256, 256, (30, 25, 25), "불꽃소스", "액상 · 매운맛", (255, 110, 40), (230, 170, 40))
     _pack("pkg_tteok_sauce", 256, 256, (200, 40, 30), "떡볶이소스", "고추장 · 1인분", (255, 240, 220), (150, 20, 15))
     _pack("bottle_ketchup", 256, 256, (200, 30, 25), "케첩", "토마토", (255, 245, 230), (240, 240, 235))
+    _pack("cup_noodle", 512, 256, (230, 60, 30), "얼큰컵", "컵라면 · 65g", (255, 245, 225), (250, 210, 70))
+    _pack("bag_snack", 384, 512, (250, 190, 40), "꿀감자칩", "오리지널 60g", (120, 40, 20), (200, 60, 30))
+    _pack("label_broken", 512, 256, (235, 232, 222), "고장 장비", "수거함 · 함부로 버리지 마세요", (170, 30, 25), (60, 60, 60))
     _pack("cheese_pack", 256, 256, (250, 210, 60), "슬라이스", "치즈 20매", (140, 40, 20), (230, 120, 40))
 
 

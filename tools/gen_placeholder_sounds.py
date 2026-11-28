@@ -249,7 +249,30 @@ def cooking():
     save("trash_dump", bp(noise(0.6), 200, 4000) * env(n, 0.002, 0.15))
 
 
+
+def counter():
+    """Counter program / hall service sounds (Phase 5)."""
+    for v in range(1, 3):    # soft mouse click on the old program
+        n = int(SR * 0.06)
+        save(f"ui_click_{v}", hp(noise(0.06), 2500) * env(n, 0.0005, 0.008) + np.sin(2 * np.pi * (1800 + 300 * v) * t(0.06)) * env(n, 0.0005, 0.01) * 0.3)
+    for v in range(1, 4):
+        n = int(SR * 0.09)
+        save(f"keyboard_counter_{v}", bp(noise(0.09), 900, 6000) * env(n, 0.0008, 0.015))
+    n = int(SR * 0.5)       # power button click + fans spinning down
+    tt = t(0.5)
+    save("pc_power", hp(noise(0.5), 3000) * env(n, 0.0005, 0.01) + bp(noise(0.5), 80, 600) * np.exp(-tt * 5) * 0.5)
+    n = int(SR * 1.4)       # POST beep + fan spin-up
+    tt = t(1.4)
+    beep = np.sin(2 * np.pi * 1000 * tt) * ((tt > 0.55) & (tt < 0.72)) * 0.35
+    save("pc_boot", bp(noise(1.4), 90, 900) * np.clip(tt * 1.5, 0, 1) * 0.6 + beep)
+    for v in range(1, 3):   # cloth wiping a desk: two strokes
+        n = int(SR * 0.9)
+        tt = t(0.9)
+        strokes = np.abs(np.sin(np.pi * tt / 0.45)) ** 1.5
+        save(f"rag_wipe_{v}", bp(noise(0.9), 600 + 200 * v, 5000) * strokes)
+
+
 if __name__ == "__main__":
-    footsteps(); ambience(); oneshots(); cooking()
+    footsteps(); ambience(); oneshots(); cooking(); counter()
     files = sorted(os.listdir(OUT))
     print(len(files), "placeholder sounds ->", os.path.abspath(OUT))

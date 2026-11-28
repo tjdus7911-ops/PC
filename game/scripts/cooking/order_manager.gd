@@ -6,6 +6,7 @@ extends Node
 signal order_created(order: Dictionary)
 signal order_served(order: Dictionary)
 signal delivery_result(seat: int, ok: bool, line: String)
+signal orders_changed
 
 const REQUEST_TEXT := {"no_break": "계란은 터뜨리지 말아주세요.", "": ""}
 
@@ -26,7 +27,9 @@ func create(seat: int, menu: String, extras: Array = [], request := "", select :
 	var title := "%02d번 좌석 · %s" % [seat, info["name"]]
 	if not extras.is_empty():
 		title += " (+%s)" % ", ".join(extras.map(func(e): return RecipeBook.TOPPING_NAMES.get(e, e)))
-	var task := GuideTask.make(o["id"], title, RecipeBook.steps_for(menu, seat, extras), "order")
+	var steps: Array = RecipeBook.steps_for(menu, seat, extras)
+	steps[0]["complete_on"] = "accept:" + String(o["id"])     # 관리 프로그램 주문 탭의 [접수] 버튼
+	var task := GuideTask.make(o["id"], title, steps, "order")
 	o["task"] = task
 	orders.append(o)
 	GuideManager.add_task(task, select)
@@ -36,7 +39,22 @@ func create(seat: int, menu: String, extras: Array = [], request := "", select :
 			body += " · 요청: " + REQUEST_TEXT[request]
 		hud.toast("order", "신규 주문 · %02d번 좌석" % seat, body)
 	order_created.emit(o)
+	orders_changed.emit()
 	return o
+
+
+## The player presses [접수] in the counter program.
+func accept(order_id: String) -> bool:
+	for o in orders:
+		if o["id"] == order_id and o["status"] == "pending":
+			o["status"] = "accepted"
+			o["accepted_at"] = Time.get_ticks_msec()
+			AudioDirector.play("ui_click")
+			GuideManager.notify("accept:" + order_id)
+			GuideManager.select_task(order_id)
+			orders_changed.emit()
+			return true
+	return false
 
 
 func open_for_seat(seat: int) -> Array:
@@ -95,7 +113,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 		item.reparent(p.home_parent, true)
 		item.global_position = desk_top + Vector3(-0.2 + 0.2 * i, 0.002, 0.05)
 		p.set_enabled(false)
-		p.set_meta("served", true)
+		p.set_meta("served", seat)
 		res["delivered"].append(p)
 		i += 1
 	for o in res["served"]:
@@ -104,6 +122,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 		served.append(o)
 		revenue += int(o["price"])
 		order_served.emit(o)
+	orders_changed.emit()
 	GuideManager.notify("deliver:%d" % seat)
 	AudioDirector.play("putdown", desk_top)
 	res["ok"] = true

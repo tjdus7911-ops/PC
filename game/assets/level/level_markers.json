@@ -49,6 +49,11 @@
   "GT_cctv",
   "GT_spare_mouse",
   "GT_spare_headset",
+  "GT_spare_keyboard",
+  "GT_broken_box",
+  "GT_rag",
+  "GT_toilet_roll",
+  "GT_toilet_paper",
   "GT_drink_fridge",
   "GT_kitchen",
   "GT_cooking_manual",
@@ -318,6 +323,26 @@
   },
   "GT_spare_headset": {
    "label": "여분 헤드셋",
+   "kind": "object"
+  },
+  "GT_spare_keyboard": {
+   "label": "여분 키보드",
+   "kind": "object"
+  },
+  "GT_broken_box": {
+   "label": "고장 장비 수거함",
+   "kind": "object"
+  },
+  "GT_rag": {
+   "label": "행주",
+   "kind": "object"
+  },
+  "GT_toilet_roll": {
+   "label": "점보롤 휴지",
+   "kind": "object"
+  },
+  "GT_toilet_paper": {
+   "label": "휴지걸이",
    "kind": "object"
   },
   "GT_drink_fridge": {

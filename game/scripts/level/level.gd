@@ -16,7 +16,9 @@ const OBJ_VISUAL := {
 	"induction": "induction_01", "ramen_cooker": "ramen_cooker_01", "tray": "tray_0", "fridge": "fridge_01",
 	"freezer": "freezer_01", "fryer": "deep_fryer_01", "microwave": "microwave_01",
 	"coffee_machine": "coffee_machine_01", "ice_maker": "ice_maker_01", "toilet_basin": "wash_basin_01",
-	"distribution_board": "distribution_board_01",
+	"distribution_board": "distribution_board_01", "broken_box": "broken_parts_box",
+	"spare_keyboard": "spare_keyboard", "rag": "cleaning_rag_01", "toilet_roll": "toilet_roll_02",
+	"toilet_paper": "toilet_paper_holder_01",
 }
 
 ## prop name prefix → [kind, 표시 이름, guide target alias, pickup sound]
@@ -56,7 +58,9 @@ const PICKABLES := [
 	["ladle_", "ladle", "국자", "", "pickup_metal"],
 	["chopsticks_", "chopsticks", "젓가락", "", "pickup_metal"],
 	["spare_mouse", "spare_mouse", "여분 마우스", "spare_mouse", "pickup"],
-	["spare_keyboard", "spare_keyboard", "여분 키보드", "", "pickup"],
+	["spare_keyboard", "spare_keyboard", "여분 키보드", "spare_keyboard", "pickup"],
+	["toilet_roll_", "toilet_roll", "점보롤 휴지", "toilet_roll", "plastic_bag"],
+	["cleaning_rag_", "cleaning_rag", "행주", "rag", "plastic_bag"],
 	["spare_headset", "spare_headset", "여분 헤드셋", "spare_headset", "pickup"],
 	["work_notebook", "work_notebook", "업무수첩", "work_notebook", "paper_flip"],
 	["ballpen_", "ballpen", "볼펜", "", "pickup"],

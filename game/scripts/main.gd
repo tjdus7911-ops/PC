@@ -7,6 +7,9 @@ var player: Player
 var hud: HUD
 var quest: Node
 var orders: OrderManager
+var seats: SeatSystem
+var requests: RequestManager
+var service: ServiceSystem
 
 
 func _ready() -> void:
@@ -32,10 +35,37 @@ func _ready() -> void:
 	level.cooking.player = player
 	level.cooking.hud = hud
 	level.cooking.orders = orders
+	# counter: seats & clock, customer requests, hall-side jobs, management program
+	seats = SeatSystem.new()
+	seats.name = "Seats"
+	add_child(seats)
+	seats.setup(level)
+	requests = RequestManager.new()
+	requests.name = "Requests"
+	requests.seats = seats
+	requests.hud = hud
+	add_child(requests)
+	service = ServiceSystem.new()
+	service.name = "Service"
+	service.player = player
+	service.hud = hud
+	add_child(service)
+	service.setup(level, seats, requests, orders)
+	requests.service = service
+	level.cooking.service = service
+	hud.program.setup(seats, orders, requests)
+	var pc: Interactable = Interactable.by_target.get("counter_pc")
+	if pc:
+		pc.verb = "관리 프로그램 열기"
+		pc.used.connect(func(_id): hud.program.open())
+	seats.time_warning.connect(func(n): hud.toast("chat", "관리 프로그램 · %02d번 좌석" % n, "남은 시간 10분 이하"))
+	seats.start_day(level.day)
 	GuideManager.player = player
 	if not "--no-quest" in OS.get_cmdline_user_args():
 		quest = preload("res://scripts/quests/day1_intro.gd").new()
 		quest.hud = hud
 		quest.orders = orders
+		quest.requests = requests
+		quest.seats = seats
 		add_child(quest)
 		quest.start()

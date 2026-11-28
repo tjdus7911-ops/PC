@@ -88,7 +88,9 @@ func set_facing(yaw: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if hud and hud.is_menu_open():
-		if event.is_action_pressed("pause") and not hud.is_dialogue_open():
+		if event.is_action_pressed("pause") and hud.is_program_open():
+			hud.program.close()
+		elif event.is_action_pressed("pause") and not hud.is_dialogue_open():
 			hud.toggle_pause()
 		elif event.is_action_pressed("notebook"):
 			hud.toggle_notebook()

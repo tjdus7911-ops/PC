@@ -477,6 +477,39 @@
   "desc": "구겨진 휴지 뭉치.",
   "interact": {}
  },
+ "cupnoodle_empty": {
+  "category": "hall",
+  "glb": "assets/models/hall/cupnoodle_empty.gltf",
+  "size": [
+   0.1,
+   0.189,
+   0.196
+  ],
+  "tris": 440,
+  "materials": [
+   "pkg_cup_noodle",
+   "foil_lid",
+   "broth_left",
+   "wood_laminate"
+  ],
+  "desc": "다 먹은 컵라면 용기 (뚜껑 반쯤 젖혀짐, 나무젓가락).",
+  "interact": {}
+ },
+ "snack_wrapper": {
+  "category": "hall",
+  "glb": "assets/models/hall/snack_wrapper.gltf",
+  "size": [
+   0.113,
+   0.162,
+   0.012
+  ],
+  "tris": 90,
+  "materials": [
+   "pkg_bag_snack"
+  ],
+  "desc": "뜯어서 비운 과자 봉지 (구겨짐).",
+  "interact": {}
+ },
  "column": {
   "category": "hall",
   "glb": "assets/models/hall/column.gltf",
@@ -2306,6 +2339,61 @@
   "desc": "점보롤 휴지걸이.",
   "interact": {
    "name": "휴지걸이"
+  }
+ },
+ "toilet_roll": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/toilet_roll.gltf",
+  "size": [
+   0.246,
+   0.246,
+   0.092
+  ],
+  "tris": 268,
+  "materials": [
+   "roll_paper",
+   "roll_core",
+   "roll_wrap"
+  ],
+  "desc": "비닐 포장된 점보롤 휴지 (창고 보관분).",
+  "interact": {
+   "name": "점보롤 휴지"
+  }
+ },
+ "broken_parts_box": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/broken_parts_box.gltf",
+  "size": [
+   0.346,
+   0.267,
+   0.2
+  ],
+  "tris": 350,
+  "materials": [
+   "cardboard",
+   "label_broken",
+   "cable_black"
+  ],
+  "desc": "카운터 하부 선반의 고장 장비 수거 상자 (라벨 부착, 뚜껑 없음).",
+  "interact": {
+   "name": "고장 장비 수거함"
+  }
+ },
+ "cleaning_rag": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/cleaning_rag.gltf",
+  "size": [
+   0.201,
+   0.142,
+   0.017
+  ],
+  "tris": 3400,
+  "materials": [
+   "rag_microfiber"
+  ],
+  "desc": "접힌 극세사 행주 (좌석 정리용).",
+  "interact": {
+   "name": "행주"
   }
  },
  "cardboard_box": {

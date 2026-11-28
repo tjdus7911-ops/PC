@@ -24,6 +24,7 @@ var tutorial_active := false           ## Day 1 tutorial: point actively
 var chase_mode := false                ## minimal escape direction only
 var player: Node3D
 var idle_time := 0.0                   ## seconds since the last progress on the selected task
+var program_idle := 0.0                ## seconds spent in the counter program without progress
 var _suppress: Dictionary = {}         ## reason -> count  (dialogue, cutscene, pre_scare, menu, notebook)
 
 
@@ -74,6 +75,7 @@ func select_task(task_id: String) -> void:
 	if selected_id != task_id:
 		selected_id = task_id
 		idle_time = 0.0
+		program_idle = 0.0
 		objective_changed.emit()
 
 
@@ -106,6 +108,7 @@ func clear() -> void:
 	_suppress.clear()
 	chase_mode = false
 	idle_time = 0.0
+	program_idle = 0.0
 	objective_changed.emit()
 
 
@@ -122,6 +125,7 @@ func notify(trigger: String) -> bool:
 func _on_step_changed(task: GuideTask) -> void:
 	if task.id == selected_id:
 		idle_time = 0.0
+		program_idle = 0.0
 	objective_changed.emit()
 
 
@@ -134,6 +138,7 @@ func _on_task_finished(task: GuideTask) -> void:
 			selected_id = t.id
 			break
 	idle_time = 0.0
+	program_idle = 0.0
 	objective_changed.emit()
 
 
@@ -161,15 +166,21 @@ func set_tutorial(on: bool) -> void:
 	tutorial_active = on
 
 
+## Same policy for guide hints inside 2D screens (counter program): menus suppress the 3D
+## pointer, but the screen the player is using may still frame the button the step needs.
+func hint_allowed() -> bool:
+	return pointer_allowed(true)
+
+
 ## Pointer visibility from the policy alone (no camera checks).
-func pointer_allowed() -> bool:
+func pointer_allowed(ignore_suppress := false) -> bool:
 	var task := selected_task()
 	if task == null or task.is_done():
 		return false
 	if Settings.guide_mode == Settings.GuideMode.OFF:
 		return false
-	if is_suppressed():          # dialogue, cutscene, pre-scare, menus
-		return false
+	if is_suppressed() and not (ignore_suppress and _suppress.keys() == ["program"]):
+		return false          # dialogue, cutscene, pre-scare, menus
 	var step := task.current()
 	if step.get("hidden", false):
 		return false
@@ -180,6 +191,8 @@ func pointer_allowed() -> bool:
 		return true               # minimal direction is always given while fleeing
 	if tutorial_active or Settings.guide_mode == Settings.GuideMode.ALWAYS:
 		return true
+	if ignore_suppress and _suppress.has("program"):
+		return program_idle >= Settings.guide_idle_seconds
 	return idle_time >= Settings.guide_idle_seconds
 
 
@@ -210,6 +223,10 @@ func get_display() -> Dictionary:
 
 # ------------------------------------------------------------------ per-frame
 func _process(delta: float) -> void:
+	if _suppress.has("program"):
+		program_idle += delta
+	else:
+		program_idle = 0.0
 	if is_suppressed():
 		return               # dialogue/cutscene time does not count as being stuck
 	idle_time += delta

@@ -40,7 +40,7 @@ def setup():
     return s, cam, key, fill
 
 
-def main(only_cat=None):
+def main(only_cat=None, only_names=None):
     s, cam, key, fill = setup()
     man = json.load(open(os.path.join(ROOT, "game", "assets", "models", "asset_manifest.json")))
     root = bpy.data.collections["ASSETS"]
@@ -49,7 +49,7 @@ def main(only_cat=None):
     done = {}
     for coll in root.children:
         name = coll.name[2:]
-        if name not in man or (only_cat and man[name]["category"] != only_cat):
+        if name not in man or (only_cat and man[name]["category"] != only_cat) or (only_names and name not in only_names):
             continue
         coll.hide_render = False
         obs = [o for o in coll.objects if not o.name.endswith("-colonly") and o.type == "MESH"]
@@ -78,6 +78,8 @@ def main(only_cat=None):
         coll.hide_render = True
         done.setdefault(man[name]["category"], []).append(name)
         print("rendered", name, flush=True)
+    if only_names:      # thumbnails only, keep the existing sheets
+        return
     for cat, names in done.items():
         cols = 6
         rows = (len(names) + cols - 1) // cols
@@ -98,4 +100,4 @@ def main(only_cat=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    main(sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2].split(",") if len(sys.argv) > 2 else None)

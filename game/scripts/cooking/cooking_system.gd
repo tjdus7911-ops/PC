@@ -10,7 +10,8 @@ extends Node
 ##              E on a burner → 전원, E on fridge/freezer → 꺼내기, E on microwave → 꺼내기.
 
 const RESTOCK := ["ramen_pack", "ramen_noodle", "jjapa_pack", "buldak_pack", "soup_packet", "jjapa_sauce",
-	"buldak_sauce", "tteok_sauce", "ramen_bowl", "plate", "plastic_cup"]
+	"buldak_sauce", "tteok_sauce", "ramen_bowl", "plate", "plastic_cup",
+	"spare_mouse", "spare_keyboard", "spare_headset", "toilet_roll"]   # counter / storage stock
 const STATIONS := [
 	# prop name, type, label, guide id
 	["sink_unit_01", "sink", "싱크대", "sink"],
@@ -37,6 +38,7 @@ var level: Node
 var player: Node
 var hud: HUD
 var orders: OrderManager
+var service: ServiceSystem              ## hall jobs (장비 교체·좌석 정리·휴지) — asked first
 var stations: Array[Station] = []
 var vessels: Array[Vessel] = []
 var deliveries: Dictionary = {}        ## seat → DeliveryPoint
@@ -154,6 +156,12 @@ func _snap_free(s: Vector3, me: Vessel) -> bool:
 # ------------------------------------------------------------------ verbs
 ## Prompt text for using `held` on `target` ("" = no combination).
 func verb_for(held: Pickable, target: Interactable) -> String:
+	if service:
+		var sv := service.verb_for(held, target)
+		if sv != "":
+			return sv
+		if target is DeviceSpot:
+			return ""
 	var hv := Vessel.of(held) if held else null
 	var ing := _ingredient_of(held) if held else ""
 	if held == null:
@@ -212,6 +220,8 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 # ------------------------------------------------------------------ actions
 ## Empty-handed use. Returns true if something happened (otherwise the caller picks up).
 func empty_use(target: Interactable) -> bool:
+	if service and service.empty_use(target):
+		return true
 	if target is Station:
 		var st := target as Station
 		match st.stype:
@@ -326,6 +336,10 @@ func _vessel_on(st: Station) -> Vessel:
 ## Hold `held`, use on `target`. Returns true when handled.
 func use_with(held: Pickable, target: Interactable) -> bool:
 	if held == null or target == null:
+		return false
+	if service and service.use_with(held, target):
+		return true
+	if target is DeviceSpot:
 		return false
 	var hv := Vessel.of(held)
 	var ing := _ingredient_of(held)

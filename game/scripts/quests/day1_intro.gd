@@ -1,12 +1,22 @@
 extends Node
-## Phase 1 playable slice of DAY 1 that exercises the guide system end to end:
-##   1) 출근하기 (tutorial, active pointers)
-##   2) 계란라면 조리 → 12번 좌석 배달 (pointer moves 냄비→싱크대→라면→스프→계란→인덕션→쟁반→좌석)
-##   3) 08번 좌석 마우스 교체 요청 (arrives mid-order: pick it in the notebook to switch guidance)
-## Cooking interactions are single E presses here; real ingredient handling arrives in Phase 4.
+## DAY 1 slice (Phase 5): the first night of work driven through the counter program.
+##   1) 출근하기 (tutorial, active pointers) → 관리 PC에서 좌석 현황 확인
+##   2) 첫 주문: 12번 계란라면 — 관리 프로그램에서 [접수] → 조리 → 배달 (튜토리얼 끝)
+##   3) 본격적인 업무: 주문 여러 건 + 고객 채팅 요청(마우스 교체·시간 충전·PC 재부팅·휴지·좌석 이동)
+##      + 시간이 끝난 손님이 나간 자리 정리. 업무수첩(Tab)에서 따라갈 일을 고른다.
+## The static task_* builders are kept for the guide-system tests.
 
 var hud: HUD
 var orders: OrderManager
+var requests: RequestManager
+var seats: SeatSystem
+## seconds after the first order is served → event
+const SCHEDULE := [
+	[2.0, "order", 5, "kimchi_rice", []], [6.0, "order", 16, "jjapaghetti", ["cheese"]],
+	[40.0, "request", "mouse", 8], [70.0, "request", "topup", 33], [95.0, "order", 21, "hotdog", []],
+	[96.0, "order", 21, "icetea", []], [130.0, "request", "reboot", 19], [170.0, "request", "toilet_paper", 23],
+	[200.0, "logout", 15], [240.0, "request", "move", 5], [260.0, "order", 23, "americano", []],
+]
 var _boss_spoken := false
 
 
@@ -59,23 +69,31 @@ func _on_objective() -> void:
 		hud.show_dialogue("김 사장", "오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.",
 			["네. 알겠습니다."])
 		await hud.dialogue_choice
-		hud.show_dialogue("김 사장", "조리법은 주방 벽에 붙여놨어. 아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", ["네."])
+		hud.show_dialogue("김 사장", "주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.", ["네."])
+		await hud.dialogue_choice
+		hud.show_dialogue("김 사장", "아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", ["네."])
 
 
 func _on_finished(task: GuideTask) -> void:
-	match task.id:
-		"commute":
-			var first := orders.create(12, "egg_ramen", [], "no_break", true)
-			first["task"].finished.connect(_on_first_order_done, CONNECT_ONE_SHOT)
-			await get_tree().create_timer(40.0).timeout
-			hud.toast("chat", "고객 채팅 · 08번 좌석", "아니 알바님. 여기 마우스가 왜 이래요?")
-			GuideManager.add_task(task_mouse_request(8), false)
+	if task.id == "commute":
+		var first := orders.create(12, "egg_ramen", [], "no_break", true)
+		first["task"].finished.connect(_on_first_order_done, CONNECT_ONE_SHOT)
 
 
 func _on_first_order_done(_t) -> void:
 	GuideManager.set_tutorial(false)   # after the first order: pointers only when needed
-	# SCENE 05: 본격적인 음식 주문 — several orders at once, pick one in the notebook
-	orders.create(5, "kimchi_rice")
-	orders.create(16, "jjapaghetti", ["cheese"])
-	orders.create(21, "hotdog")
-	orders.create(21, "icetea")
+	var t0 := 0.0
+	for ev in SCHEDULE:
+		await get_tree().create_timer(float(ev[0]) - t0).timeout
+		t0 = float(ev[0])
+		match ev[1]:
+			"order":
+				orders.create(ev[2], ev[3], ev[4])
+			"request":
+				if seats.seats.get(ev[3], {}).get("status", "") == "in_use":
+					if ev[2] == "topup":      # the customer asks because the time is nearly up
+						seats.seats[ev[3]]["remain"] = minf(float(seats.seats[ev[3]]["remain"]), 8.0)
+						seats.advance(0.0)
+					requests.create(ev[2], ev[3])
+			"logout":
+				seats.logout(ev[2])

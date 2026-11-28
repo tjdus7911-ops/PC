@@ -32,6 +32,7 @@ var _pause: PanelContainer
 var _guide_opt: OptionButton
 var _hold: Label
 var _flash: Label
+var program: CounterProgram
 
 
 func _ready() -> void:
@@ -65,6 +66,10 @@ func _ready() -> void:
 	_build_toasts(root)
 	_build_notebook(root)
 	_build_pause(root)
+	program = CounterProgram.new()
+	program.name = "CounterProgram"
+	root.add_child(program)
+	program.visible = false
 	GuideManager.objective_changed.connect(_refresh_objective)
 	_refresh_objective()
 
@@ -233,6 +238,10 @@ func toast(kind: String, title: String, body: String, seconds := 5.0) -> void:
 		AudioDirector.play("ui_order_alert")
 	elif kind == "chat":
 		AudioDirector.play("ui_chat_alert")
+	while _toasts.get_child_count() >= 4:      # keep the corner readable: oldest goes first
+		var old := _toasts.get_child(0)
+		_toasts.remove_child(old)
+		old.queue_free()
 	var p := PanelContainer.new()
 	var sb := _panel_style(0.8)
 	sb.border_width_left = 4
@@ -271,7 +280,7 @@ func _build_notebook(root: Control) -> void:
 
 
 func toggle_notebook() -> void:
-	if _dlg.visible or _pause.visible:
+	if _dlg.visible or _pause.visible or is_program_open():
 		return
 	_notebook.visible = not _notebook.visible
 	AudioDirector.play("paper_flip")
@@ -352,4 +361,8 @@ func toggle_pause() -> void:
 
 
 func is_menu_open() -> bool:
-	return _pause.visible or _notebook.visible or _dlg.visible
+	return _pause.visible or _notebook.visible or _dlg.visible or (program != null and program.visible)
+
+
+func is_program_open() -> bool:
+	return program != null and program.visible

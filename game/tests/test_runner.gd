@@ -32,6 +32,7 @@ func _ready() -> void:
 	player = main.player
 	level = main.level
 	player.hud = main.hud
+	main.seats.running = false      # the shift clock is driven explicitly by the counter tests
 	await _frames(30)
 	_test_level()
 	await _test_walkthrough()
@@ -44,6 +45,8 @@ func _ready() -> void:
 	await _test_doors_extra()
 	await _test_audio()
 	await _test_cooking()
+	await _test_counter()
+	await _test_day1_flow()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -524,7 +527,7 @@ func _test_cooking() -> void:
 	# ---- 계란라면, full guided flow ----
 	var o: Dictionary = OM.create(12, "egg_ramen", [], "no_break", true)
 	var seq: Array = [_gt()]
-	GM.notify("interact:counter_pc"); seq.append(_gt())
+	OM.accept(o["id"]); seq.append(_gt())
 	var pot := _fresh("pot_")
 	_hold(pot); seq.append(_gt())
 	var pv := Vessel.of(pot)
@@ -723,3 +726,240 @@ func _test_cooking() -> void:
 	OM.orders.clear()
 	if player.held:
 		_drop_held(b(14.6, 1.6, 0.0))
+
+
+# ---------------------------------------------------------------- Phase 5: counter program & requests
+var SS: SeatSystem
+var RQ: RequestManager
+var SV: ServiceSystem
+var PG: CounterProgram
+
+
+func _press(id: String) -> bool:
+	PG._refresh()
+	var bt: Button = PG.buttons.get(id)
+	if bt == null or not is_instance_valid(bt):
+		return false
+	bt.pressed.emit()
+	PG._refresh()
+	return true
+
+
+func _guided(id: String) -> bool:
+	PG._refresh()
+	var bt: Button = PG.buttons.get(id)
+	return bt != null and is_instance_valid(bt) and bool(bt.get_meta("guided", false))
+
+
+func _reply_latest(r: Dictionary) -> void:
+	PG.open()
+	PG._refresh()
+	_press("reply_%s_0" % r["id"])
+	PG.close()
+
+
+func _test_counter() -> void:
+	SS = main.seats
+	RQ = main.requests
+	SV = main.service
+	PG = main.hud.program
+	OM = main.orders
+	CK = level.cooking
+	GM.clear()
+	OM.orders.clear()
+	GM.set_tutorial(true)
+	_empty_hands()
+	# ---- seats & clock ----
+	check("seats: 40 seats, Day 1 regulars logged in", SS.seats.size() == 40 and SS.in_use_count() == 7, "%d in use" % SS.in_use_count())
+	check("seats: 27번 점검중 (boss: 손님 받지 말 것)", SS.seats[27]["status"] == "broken" and not SS.login(27, "x", 60))
+	check("seats: hall monitors follow the session (08 = game, 30 = login)", SS.screen_of(8) == "monitor_game4" and SS.screen_of(30) in ["", "monitor_login"], SS.screen_of(8))
+	var warned := []
+	SS.time_warning.connect(func(n): warned.append(n))
+	SS.seats[33]["remain"] = 42.0
+	var r33: float = SS.seats[33]["remain"]
+	SS.advance(33.0)
+	check("clock: prepaid time runs down; ≤10분 warning", warned.has(33) and absf(float(SS.seats[33]["remain"]) - (r33 - 33.0)) < 0.01, "%.0f분" % SS.seats[33]["remain"])
+	check("clock: 22:00 shift start text", SS.clock_text() == "22:00")
+	# ---- program open/close ----
+	var pc: Interactable = Interactable.by_target["counter_pc"]
+	pc.use()
+	await _frames(2)
+	check("program: opens from the 관리 PC, pointer suppressed, mouse free", PG.visible and GM.is_suppressed() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
+	check("program: 40 seat tiles laid out like the hall", PG._tiles.size() == 40 and (PG._tiles[1] as Button).position.y < (PG._tiles[31] as Button).position.y)
+	check("program: 27번 tile shows 점검중", "점검중" in (PG._tiles[27] as Button).text)
+	var ev := InputEventAction.new(); ev.action = "pause"; ev.pressed = true
+	player._unhandled_input(ev)
+	await _frames(2)
+	check("program: Esc closes it (not the pause menu)", not PG.visible and not main.hud._pause.visible and not GM.is_suppressed())
+	# ---- order accepted in the program ----
+	var o: Dictionary = OM.create(23, "americano", [], "", true)
+	check("order: first step is 관리 PC 접수", _gt() == "counter_pc" and o["status"] == "pending")
+	PG.open()
+	check("order: program opens on 주문 tab with 접수 framed (guide inside the program)", PG.tab == "orders" and _guided("accept_" + String(o["id"])))
+	_press("accept_" + String(o["id"]))
+	check("order: [접수] → 조리 중, guide moves to the kitchen", o["status"] == "accepted" and _gt() == "cup_stack", _gt())
+	PG.close()
+	OM.orders.clear()
+	GM.clear()
+	# ---- mouse request ----
+	var rm: Dictionary = RQ.create("mouse", 8, true)
+	check("request: chat message + unread badge", RQ.chats[8].back()["text"].contains("마우스") and RQ.unread_total() >= 1)
+	check("request: guide → reply at the 관리 PC", _gt() == "counter_pc")
+	PG.open()
+	check("request: program opens on 메시지 with the reply framed", PG.tab == "chat" and PG.chat_seat == 8 and _guided("reply_%s_0" % rm["id"]))
+	_press("reply_%s_0" % rm["id"])
+	PG.close()
+	check("request: reply posted, request accepted, guide → 여분 마우스", rm["status"] == "accepted" and RQ.chats[8].back()["from"] == "staff" and _gt() == "spare_mouse", _gt())
+	var spare := level.get_pickable("spare_mouse")
+	var spare_home: Vector3 = spare.item.global_position
+	_hold(spare)
+	check("request: guide → 08번 마우스", _gt() == "dev_mouse_08", _gt())
+	var spot: DeviceSpot = SV.spots["dev_mouse_08"]
+	var old_mouse: Node3D = spot.prop
+	check("swap: verb 교체하기", CK.verb_for(player.held, spot) == "교체하기")
+	CK.use_with(player.held, spot)
+	check("swap: spare installed on the desk, broken mouse in hand", player.held and player.held.kind == "broken_mouse" and player.held.item == old_mouse and spot.prop == spare.item and spare.item.global_position.distance_to(old_mouse.global_position) > 0.0)
+	check("swap: guide → 고장 장비 수거함", _gt() == "broken_box", _gt())
+	await _secs(2.5)
+	check("restock: a new spare mouse on the counter shelf", level.pickables.any(func(p): return is_instance_valid(p) and p.kind == "spare_mouse" and not p.held and p.item.global_position.distance_to(spare_home) < 0.05))
+	CK.use_with(player.held, Interactable.by_target["broken_box"])
+	await _frames(2)
+	check("request: done → customer thanks", rm["status"] == "done" and player.held == null and RQ.chats[8].back()["from"] == "customer")
+	# ---- topup ----
+	var rt: Dictionary = RQ.create("topup", 33, true)
+	_reply_latest(rt)
+	check("topup: guide back to the 관리 PC", _gt() == "counter_pc")
+	PG.open()
+	check("topup: program opens on 좌석 현황 with 33 selected", PG.tab == "seats" and PG.selected_seat == 33 and _guided("topup"))
+	var before: float = SS.seats[33]["remain"]
+	var rev: int = SS.pc_revenue
+	_press("topup")
+	PG.close()
+	check("topup: +60분, +1,200원, request done", absf(float(SS.seats[33]["remain"]) - before - 60.0) < 0.01 and SS.pc_revenue - rev == 1200 and rt["status"] == "done")
+	# ---- seat move ----
+	var rmv: Dictionary = RQ.create("move", 5, true)
+	_reply_latest(rmv)
+	PG.open()
+	PG.show_tab("seats")
+	_press("seat_05")
+	_press("move")
+	check("move: 이동 mode asks for a free seat", PG.move_from == 5)
+	_press("seat_27")
+	check("move: 점검 seat refused", PG.move_from == 5 and SS.seats[27]["status"] == "broken")
+	_press("seat_06")
+	PG.close()
+	check("move: session carried to 06 (닉네임·남은 시간·화면), 05 empty, request done",
+		SS.seats[6]["nick"] == "새벽감성" and SS.seats[5]["status"] == "empty" and SS.screen_of(6) == "monitor_game2" and SS.screen_of(5) == "monitor_login" and rmv["status"] == "done")
+	# ---- frozen PC ----
+	var rr: Dictionary = RQ.create("reboot", 19, true)
+	check("reboot: PC frozen, tile shows a call", SS.seats[19]["frozen"] and PG._seat_status_key(SS.seats[19]) == "call")
+	_reply_latest(rr)
+	check("reboot: guide → 19번 본체", _gt() == "pc_19", _gt())
+	CK.empty_use(SV.spots["pc_19"])
+	check("reboot: screen goes dark first", SS.screen_of(19) == "monitor_off")
+	await _secs(4.0)
+	check("reboot: back to the game, request done", SS.screen_of(19) == "monitor_game3" and not SS.seats[19]["frozen"] and rr["status"] == "done", SS.screen_of(19))
+	# ---- toilet paper ----
+	var rp: Dictionary = RQ.create("toilet_paper", 23, true)
+	_reply_latest(rp)
+	check("toilet: guide → 창고", _gt() == "storage")
+	GM.notify("zone:storage")
+	_hold(level.get_pickable("toilet_roll_01"))
+	check("toilet: guide → 휴지걸이", _gt() == "toilet_paper", _gt())
+	var holder: Interactable = Interactable.by_target["toilet_paper"]
+	check("toilet: verb 휴지 채우기", CK.verb_for(player.held, holder) == "휴지 채우기")
+	CK.use_with(player.held, holder)
+	check("toilet: roll used, request done", player.held == null and rp["status"] == "done" and not SV.toilet_empty)
+	# ---- a customer leaves: 좌석 정리 ----
+	var bowl := _fresh("bowl_")
+	bowl.item.global_position = CK.deliveries[15].desk_top + Vector3(0.1, 0.002, 0)
+	bowl.set_enabled(false)
+	bowl.set_meta("served", 15)
+	SS.logout(15)
+	var rc: Dictionary = RQ.find("clean", 15)
+	check("logout: seat → 정리 필요, mess left on the desk, clean job created", SS.seats[15]["status"] == "cleaning" and SV.mess[15].size() >= 3 and not rc.is_empty() and rc["dishes"] == 1, "%d items" % SV.mess.get(15, []).size())
+	GM.select_task(rc["id"])
+	check("clean: guide → 쟁반", _gt() == "tray")
+	_hold(level.get_pickable("cleaning_rag_02"))
+	var desk: DeliveryPoint = CK.deliveries[15]
+	check("clean: rag can't wipe a desk that still has trash on it", CK.verb_for(player.held, desk) == "")
+	_empty_hands()
+	var tray := _fresh("tray_")
+	_hold(tray)
+	check("clean: verb 쓰레기·그릇 담기", CK.verb_for(tray, desk) == "쓰레기·그릇 담기")
+	CK.use_with(tray, desk)
+	check("clean: desk cleared onto the tray", not SV._has_mess(15) and SV.tray_load[tray]["trash"].size() >= 2 and SV.tray_load[tray]["dishes"].size() == 1 and _gt() == "trash_counter", _gt())
+	CK.use_with(tray, _st("trash_counter"))
+	check("clean: trash dumped, guide → 싱크대", SV.tray_load[tray]["trash"].is_empty() and _gt() == "sink", _gt())
+	CK.use_with(tray, _st("sink"))
+	# the rag was already picked up once above, so that step is never re-guided
+	check("clean: dishes into the sink, guide skips the 행주 step done earlier", not SV.tray_load.has(tray) and _gt() == "seat_15", _gt())
+	_empty_hands()
+	_hold(level.get_pickable("cleaning_rag_01"))
+	check("clean: guide → 15번 좌석 책상 닦기", _gt() == "seat_15")
+	CK.use_with(player.held, desk)
+	check("clean: wiped → 빈자리 again, request done", SS.seats[15]["status"] == "empty" and rc["status"] == "done")
+	_empty_hands()
+	# ---- time runs out on its own ----
+	var r12: float = SS.seats[12]["remain"]
+	SS.advance(r12 + 0.5)
+	check("clock: time over → auto logout + clean job", SS.seats[12]["status"] == "cleaning" and not RQ.find("clean", 12).is_empty())
+	# ---- unanswered customers ping again ----
+	var late_before := RQ.late
+	var rk: Dictionary = RQ.create("keyboard", 23)
+	rk["age"] = RequestManager.PATIENCE + 0.1
+	await _frames(2)
+	check("chat: unanswered request pings again and counts as late", RQ.chats[23].back()["text"] == RequestManager.PINGS[0] and RQ.late == late_before + 1)
+	# ---- in-program guide follows the display policy ----
+	GM.clear()
+	GM.set_tutorial(false)
+	Settings.guide_mode = Settings.GuideMode.WHEN_NEEDED
+	var rk2: Dictionary = RQ.create("headset", 23, true)
+	PG.open()
+	PG.show_tab("chat"); PG.chat_seat = 23
+	check("policy: no frame right away when guide is 'when needed'", not _guided("reply_%s_0" % rk2["id"]))
+	await _secs(Settings.guide_idle_seconds + 0.5)
+	check("policy: frame appears after idling in the program", _guided("reply_%s_0" % rk2["id"]))
+	Settings.guide_mode = Settings.GuideMode.OFF
+	check("policy: guide off → no frame", not _guided("reply_%s_0" % rk2["id"]))
+	Settings.guide_mode = Settings.GuideMode.ALWAYS
+	PG.show_tab("sales")
+	PG._refresh()
+	check("program: 정산 tab sums PC fees and food", PG._sales.text.contains("PC 이용료") and PG._sales.text.contains(PG._won(SS.pc_revenue)))
+	PG.close()
+	Settings.guide_mode = Settings.GuideMode.WHEN_NEEDED
+	GM.clear()
+
+
+func _finish_task(t: GuideTask) -> void:
+	for st in t.steps.duplicate():
+		t.complete_step(st["id"])
+
+
+func _test_day1_flow() -> void:
+	GM.clear()
+	OM.orders.clear()
+	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
+	q.hud = main.hud
+	q.orders = OM
+	q.requests = RQ
+	q.seats = SS
+	q.set("_boss_spoken", true)
+	main.add_child(q)
+	q.start()
+	var commute: GuideTask = GM.get_task("commute")
+	check("day1: shift starts with the commute tutorial", commute != null and GM.tutorial_active and commute.steps.back()["target"] == "counter_pc")
+	_finish_task(commute)
+	await _frames(2)
+	var first: Array = OM.orders.filter(func(o): return o["seat"] == 12)
+	check("day1: first order arrives in the program as 접수 대기, guide → 관리 PC", first.size() == 1 and first[0]["status"] == "pending" and _gt() == "counter_pc")
+	OM.accept(first[0]["id"])
+	_finish_task(first[0]["task"])
+	await _frames(2)
+	check("day1: tutorial ends after the first order", not GM.tutorial_active)
+	await _secs(6.5)
+	var seats_ordered: Array = OM.orders.map(func(o): return o["seat"])
+	check("day1: then several orders at once (05 김치볶음밥, 16 짜파게티+치즈)", 5 in seats_ordered and 16 in seats_ordered, str(seats_ordered))
+	q.queue_free()
+	GM.clear()
+	OM.orders.clear()

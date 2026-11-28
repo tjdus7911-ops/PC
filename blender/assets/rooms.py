@@ -162,6 +162,51 @@ def toilet_paper_holder():
                                         cyl("roll", 0.12, 0.09, (0, -0.0, 0.15), m["pwhite"], 24, rot=(0, math.pi / 2, 0), origin="center")])
 
 
+@asset("rooms", col="bbox", interact={"name": "점보롤 휴지"})
+def toilet_roll():
+    """비닐 포장된 점보롤 휴지 (창고 보관분)."""
+    m = M()
+    paper = mat("roll_paper", color=(0.9, 0.89, 0.85), rough=0.9)
+    outer = cyl("roll", 0.12, 0.09, (0, 0, 0), paper, 28)
+    core = cyl("core", 0.035, 0.092, (0, 0, -0.001), mat("roll_core", color=(0.55, 0.42, 0.28), rough=0.85), 14)
+    wrap = cyl("wrap", 0.123, 0.07, (0, 0, 0.01), mat("roll_wrap", color=(0.85, 0.9, 0.95), rough=0.2, alpha=0.35), 28)
+    return join("toilet_roll", [outer, core, wrap])
+
+
+@asset("rooms", col="bbox", interact={"name": "고장 장비 수거함"})
+def broken_parts_box():
+    """카운터 하부 선반의 고장 장비 수거 상자 (라벨 부착, 뚜껑 없음)."""
+    m = M()
+    W, D, H = 0.34, 0.26, 0.2
+    p = [box("bottom", (W, D, 0.006), (0, 0, 0), m["cardboard"], origin="bottom")]
+    for sx in (-1, 1):
+        p.append(box("side", (0.006, D, H), (sx * W / 2, 0, 0), m["cardboard"], origin="bottom"))
+    for sy in (-1, 1):
+        p.append(box("end", (W, 0.006, H), (0, sy * D / 2, 0), m["cardboard"], origin="bottom"))
+    p.append(plane("label", 0.22, 0.11, (0, -D / 2 - 0.004, 0.11), mat("label_broken", image="food/label_broken.png", rough=0.7), rot=(math.pi / 2, 0, 0)))
+    # a tangle of dead cables inside
+    p.append(tube_path("dead_cable", [(-0.1, -0.05, 0.03), (0.0, 0.06, 0.05), (0.09, -0.03, 0.04), (0.05, 0.08, 0.08)], 0.004, m["cable"]))
+    return join("broken_parts_box", p)
+
+
+@asset("rooms", col="bbox", interact={"name": "행주"})
+def cleaning_rag():
+    """접힌 극세사 행주 (좌석 정리용)."""
+    cloth = mat("rag_microfiber", color=(0.2, 0.38, 0.58), rough=0.98)
+    rr = random.Random(9)
+    layers = []
+    for i in range(3):          # folded in three: thin layers, slightly offset, wrinkled
+        l = box("rag_%d" % i, (0.2 - 0.004 * i, 0.135, 0.004), (rr.uniform(-0.004, 0.004), rr.uniform(-0.003, 0.003), 0.0045 * i), cloth, bevel=0.0018, segs=1, origin="bottom")
+        sub = l.modifiers.new("s", "SUBSURF"); sub.levels = 3; sub.subdivision_type = "SIMPLE"   # keep the corners square
+        bpy.context.view_layer.objects.active = l
+        bpy.ops.object.modifier_apply(modifier="s")
+        for v in l.data.vertices:
+            v.co.z += 0.0015 * math.sin(v.co.x * 55 + i) * math.cos(v.co.y * 40) + rr.uniform(-0.0006, 0.0006)
+        layers.append(l)
+    fold = cyl("fold", 0.0065, 0.196, (0, 0.0665, 0.0068), cloth, 12, rot=(0, math.pi / 2, 0), origin="center")   # rounded folded edge
+    return join("cleaning_rag", layers + [fold])
+
+
 # ---------------------------------------------------------------- storage / electrical
 @asset("rooms", col="bbox", interact={"name": "종이상자"})
 def cardboard_box():

@@ -28,6 +28,19 @@ HUD ◀── GuideManager.get_display()  (목표 문구, n/m, 대상, 포인터
 
 주문이 생기면 `OrderManager.create()`가 `RecipeBook.steps_for(메뉴, 좌석, 추가토핑)`으로 단계를 만들어 GuideTask로 등록한다. 단계는 실제 조리 이벤트로 완료된다 — `pickup:pot`, `fill:pot`, `add:egg`, `cooked:noodle`, `drain:pot`, `stir:pot`, `fried:pan`, `heated:hotdog`, `ice:cup`, `dish:<메뉴>`, `tray:<메뉴>`, `deliver:<좌석>`. 재료를 순서와 다르게 먼저 넣어도 그 단계는 다시 안내하지 않는다. 테스트로 확인한 12번 계란라면 포인터 순서: 관리 PC → 냄비 보관대 → 싱크대 → 라면 선반 → 스프 → 계란 → 인덕션 → 그릇 선반 → 쟁반 → 12번 좌석 → 카운터.
 
+## 관리 프로그램 안의 가이드 (Phase 5)
+
+관리 프로그램을 여는 동안 3D 포인터는 숨겨지고(`push_suppress("program")`), 대신 지금 단계에 필요한 **탭과 버튼에 얇은 아이보리 테두리**가 생긴다(깜빡임 없음). 표시 정책은 3D 포인터와 같다 — 튜토리얼·'항상 표시'면 바로, '필요할 때 표시'면 프로그램 안에서 20초 동안 진행이 없을 때, '끄기'면 표시하지 않음 (`GuideManager.hint_allowed()`).
+
+| 단계 트리거 | 프로그램이 여는 탭 · 테두리 |
+| --- | --- |
+| `accept:<주문 id>` | 주문 탭 → 해당 주문의 [접수] |
+| `reply:<요청 id>` | 메시지 탭 → 해당 좌석 대화 → 첫 번째 답장 |
+| `topup:<좌석>` | 좌석 현황 → 해당 좌석 타일 → [시간 추가] |
+| `move:<좌석>` | 좌석 현황 → 해당 좌석 타일 → [좌석 이동] |
+
+고객 요청의 단계 트리거: `pickup:spare_mouse` → `swap:mouse:8` → `bin:mouse`, `reboot:19`, `zone:storage` → `pickup:toilet_roll` → `refill:toilet`, 좌석 정리는 `pickup:serving_tray` → `collect:15` → `dump:15` → (`wash:15`) → `pickup:cleaning_rag` → `cleaned:15`.
+
 ## 단계 정의 예 (계란라면, 수동 정의)
 
 ```gdscript

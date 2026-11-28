@@ -398,6 +398,34 @@ def tissue_crumpled():
     return join("tissue_crumpled", [s])
 
 
+@asset("hall", col="bbox")
+def cupnoodle_empty():
+    """다 먹은 컵라면 용기 (뚜껑 반쯤 젖혀짐, 나무젓가락)."""
+    m = M()
+    cup = lathe("cup", [(0, 0), (0.038, 0), (0.048, 0.095), (0.05, 0.1), (0.046, 0.1), (0.036, 0.004), (0, 0.004)], (0, 0, 0),
+                mat("pkg_cup_noodle", image="food/cup_noodle.png", rough=0.5), 22)
+    # foil lid peeled back, still hinged on the rim
+    lid = cyl("lid", 0.049, 0.0015, (0, 0.0563, 0.1473), mat("foil_lid", color=(0.5, 0.46, 0.4), rough=0.55, metal=0.5), 22, rot=(math.radians(-100), 0, 0), origin="center")
+    broth = cyl("broth", 0.044, 0.004, (0, 0, 0.06), mat("broth_left", color=(0.55, 0.18, 0.06), rough=0.1), 18)
+    sticks = [box("stick", (0.005, 0.2, 0.004), (0.01 + i * 0.008, 0.02, 0.1), m["wood"], rot=(math.radians(20), 0, 0.1)) for i in range(2)]
+    return join("cupnoodle_empty", [cup, lid, broth] + sticks)
+
+
+@asset("hall", col="bbox")
+def snack_wrapper():
+    """뜯어서 비운 과자 봉지 (구겨짐)."""
+    b = box("bag", (0.14, 0.2, 0.012), (0, 0, 0), mat("pkg_bag_snack", image="food/bag_snack.png", rough=0.25, metal=0.3), bevel=0.004, segs=2, origin="bottom")
+    sub = b.modifiers.new("s", "SUBSURF"); sub.levels = 1
+    bpy.context.view_layer.objects.active = b
+    bpy.ops.object.modifier_apply(modifier="s")
+    rr = random.Random(17)
+    for v in b.data.vertices:
+        end = abs(v.co.y) / 0.1                      # crimped seals at both ends
+        v.co.z = v.co.z * (1.0 - 0.8 * end ** 4) + rr.uniform(0.0, 0.006)
+        v.co.x *= rr.uniform(0.9, 1.03) * (1.0 - 0.15 * end ** 6)
+    return join("snack_wrapper", [b])
+
+
 @asset("hall", col="bbox", interact={"name": "콘크리트 기둥"})
 def column():
     """콘크리트 기둥 (모서리 보호대, 하단 걸레받이)."""
