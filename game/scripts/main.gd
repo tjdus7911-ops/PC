@@ -16,6 +16,9 @@ var phone: CounterPhone
 
 
 func _ready() -> void:
+	if "--autoplay" in OS.get_cmdline_user_args() and get_tree().root.get_node_or_null("AutoPilot") == null:
+		get_tree().root.add_child.call_deferred(preload("res://tools/autoplay.gd").new())
+		await get_tree().process_frame
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--day=") and not GameState.has_meta("cli_day"):
 			GameState.set_meta("cli_day", true)     # only once: later reloads follow the story

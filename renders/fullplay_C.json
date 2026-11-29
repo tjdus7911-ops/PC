@@ -1,0 +1,80 @@
+{
+  "continue_tested": true,
+  "days": {
+    "1": {
+      "all_events": true,
+      "ending": false,
+      "events": "21/21",
+      "game_minutes_equiv": 14.3,
+      "max_nodes": 2964,
+      "orders_late": 4,
+      "orders_open": 5,
+      "real_ms": 5412,
+      "stars": 1,
+      "static_mem_mb": 427,
+      "steps_simulated": 104
+    },
+    "2": {
+      "all_events": true,
+      "ending": false,
+      "events": "20/20",
+      "game_minutes_equiv": 15.2,
+      "max_nodes": 2974,
+      "orders_late": 6,
+      "orders_open": 6,
+      "real_ms": 5827,
+      "stars": 1,
+      "static_mem_mb": 424.3,
+      "steps_simulated": 109
+    },
+    "3": {
+      "all_events": true,
+      "ending": false,
+      "events": "15/15",
+      "game_minutes_equiv": 6.7,
+      "max_nodes": 2972,
+      "orders_late": 3,
+      "orders_open": 4,
+      "real_ms": 2581,
+      "stars": 2,
+      "static_mem_mb": 438.9,
+      "steps_simulated": 73
+    },
+    "4": {
+      "all_events": true,
+      "ending": false,
+      "events": "10/10",
+      "game_minutes_equiv": 5.9,
+      "max_nodes": 3182,
+      "orders_late": 2,
+      "orders_open": 3,
+      "real_ms": 2005,
+      "stars": 3,
+      "static_mem_mb": 459.2,
+      "steps_simulated": 58
+    },
+    "5": {
+      "all_events": true,
+      "ending": true,
+      "events": "9/9",
+      "game_minutes_equiv": 4.2,
+      "max_nodes": 2847,
+      "orders_late": 1,
+      "orders_open": 2,
+      "real_ms": 1961,
+      "static_mem_mb": 397.9,
+      "steps_simulated": 38
+    }
+  },
+  "ending": "stay",
+  "ending_lines": 5,
+  "endings_seen": [
+    "true_open",
+    "escape",
+    "stay"
+  ],
+  "errors": [],
+  "ok": true,
+  "save_cleared": true,
+  "wall_seconds": 25.704
+}

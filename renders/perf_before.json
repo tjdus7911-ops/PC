@@ -1,0 +1,67 @@
+{
+  "avg_frame_ms": 506.86,
+  "label": "before",
+  "lights": 35,
+  "mesh_instances": 803,
+  "nodes": 2750,
+  "optimizer": {
+
+  },
+  "physics_ms": 0.6,
+  "process_ms": 168.5,
+  "quality": 2,
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "shadow_lights": 9,
+  "static_mem_mb": 79.9,
+  "video_mem_mb": 382.4,
+  "views": {
+    "corridor": {
+      "draw_calls": 4418,
+      "frame_ms": 799.57,
+      "objects": 3346,
+      "primitives": 716677
+    },
+    "counter_to_hall": {
+      "draw_calls": 5556,
+      "frame_ms": 733.87,
+      "objects": 4404,
+      "primitives": 829829
+    },
+    "hall_back_to_counter": {
+      "draw_calls": 5206,
+      "frame_ms": 954.67,
+      "objects": 4204,
+      "primitives": 910274
+    },
+    "kitchen": {
+      "draw_calls": 344,
+      "frame_ms": 227.84,
+      "objects": 184,
+      "primitives": 22296
+    },
+    "storage": {
+      "draw_calls": 545,
+      "frame_ms": 177.26,
+      "objects": 450,
+      "primitives": 67984
+    },
+    "street": {
+      "draw_calls": 18,
+      "frame_ms": 47.4,
+      "objects": 18,
+      "primitives": 692
+    },
+    "toilet": {
+      "draw_calls": 165,
+      "frame_ms": 161.17,
+      "objects": 149,
+      "primitives": 29130
+    },
+    "vestibule_to_hall": {
+      "draw_calls": 6033,
+      "frame_ms": 953.09,
+      "objects": 4765,
+      "primitives": 848282
+    }
+  }
+}

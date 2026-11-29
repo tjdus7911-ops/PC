@@ -771,6 +771,10 @@
   "en": "Don't just leave.",
   "ja": "行かないで。"
  },
+ "그래픽 품질": {
+  "en": "Graphics quality",
+  "ja": "グラフィック品質"
+ },
  "그럼 수고해. 난 먼저 들어간다.": {
   "en": "Well, good luck. I'm heading home.",
   "ja": "じゃ、頑張れよ。俺は先に帰る。"
@@ -850,6 +854,10 @@
  "남은 시간 10분 이하": {
   "en": "10 min or less left",
   "ja": "残り10分以下"
+ },
+ "낮음": {
+  "en": "Low",
+  "ja": "低"
  },
  "내일 출근인데… 한 판만 더 하고 갈게요.": {
   "en": "I have work tomorrow… just one more game.",
@@ -986,6 +994,10 @@
  "노릇하게 튀기세요.": {
   "en": "Fry until golden.",
   "ja": "きつね色に揚げてください。"
+ },
+ "높음": {
+  "en": "High",
+  "ja": "高"
  },
  "늦지 않게 와 주세요.": {
   "en": "Please don't be late.",
@@ -1271,6 +1283,10 @@
   "en": "And follow the night shift rules on the wall. Check the toilets once every two hours.",
   "ja": "壁に貼ってある夜勤の規則も必ず守れよ。トイレは2時間に1回見ること。"
  },
+ "보통": {
+  "en": "Medium",
+  "ja": "中"
+ },
  "복숭아 아이스티": {
   "en": "Peach iced tea",
   "ja": "ピーチアイスティー"
@@ -1474,6 +1490,10 @@
  "수고하세요~": {
   "en": "Good work~",
   "ja": "お疲れさまです〜"
+ },
+ "수직 동기화 (VSync)": {
+  "en": "Vertical sync (VSync)",
+  "ja": "垂直同期 (VSync)"
  },
  "수화기": {
   "en": "Handset",
@@ -2022,6 +2042,10 @@
  "전자레인지에 데우세요.": {
   "en": "Heat it in the microwave.",
   "ja": "電子レンジで温めてください。"
+ },
+ "전체 화면": {
+  "en": "Fullscreen",
+  "ja": "フルスクリーン"
  },
  "전화 받기": {
   "en": "Answer phone",

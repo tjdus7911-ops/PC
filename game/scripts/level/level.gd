@@ -127,6 +127,15 @@ func load_level() -> void:
 	spawn = Transform3D(Basis(Vector3.UP, float(s[3])), b2g(s))
 	_build_environment()
 	_setup_audio()
+	if not "--no-optimize" in OS.get_cmdline_user_args():
+		optimize_stats = LevelOptimizer.optimize(self)
+	apply_graphics()
+	Settings.changed.connect(func(k, _v):
+		if k == "graphics_quality" and is_inside_tree():
+			apply_graphics())
+
+
+var optimize_stats := {}
 
 
 # ------------------------------------------------------------------ interaction
@@ -329,10 +338,32 @@ func _build_lights() -> void:
 		light.set_meta("state", state)
 		if shadow_zones.has(zone) and shadow_budget > 0:
 			light.shadow_enabled = true
+			light.set_meta("shadow_rank", SHADOW_RANK.get(zone, 9) * 10 + 10 - shadow_budget)
 			shadow_budget -= 1
 		add_child(light)
 		light.global_position = pos
 		lights_by_zone.get_or_add(zone, []).append(light)
+
+
+## Which shadowed lights stay shadowed at lower quality (lower rank first): the back rooms
+## where the horror happens before the kitchen.
+const SHADOW_RANK := {"corridor": 0, "storage": 1, "electrical": 2, "toilet": 3, "stairwell": 4, "kitchen": 5}
+
+
+## Graphics preset (Settings.graphics_quality): shadowed-light budget, SSAO, glow.
+func apply_graphics() -> void:
+	var q := Settings.quality()
+	var ranked: Array = []
+	for zone in lights_by_zone:
+		for l in lights_by_zone[zone]:
+			if (l as Light3D).has_meta("shadow_rank"):
+				ranked.append(l)
+	ranked.sort_custom(func(a, b): return int(a.get_meta("shadow_rank")) < int(b.get_meta("shadow_rank")))
+	for i in ranked.size():
+		(ranked[i] as Light3D).shadow_enabled = i < int(q["shadow_lights"])
+	if environment:
+		environment.ssao_enabled = q["ssao"]
+		environment.glow_enabled = q["glow"]
 
 
 func apply_day(d: int) -> void:

@@ -21,6 +21,7 @@ static var _outline_mat: ShaderMaterial
 
 
 func _ready() -> void:
+	add_to_group("interactable")
 	collision_layer = LAYER_INTERACT
 	collision_mask = 0
 	monitoring = false

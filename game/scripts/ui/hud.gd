@@ -333,8 +333,8 @@ func _build_pause(root: Control) -> void:
 	_pause = PanelContainer.new()
 	_pause.add_theme_stylebox_override("panel", _panel_style(0.9))
 	_pause.set_anchors_preset(Control.PRESET_CENTER)
-	_pause.position = Vector2(-260, -200)
-	_pause.custom_minimum_size = Vector2(520, 400)
+	_pause.position = Vector2(-260, -290)
+	_pause.custom_minimum_size = Vector2(520, 560)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	_pause.add_child(v)
@@ -375,6 +375,23 @@ func _build_pause(root: Control) -> void:
 	lopt.item_selected.connect(func(i): Loc.set_language(Loc.LANGS[i]))
 	lrow.add_child(ll); lrow.add_child(lopt)
 	v.add_child(lrow)
+	var grow := HBoxContainer.new()
+	var gl := Label.new(); gl.text = "그래픽 품질"; gl.custom_minimum_size.x = 200
+	var gopt := OptionButton.new()
+	for t in ["낮음", "보통", "높음"]:
+		gopt.add_item(t)
+	gopt.select(clampi(Settings.graphics_quality, 0, 2))
+	gopt.item_selected.connect(func(i): Settings.set_value("graphics_quality", i))
+	grow.add_child(gl); grow.add_child(gopt)
+	v.add_child(grow)
+	var fs := CheckBox.new(); fs.text = "전체 화면"
+	fs.button_pressed = Settings.fullscreen
+	fs.toggled.connect(func(on): Settings.set_value("fullscreen", on))
+	v.add_child(fs)
+	var vs := CheckBox.new(); vs.text = "수직 동기화 (VSync)"
+	vs.button_pressed = Settings.vsync
+	vs.toggled.connect(func(on): Settings.set_value("vsync", on))
+	v.add_child(vs)
 	var resume := Button.new(); resume.text = "계속하기"; resume.pressed.connect(toggle_pause)
 	var quit := Button.new(); quit.text = "게임 종료"; quit.pressed.connect(func(): get_tree().quit())
 	v.add_child(resume); v.add_child(quit)

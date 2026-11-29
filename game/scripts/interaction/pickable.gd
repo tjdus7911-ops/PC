@@ -57,6 +57,7 @@ func take(hand: Node3D) -> void:
 	held = true
 	set_focused(false)
 	_set_physics(false)
+	LevelOptimizer.unzone(item)
 	item.reparent(hand, false)
 	item.position = Vector3(0, -0.06, 0)
 	item.rotation = Vector3.ZERO

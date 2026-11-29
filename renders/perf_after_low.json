@@ -1,0 +1,74 @@
+{
+  "avg_frame_ms": 70.23,
+  "label": "after_low",
+  "lights": 35,
+  "mesh_instances": 994,
+  "nodes": 2968,
+  "optimizer": {
+    "back_props": 72,
+    "batched_meshes": 242,
+    "batched_surfaces": 657,
+    "batches": 191,
+    "hall_props": 464,
+    "no_shadow": 285,
+    "occluders": 25,
+    "ranged": 233
+  },
+  "physics_ms": 1.85,
+  "process_ms": 69.34,
+  "quality": 0,
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "shadow_lights": 0,
+  "static_mem_mb": 78.8,
+  "video_mem_mb": 392.8,
+  "views": {
+    "corridor": {
+      "draw_calls": 353,
+      "frame_ms": 70.4,
+      "objects": 364,
+      "primitives": 163750
+    },
+    "counter_to_hall": {
+      "draw_calls": 1078,
+      "frame_ms": 178.94,
+      "objects": 1107,
+      "primitives": 544573
+    },
+    "hall_back_to_counter": {
+      "draw_calls": 1261,
+      "frame_ms": 193.64,
+      "objects": 1289,
+      "primitives": 590713
+    },
+    "kitchen": {
+      "draw_calls": 167,
+      "frame_ms": 35.83,
+      "objects": 173,
+      "primitives": 32065
+    },
+    "storage": {
+      "draw_calls": 37,
+      "frame_ms": 18.88,
+      "objects": 40,
+      "primitives": 3188
+    },
+    "street": {
+      "draw_calls": 18,
+      "frame_ms": 9.65,
+      "objects": 18,
+      "primitives": 692
+    },
+    "toilet": {
+      "draw_calls": 44,
+      "frame_ms": 19.98,
+      "objects": 57,
+      "primitives": 6384
+    },
+    "vestibule_to_hall": {
+      "draw_calls": 26,
+      "frame_ms": 34.51,
+      "objects": 27,
+      "primitives": 14536
+    }
+  }
+}

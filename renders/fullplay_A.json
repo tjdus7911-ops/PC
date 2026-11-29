@@ -1,0 +1,82 @@
+{
+  "clues": 4,
+  "continue_tested": true,
+  "days": {
+    "1": {
+      "all_events": true,
+      "ending": false,
+      "events": "21/21",
+      "game_minutes_equiv": 14.3,
+      "max_nodes": 3071,
+      "orders_late": 4,
+      "orders_open": 5,
+      "real_ms": 5885,
+      "stars": 1,
+      "static_mem_mb": 427.3,
+      "steps_simulated": 104
+    },
+    "2": {
+      "all_events": true,
+      "ending": false,
+      "events": "20/20",
+      "game_minutes_equiv": 15.3,
+      "max_nodes": 3102,
+      "orders_late": 6,
+      "orders_open": 6,
+      "real_ms": 4945,
+      "stars": 1,
+      "static_mem_mb": 424.9,
+      "steps_simulated": 109
+    },
+    "3": {
+      "all_events": true,
+      "ending": false,
+      "events": "15/15",
+      "game_minutes_equiv": 6.9,
+      "max_nodes": 3065,
+      "orders_late": 3,
+      "orders_open": 4,
+      "real_ms": 2349,
+      "stars": 2,
+      "static_mem_mb": 439.8,
+      "steps_simulated": 73
+    },
+    "4": {
+      "all_events": true,
+      "ending": false,
+      "events": "10/10",
+      "game_minutes_equiv": 5.9,
+      "max_nodes": 3283,
+      "orders_late": 2,
+      "orders_open": 3,
+      "real_ms": 2214,
+      "stars": 3,
+      "static_mem_mb": 460.2,
+      "steps_simulated": 58
+    },
+    "5": {
+      "all_events": true,
+      "ending": true,
+      "events": "9/9",
+      "game_minutes_equiv": 4.3,
+      "max_nodes": 2959,
+      "orders_late": 1,
+      "orders_open": 2,
+      "real_ms": 1827,
+      "static_mem_mb": 398.9,
+      "steps_simulated": 38
+    }
+  },
+  "ending": "true_open",
+  "ending_lines": 5,
+  "endings_seen": [
+    "true_open",
+    "escape",
+    "stay"
+  ],
+  "errors": [],
+  "ok": true,
+  "save_cleared": true,
+  "wall_seconds": 24.693,
+  "watched_recording": true
+}

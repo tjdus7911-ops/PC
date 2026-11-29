@@ -43,6 +43,12 @@ func _ready() -> void:
 		print("\n==== %d checks, %d failed ====" % [results.size(), f2.size()])
 		get_tree().quit(1 if f2.size() > 0 else 0)
 		return
+	if "--only-phase10" in OS.get_cmdline_user_args():
+		await _test_phase10()
+		var f4 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f4.size()])
+		get_tree().quit(1 if f4.size() > 0 else 0)
+		return
 	if "--only-phase9" in OS.get_cmdline_user_args():
 		await _test_phase9()
 		var f3 := results.filter(func(r): return not r[1])
@@ -71,6 +77,7 @@ func _ready() -> void:
 	await _test_day1_night()
 	await _test_nights()
 	await _test_phase9()
+	await _test_phase10()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -1524,3 +1531,70 @@ func _test_phase9() -> void:
 	check("i18n: back to Korean", tr("설정") == "설정" and Settings.subtitle_language == "ko")
 	GameState.reset()
 	GameState.delete_save()
+
+
+# ------------------------------------------------------------------ Phase 10
+func _test_phase10() -> void:
+	var lv: Level = main.level
+	var st: Dictionary = lv.optimize_stats
+	check("optimize: hall furniture merged into per-cell batches", st.get("batches", 0) >= 16 and st.get("batched_meshes", 0) >= 200, str(st))
+	var desk: Node = lv.scene.find_child("desk_01", true, false)
+	var dmeshes: Array = desk.find_children("*", "MeshInstance3D", true, false) if desk else []
+	if desk is MeshInstance3D:
+		dmeshes.append(desk)
+	check("optimize: merged originals are hidden (drawn once, in the batch)", not dmeshes.is_empty() and dmeshes.all(func(x): return not x.visible))
+	var mon: Node = lv.scene.find_child("monitor_01", true, false)
+	var mouse: Node = lv.scene.find_child("mouse_01", true, false)
+	var mon_mi: MeshInstance3D = mon as MeshInstance3D if mon is MeshInstance3D else mon.find_child("*", true, false) as MeshInstance3D
+	check("optimize: gameplay props stay live (monitor screen swap, swappable devices)", mon_mi != null and mon_mi.visible and not mon_mi.has_meta("batched")
+		and mouse != null and not mouse.has_meta("batched") and main.service.spot("mouse", 1) != null and main.service.spot("pc", 1) != null)
+	var live_ok := true
+	for n in range(1, 41):
+		for dev in ["mouse", "keyboard", "headset", "pc", "monitor"]:
+			var pr: Node = lv.scene.find_child("%s_%02d" % [dev, n], true, false)
+			if pr == null or pr.has_meta("batched") or not (pr as Node3D).is_visible_in_tree():
+				live_ok = false
+	check("optimize: all 40 seats' devices and monitors are untouched by batching", live_ok)
+	check("optimize: wall occluders built from the wall colliders", st.get("occluders", 0) >= 15 and ProjectSettings.get_setting("rendering/occlusion_culling/use_occlusion_culling"))
+	var hall_bit := 1 << (LevelOptimizer.HALL_LAYER - 1)
+	var back_bit := 1 << (LevelOptimizer.BACK_LAYER - 1)
+	var cor: Light3D = lv.lights_by_zone["corridor"][0]
+	var hl: Light3D = lv.lights_by_zone["hall"][0]
+	check("optimize: no light through walls — corridor lights skip the hall layer, hall lights the back rooms",
+		(cor.light_cull_mask & hall_bit) == 0 and (hl.light_cull_mask & back_bit) == 0 and (hl.light_cull_mask & hall_bit) != 0
+		and st.get("hall_props", 0) > 100 and st.get("back_props", 0) > 20)
+	check("optimize: lights fade out with distance", cor.distance_fade_enabled and hl.distance_fade_enabled)
+	# a prop carried out of its room goes back to the default layer
+	var cup: Pickable = null
+	for p in lv.pickables:
+		if p.kind == "plastic_cup" and not p.held:
+			cup = p
+			break
+	var cmi: Array = cup.item.find_children("*", "MeshInstance3D", true, false) if cup else []
+	if cup and cup.item is MeshInstance3D:
+		cmi.append(cup.item)
+	if not cmi.is_empty():
+		(cmi[0] as MeshInstance3D).layers = back_bit
+	var cup_home: Vector3 = cup.item.global_position
+	cup.take(player.hand)
+	check("optimize: picked-up props leave their room layer (lit everywhere)", cmi.all(func(x): return x.layers == 1))
+	cup.drop_at(cup_home, 0.0)
+	# ---- graphics presets ----
+	var shadowed := func(): return lv.find_children("*", "Light3D", true, false).filter(func(l): return l.shadow_enabled and l != player.flashlight).size()
+	var q0 := Settings.graphics_quality
+	Settings.set_value("graphics_quality", 0)
+	await _frames(1)
+	check("graphics 낮음: no shadowed room lights, 75% render scale (FSR), SSAO/glow off", shadowed.call() == 0 and (is_equal_approx(get_tree().root.scaling_3d_scale, 0.75) or Settings._is_compatibility())
+		and not lv.environment.ssao_enabled and not lv.environment.glow_enabled)
+	Settings.set_value("graphics_quality", 1)
+	await _frames(1)
+	var corr_first: bool = lv.lights_by_zone["corridor"].any(func(l): return l.shadow_enabled)
+	check("graphics 보통: 4 shadowed lights, the corridor first", shadowed.call() == 4 and corr_first and lv.environment.ssao_enabled)
+	Settings.set_value("graphics_quality", 2)
+	await _frames(1)
+	check("graphics 높음: every shadow light, full scale, MSAA 2×", shadowed.call() == 9 and is_equal_approx(get_tree().root.scaling_3d_scale, 1.0)
+		and get_tree().root.msaa_3d == Viewport.MSAA_2X)
+	Settings.set_value("graphics_quality", q0)
+	var cf := ConfigFile.new()
+	cf.load(Settings.PATH)
+	check("settings: graphics / display options are saved", cf.has_section_key("game", "graphics_quality") and cf.has_section_key("game", "fullscreen") and cf.has_section_key("game", "vsync"))
