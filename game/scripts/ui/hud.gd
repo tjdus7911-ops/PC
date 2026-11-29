@@ -92,6 +92,7 @@ func _ready() -> void:
 	screens.name = "DayScreens"
 	root.add_child(screens)
 	GuideManager.objective_changed.connect(_refresh_objective)
+	Loc.language_changed.connect(func(_l): _refresh_objective())
 	_refresh_objective()
 
 
@@ -133,10 +134,10 @@ func _build_objective(root: Control) -> void:
 func _refresh_objective() -> void:
 	var d := GuideManager.get_display()
 	_obj_panel.visible = d["has_task"]
-	_obj_title.text = d["title"]
-	_obj_step.text = "%s %s" % [d["step"], d["progress"]]
+	_obj_title.text = Loc.t(d["title"])
+	_obj_step.text = "%s %s" % [Loc.t(d["step"]), d["progress"]]
 	_obj_wait.visible = d["waiting"] > 0
-	_obj_wait.text = "대기 중인 업무 %d건 · Tab 업무수첩" % d["waiting"]
+	_obj_wait.text = Loc.t("대기 중인 업무 %d건 · Tab 업무수첩" % d["waiting"])
 	if _notebook and _notebook.visible:
 		_fill_notebook()
 
@@ -169,18 +170,18 @@ func _build_center(root: Control) -> void:
 
 
 func show_prompt(name_text: String, verb: String) -> void:
-	_aim_name.text = name_text
+	_aim_name.text = Loc.t(name_text)
 	_aim_name.visible = name_text != ""
-	_key_hint.text = verb
+	_key_hint.text = Loc.t(verb)
 	_key_hint.visible = name_text != ""
 
 
 func show_hold_hint(item_name: String) -> void:
-	_hold.text = "" if item_name == "" else "들고 있음: %s   ·   우클릭  내려놓기" % item_name
+	_hold.text = "" if item_name == "" else Loc.t("들고 있음: %s   ·   우클릭  내려놓기" % item_name)
 
 
 func flash_hint(text: String) -> void:
-	_flash.text = text
+	_flash.text = Loc.t(text)
 	_flash.modulate.a = 1.0
 	create_tween().tween_property(_flash, "modulate:a", 0.0, 1.6).set_delay(0.6)
 
@@ -212,14 +213,14 @@ func show_dialogue(speaker: String, text: String, choices: Array = []) -> void:
 		GuideManager.push_suppress("dialogue")
 		AudioDirector.duck(true)
 	_dlg.visible = true
-	_dlg_name.text = speaker
-	_dlg_text.text = text
+	_dlg_name.text = Loc.t(speaker)
+	_dlg_text.text = Loc.t(text)
 	for c in _dlg_choices.get_children():
 		c.queue_free()
 	var labels: Array = choices if not choices.is_empty() else ["(계속)"]
 	for i in labels.size():
 		var b := Button.new()
-		b.text = labels[i]
+		b.text = Loc.t(labels[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(_on_choice.bind(i))
 		_dlg_choices.add_child(b)
@@ -269,8 +270,8 @@ func toast(kind: String, title: String, body: String, seconds := 5.0) -> void:
 	sb.border_color = Color(0.95, 0.7, 0.3) if kind == "order" else (Color(0.45, 0.7, 0.95) if kind == "chat" else Color(0.75, 0.73, 0.68))
 	p.add_theme_stylebox_override("panel", sb)
 	var v := VBoxContainer.new()
-	var t := Label.new(); t.text = title; t.add_theme_font_size_override("font_size", 17)
-	var b := Label.new(); b.text = body; b.add_theme_font_size_override("font_size", 15)
+	var t := Label.new(); t.text = Loc.t(title); t.add_theme_font_size_override("font_size", 17)
+	var b := Label.new(); b.text = Loc.t(body); b.add_theme_font_size_override("font_size", 15)
 	b.add_theme_color_override("font_color", Color(0.85, 0.84, 0.8))
 	v.add_child(t); v.add_child(b); p.add_child(v)
 	_toasts.add_child(p)
@@ -321,7 +322,7 @@ func _fill_notebook() -> void:
 	for t in GuideManager.tasks:
 		var b := Button.new()
 		var mark := "▶ " if t.id == GuideManager.selected_id else "   "
-		b.text = "%s%s  — %s %s" % [mark, t.title, t.current().get("text", ""), t.progress_text()]
+		b.text = "%s%s  — %s %s" % [mark, Loc.t(t.title), Loc.t(t.current().get("text", "")), t.progress_text()]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(func(): GuideManager.select_task(t.id); _fill_notebook())
 		_notebook_list.add_child(b)
@@ -364,6 +365,16 @@ func _build_pause(root: Control) -> void:
 	slider.value_changed.connect(func(x): Settings.set_value("mouse_sensitivity", x))
 	srow.add_child(sl); srow.add_child(slider)
 	v.add_child(srow)
+	var lrow := HBoxContainer.new()
+	var ll := Label.new(); ll.text = "언어 (자막·화면)"; ll.custom_minimum_size.x = 200
+	var lopt := OptionButton.new()
+	lopt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	for i in Loc.LANGS.size():
+		lopt.add_item(Loc.NAMES[Loc.LANGS[i]], i)
+	lopt.select(Loc.LANGS.find(Loc.lang))
+	lopt.item_selected.connect(func(i): Loc.set_language(Loc.LANGS[i]))
+	lrow.add_child(ll); lrow.add_child(lopt)
+	v.add_child(lrow)
 	var resume := Button.new(); resume.text = "계속하기"; resume.pressed.connect(toggle_pause)
 	var quit := Button.new(); quit.text = "게임 종료"; quit.pressed.connect(func(): get_tree().quit())
 	v.add_child(resume); v.add_child(quit)

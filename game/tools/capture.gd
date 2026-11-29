@@ -10,6 +10,10 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await _wait(1.0)
+	if "--phase9" in OS.get_cmdline_user_args():
+		await _phase9()
+		get_tree().quit()
+		return
 	if "--phase8" in OS.get_cmdline_user_args():
 		await _phase8()
 		get_tree().quit()
@@ -283,3 +287,58 @@ func _phase8() -> void:
 	_place(p, Vector3(12.3, 0.0, -14.6), deg_to_rad(-90.0), -4.0)
 	await _wait(1.2)
 	await _shot(out.path_join("godot_24_hidden_exit.png"))
+
+
+## Phase 9: title in Japanese with a save, the program in English, the iron-door choice, ending A.
+func _phase9() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	GameState.save_path = "user://capture_save.json"
+	GameState.endings_path = "user://capture_endings.json"
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.seats.running = false
+	var p: Player = main.player
+	var hud: HUD = main.hud
+	_place(p, Vector3(1.5, 3.4, 8.2), deg_to_rad(180.0), 4.0)
+	GameState.day = 4
+	GameState.save_game()
+	Loc.set_language("ja")
+	hud.screens.show_title(GameState.peek_save())
+	await _wait(1.5)
+	await _shot(out.path_join("godot_25_title_ja.png"))
+	hud.screens.buttons["start"].pressed.emit()
+	# English: the counter program with orders and the HUD
+	Loc.set_language("en")
+	main.npcs.spawn_boss()
+	_place(p, Vector3(9.6, 0.0, -1.95), 0.0, -14.0)
+	main.orders.create(12, "egg_ramen")
+	GuideManager.add_task(GuideTask.make("t_en", "카운터 손님 응대", [
+		{"id": "a", "text": "관리 PC에서 주문을 접수하세요.", "target": "counter_pc", "complete_on": "never"}], "work"), true)
+	hud.program.open()
+	hud.program.show_tab("orders")
+	await _wait(1.0)
+	await _shot(out.path_join("godot_26_program_en.png"))
+	hud.program.close()
+	Loc.set_language("ko")
+	# DAY 5: the iron door choice, then ending A
+	var q: Node = await _night(5)
+	p = main.player
+	await main.horror.reveal_hidden_exit()
+	q.setup_exit()
+	_place(p, Vector3(13.0, 0.0, -15.3), deg_to_rad(-80.0), -2.0)
+	p.flashlight.visible = true
+	GuideManager.clear()
+	for t in main.hud._toasts.get_children():
+		t.queue_free()
+	q.exit_spot.use()
+	await _wait(1.2)
+	await _shot(out.path_join("godot_27_door_choice.png"))
+	main.hud.close_dialogue()
+	for c in ["clue_old_notebook", "clue_documents", "clue_old_photo"]:
+		GameState.set_flag(c)
+	GameState.set_flag("watched_recording")
+	GameState.set_flag("fed_27_day2")
+	q.play_ending("true_open")
+	await _wait(9.0)
+	await _shot(out.path_join("godot_28_ending_a.png"))
+	GameState.delete_save()

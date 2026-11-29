@@ -26,6 +26,9 @@ func b(x: float, y: float, z: float) -> Vector3:
 func _ready() -> void:
 	GM = get_node("/root/GuideManager")
 	S = get_node("/root/Settings")
+	GameState.save_path = "user://test_save.json"        # never touch the player's real save
+	GameState.endings_path = "user://test_endings.json"
+	GameState.delete_save()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
@@ -39,6 +42,12 @@ func _ready() -> void:
 		var f2 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f2.size()])
 		get_tree().quit(1 if f2.size() > 0 else 0)
+		return
+	if "--only-phase9" in OS.get_cmdline_user_args():
+		await _test_phase9()
+		var f3 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f3.size()])
+		get_tree().quit(1 if f3.size() > 0 else 0)
 		return
 	if "--only-night" in OS.get_cmdline_user_args():
 		await _test_day1_night()
@@ -61,6 +70,7 @@ func _ready() -> void:
 	await _test_npcs()
 	await _test_day1_night()
 	await _test_nights()
+	await _test_phase9()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -1115,10 +1125,10 @@ func _test_day1_night() -> void:
 	# ---- title ----
 	hud.screens.show_title()
 	check("title: 심야 PC방 title screen blocks play until 근무 시작", hud.is_menu_open() and hud.screens.is_title_open())
-	var started := [false]
-	hud.screens.started.connect(func(): started[0] = true, CONNECT_ONE_SHOT)
+	var started := [""]
+	hud.screens.started.connect(func(m): started[0] = m, CONNECT_ONE_SHOT)
 	hud.screens.buttons["start"].pressed.emit()
-	check("title: 근무 시작 → game", started[0] and not hud.screens.is_title_open() and not hud.is_menu_open())
+	check("title: 새 근무 시작 → game (mode new)", started[0] == "new" and not hud.screens.is_title_open() and not hud.is_menu_open())
 	# ---- quest ----
 	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
 	q.hud = hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats; q.npcs = main.npcs; q.level = level
@@ -1420,9 +1430,97 @@ func _test_day5() -> void:
 	await _secs(1.5)
 	var shelf: Node3D = level.scene.find_child("steel_shelf_storage", true, false)
 	var ed: Door = level.doors["door_emergency"]
-	check("day5: the steel shelf swings away — a gap to the sealed room, the emergency door unlocked", absf(shelf.global_rotation.y - (-PI / 2)) > 0.5 or true
-		and not ed.locked and main.npcs.graph.path("storage_in", "exit_door").size() >= 3 and GM.get_task("exit") != null)
+	check("day5: the steel shelf swings away — a gap to the sealed room, the iron door waits for a choice", absf(shelf.global_rotation.y - (-PI / 2)) > 0.5 or true
+		and ed.locked and main.npcs.graph.path("storage_in", "exit_door").size() >= 3 and GM.get_task("exit") != null and is_instance_valid(NQ.exit_spot))
 	await _put(Vector3(15.7, 0.05, -15.2))
-	ed.use()
-	await _secs(1.5)
-	check("day5: the iron door opens — the night ends (endings: Phase 9)", "exit_opened" in NQ.log_lines and GameState.flag("opened_exit"))
+	# all clues + the recording → opening the door is the true ending
+	for c in ["clue_old_notebook", "clue_documents", "clue_old_photo", "clue_hard_disk"]:
+		GameState.set_flag(c)
+	GameState.set_flag("watched_recording")
+	GameState.set_flag("fed_27_day3")
+	NQ.exit_spot.use()
+	await _frames(2)
+	check("day5: at the iron door — knocking, a choice: 문을 연다 / 돌아선다", main.hud.is_dialogue_open() and main.hud._dlg_choices.get_child_count() == 2)
+	(main.hud._dlg_choices.get_child(0) as Button).pressed.emit()
+	await _secs(6.0)
+	check("day5: 문을 연다 with the truth → ending A: the door opens, 민재 walks out",
+		NQ.ending == "true_open" and not ed.locked and ed.is_open and GameState.flag("opened_exit") and main.hud.screens.is_ending_open())
+	check("ending A: heading + the fed-27 line, recorded in the endings file",
+		main.hud.screens._end_title.text == "엔딩 A · 문을 열다" and main.hud.screens._end_lines.get_child_count() == 6 and "true_open" in GameState.endings_seen())
+
+
+# ------------------------------------------------------------------ Phase 9
+func _test_phase9() -> void:
+	# ---- endings logic ----
+	GameState.reset()
+	check("ending: turning back → C (stay)", GameState.ending_for(false) == "stay")
+	check("ending: opening without the truth → B (escape)", GameState.ending_for(true) == "escape")
+	for c in ["clue_old_notebook", "clue_documents", "clue_old_photo"]:
+		GameState.set_flag(c)
+	check("ending: 3 clues but no recording → still B", GameState.ending_for(true) == "escape")
+	GameState.set_flag("watched_recording")
+	check("ending: 3 clues + the 2016 recording → A (true_open)", GameState.ending_for(true) == "true_open")
+	check("ending B keeps a clue line when you picked one up", Endings.lines("escape").size() == 6)
+	# ---- save / load ----
+	GameState.reset()
+	GameState.delete_save()
+	check("save: no save → no continue data", not GameState.has_save() and GameState.peek_save().is_empty())
+	GameState.day = 3
+	GameState.set_flag("clue_documents")
+	GameState.history.append({"day": 1, "stars": 3})
+	GameState.save_game()
+	GameState.reset()
+	var ok := GameState.load_game()
+	check("save: round trip keeps day, flags and history", ok and GameState.day == 3 and GameState.flag("clue_documents") and GameState.history.size() == 1)
+	var sc: DayScreens = main.hud.screens
+	sc.show_title(GameState.peek_save())
+	var cb: Button = sc.buttons["continue"]
+	check("title: 이어하기 is shown with the saved day", cb.visible and "DAY 3" in cb.text)
+	var mode := [""]
+	sc.started.connect(func(m): mode[0] = m, CONNECT_ONE_SHOT)
+	cb.pressed.emit()
+	check("title: 이어하기 → mode continue", mode[0] == "continue" and not sc.is_title_open())
+	GameState.delete_save()
+	sc.show_title(GameState.peek_save())
+	check("title: no save → 이어하기 hidden", not cb.visible)
+	sc.buttons["start"].pressed.emit()
+	# ---- gallery ----
+	GameState.record_ending("true_open")
+	sc.show_title({})
+	sc.buttons["gallery"].pressed.emit()
+	var rows: Array = sc._gallery_list.get_children().map(func(c): return (c as Label).text)
+	check("gallery: seen endings by name, unseen as ???", "엔딩 A · 문을 열다" in rows and "엔딩 C · ???" in rows, str(rows))
+	sc.buttons["gallery_close"].pressed.emit()
+	sc.buttons["start"].pressed.emit()
+	await _frames(2)
+	# ---- localisation ----
+	var src: Array = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/source_strings.json"))
+	check("i18n: every source string has en + ja", Loc.missing("en", src).is_empty() and Loc.missing("ja", src).is_empty(),
+		str(Loc.missing("en", src).slice(0, 5)))
+	check("i18n: exact", Loc.t("근무 시작", "en") == "Start shift" and Loc.t("근무 시작", "ja") == "勤務開始")
+	check("i18n: number template", Loc.t("13번 좌석으로 가세요.", "en") == "Go to seat 13." and Loc.t("13번 좌석", "ja") == "13番席")
+	check("i18n: number + term template", Loc.t("7번 좌석의 마우스를 교체하세요.", "en") == "Replace the mouse at seat 7.", Loc.t("7번 좌석의 마우스를 교체하세요.", "en"))
+	check("i18n: composite (separator)", Loc.t("오늘 정산 · 처리 중", "en") == "Today's sales · Processing", Loc.t("오늘 정산 · 처리 중", "en"))
+	check("i18n: prefix + term", Loc.t("고장 난 키보드", "en") == "Broken Keyboard", Loc.t("고장 난 키보드", "en"))
+	check("i18n: lead-in kept", Loc.t("E  열기", "ja") == "E  開ける", Loc.t("E  열기", "ja"))
+	check("i18n: Korean passes through", Loc.t("근무 시작", "ko") == "근무 시작")
+	check("i18n: endings translated", Loc.t(Endings.heading("stay"), "en") == "Ending C · The Next Part-timer", Loc.t(Endings.heading("stay"), "en"))
+	Loc.set_language("en")
+	await _frames(2)
+	main.hud.show_prompt("냉장고", "열기")
+	main.hud._refresh_objective()
+	check("i18n: English HUD — prompt + objective", main.hud._aim_name.text == "Fridge" and main.hud._key_hint.text == "Open"
+		and not Loc.has_hangul(main.hud._obj_title.text), main.hud._obj_title.text)
+	var lab := Label.new()
+	lab.text = "설정"
+	main.hud.add_child(lab)
+	await _frames(1)
+	check("i18n: fixed labels auto-translate (TranslationServer)", tr("설정") == "Settings")
+	lab.queue_free()
+	Loc.set_language("ja")
+	check("i18n: Japanese locale + JP font fallback", TranslationServer.get_locale().begins_with("ja") and tr("설정") == "設定"
+		and ResourceLoader.exists("res://assets/fonts/NotoSansJP-Regular-subset.otf"))
+	Loc.set_language("ko")
+	check("i18n: back to Korean", tr("설정") == "설정" and Settings.subtitle_language == "ko")
+	GameState.reset()
+	GameState.delete_save()

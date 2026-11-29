@@ -122,7 +122,7 @@ func _play_recording() -> void:
 	for l in lines:
 		if not visible:
 			return
-		_playback.text = l
+		_playback.text = Loc.t(l)
 		await get_tree().create_timer(2.8).timeout
 	_playback.text = ""
 	GameState.set_flag("watched_recording")

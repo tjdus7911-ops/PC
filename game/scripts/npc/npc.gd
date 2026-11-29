@@ -107,7 +107,7 @@ func current_anim() -> String:
 
 
 func say(text: String, seconds := 4.0) -> void:
-	bubble.text = text
+	bubble.text = Loc.t(text)
 	bubble.visible = true
 	_bubble_t = seconds
 	AudioDirector.play("npc_hmm", global_position + Vector3.UP * 1.5, -8.0)

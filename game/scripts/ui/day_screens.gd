@@ -5,8 +5,9 @@ extends Control
 ##   day card: "DAY 1" + date/time, fades in and out over the street scene
 ##   summary : 마감 결산 — 매출, 배달·요청 기록, 평가(★), 사장님 문자 → [다음 날] [다시 하기]
 
-signal started
+signal started(mode: String)          ## "new" | "continue"
 signal summary_choice(choice: String)
+signal ending_done
 
 const IVORY := Color(0.95, 0.92, 0.82)
 var _title: Control
@@ -19,6 +20,12 @@ var _sum_title: Label
 var _sum_stars: Label
 var _sum_msg: Label
 var buttons: Dictionary = {}
+var _ending: Control
+var _end_title: Label
+var _end_lines: VBoxContainer
+var _gallery: Control
+var _gallery_list: VBoxContainer
+var _lang_btn: Button
 
 
 func _ready() -> void:
@@ -27,14 +34,16 @@ func _ready() -> void:
 	_title = _build_title()
 	_card = _build_card()
 	_summary = _build_summary()
-	for c in [_title, _card, _summary]:
+	_ending = _build_ending()
+	_gallery = _build_gallery()
+	for c in [_title, _card, _summary, _ending, _gallery]:
 		c.visible = false
 		add_child(c)
 
 
 func _lbl(t: String, size: int, col := IVORY, bold := false) -> Label:
 	var l := Label.new()
-	l.text = t
+	l.text = Loc.t(t)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	if bold:
@@ -45,7 +54,7 @@ func _lbl(t: String, size: int, col := IVORY, bold := false) -> Label:
 
 func _btn(t: String, cb: Callable, id: String) -> Button:
 	var b := Button.new()
-	b.text = t
+	b.text = Loc.t(t)
 	b.custom_minimum_size = Vector2(280, 48)
 	b.add_theme_font_size_override("font_size", 20)
 	var sb := StyleBoxFlat.new()
@@ -93,9 +102,12 @@ func _build_title() -> Control:
 	v.add_child(_lbl("NIGHT SHIFT : PC BANG", 22, Color(0.7, 0.68, 0.62)))
 	var gap := Control.new(); gap.custom_minimum_size.y = 50
 	v.add_child(gap)
-	for b in [_btn("근무 시작", _on_start, "start"), _btn("설정", _on_settings, "settings"), _btn("종료", func(): get_tree().quit(), "quit")]:
+	_lang_btn = _btn("", _cycle_language, "language")
+	for b in [_btn("이어하기", _on_continue, "continue"), _btn("새 근무 시작", _on_start, "start"), _btn("엔딩 기록", _show_gallery, "gallery"),
+			_lang_btn, _btn("설정", _on_settings, "settings"), _btn("종료", func(): get_tree().quit(), "quit")]:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(b)
+	_update_lang_btn()
 	var foot := _lbl("헤드폰 착용을 권장합니다 · 광과민성 주의 옵션은 설정에서", 14, Color(0.6, 0.58, 0.54))
 	foot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	foot.offset_top = -60
@@ -105,7 +117,15 @@ func _build_title() -> Control:
 	return root
 
 
-func show_title() -> void:
+var _save: Dictionary = {}
+
+
+func show_title(save: Dictionary = {}) -> void:
+	_save = save
+	_update_lang_btn()
+	var c: Button = buttons["continue"]
+	c.visible = not save.is_empty()
+	c.text = Loc.t("이어하기") + (" · DAY %d" % int(save.get("day", 1)) if not save.is_empty() else "")
 	_title.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GuideManager.push_suppress("title")
@@ -116,11 +136,33 @@ func is_title_open() -> bool:
 
 
 func _on_start() -> void:
+	_leave_title("new")
+
+
+func _on_continue() -> void:
+	_leave_title("continue")
+
+
+func _leave_title(mode: String) -> void:
 	AudioDirector.play("ui_click")
 	_title.visible = false
 	GuideManager.pop_suppress("title")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	started.emit()
+	started.emit(mode)
+
+
+func _cycle_language() -> void:
+	var i := (Loc.LANGS.find(Loc.lang) + 1) % Loc.LANGS.size()
+	Loc.set_language(Loc.LANGS[i])
+	_update_lang_btn()
+
+
+func _update_lang_btn() -> void:
+	if buttons.has("continue"):
+		(buttons["continue"] as Button).text = Loc.t("이어하기") + (" · DAY %d" % int(_save.get("day", 1)) if not _save.is_empty() else "")
+	if _lang_btn:
+		_lang_btn.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_lang_btn.text = "Language · 언어 · 言語 :  " + Loc.NAMES[Loc.lang]
 
 
 func _on_settings() -> void:
@@ -145,8 +187,8 @@ func _build_card() -> Control:
 
 
 func show_day_card(big: String, small: String, hold := 2.6) -> void:
-	_card_big.text = big
-	_card_small.text = small
+	_card_big.text = Loc.t(big)
+	_card_small.text = Loc.t(small)
 	_card.visible = true
 	_card.modulate.a = 1.0
 	var tw := create_tween()
@@ -198,11 +240,11 @@ func _build_summary() -> Control:
 
 
 func show_summary(day: int, stats: Dictionary) -> void:
-	_sum_title.text = "DAY %d 마감 · 06:00" % day
+	_sum_title.text = Loc.t("DAY %d 마감 · 06:00" % day)
 	var stars := int(stats.get("stars", 3))
 	_sum_stars.text = "★".repeat(stars) + "☆".repeat(5 - stars)
-	_sum_text.text = stats.get("text", "")
-	_sum_msg.text = stats.get("message", "")
+	_sum_text.text = Loc.t(stats.get("text", ""))
+	_sum_msg.text = Loc.t(stats.get("message", ""))
 	_summary.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GuideManager.push_suppress("summary")
@@ -218,4 +260,86 @@ func is_summary_open() -> bool:
 
 
 func any_open() -> bool:
-	return _title.visible or _summary.visible
+	return _title.visible or _summary.visible or _ending.visible or _gallery.visible
+
+
+# ------------------------------------------------------------------ ending
+func _build_ending() -> Control:
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(_backdrop(1.0))
+	var v := _center_box()
+	root.add_child(v.get_parent())
+	_end_title = _lbl("", 44, IVORY, true)
+	v.add_child(_end_title)
+	var gap := Control.new(); gap.custom_minimum_size.y = 24
+	v.add_child(gap)
+	_end_lines = VBoxContainer.new()
+	_end_lines.add_theme_constant_override("separation", 16)
+	_end_lines.custom_minimum_size.x = 900
+	v.add_child(_end_lines)
+	var gap2 := Control.new(); gap2.custom_minimum_size.y = 30
+	v.add_child(gap2)
+	var b := _btn("처음으로", func(): ending_done.emit(), "ending_done")
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.modulate.a = 0.0
+	v.add_child(b)
+	return root
+
+
+## Black screen, the ending's lines appear one after another, then [처음으로].
+func show_ending(heading: String, lines: Array, line_delay := 2.4) -> void:
+	for c in _end_lines.get_children():
+		c.queue_free()
+	_end_title.text = Loc.t(heading)
+	_ending.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	GuideManager.push_suppress("ending")
+	var b: Button = buttons["ending_done"]
+	b.modulate.a = 0.0
+	b.disabled = true
+	for l in lines:
+		var lab := _lbl(l, 21, Color(0.84, 0.83, 0.78))
+		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lab.modulate.a = 0.0
+		_end_lines.add_child(lab)
+		create_tween().tween_property(lab, "modulate:a", 1.0, 1.2)
+		await get_tree().create_timer(line_delay).timeout
+	b.disabled = false
+	create_tween().tween_property(b, "modulate:a", 1.0, 0.8)
+
+
+func is_ending_open() -> bool:
+	return _ending.visible
+
+
+# ------------------------------------------------------------------ endings gallery
+func _build_gallery() -> Control:
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(_backdrop(0.9))
+	var v := _center_box()
+	root.add_child(v.get_parent())
+	v.add_child(_lbl("엔딩 기록", 36, IVORY, true))
+	_gallery_list = VBoxContainer.new()
+	_gallery_list.add_theme_constant_override("separation", 12)
+	v.add_child(_gallery_list)
+	var b := _btn("닫기", func(): _gallery.visible = false; _title.visible = true, "gallery_close")
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(b)
+	return root
+
+
+func _show_gallery() -> void:
+	for c in _gallery_list.get_children():
+		c.queue_free()
+	var seen := GameState.endings_seen()
+	for code in Endings.ORDER:
+		var got: bool = code in seen
+		var t := Endings.heading(code) if got else "엔딩 %s · ???" % Endings.DATA[code]["letter"]
+		_gallery_list.add_child(_lbl(t, 22, IVORY if got else Color(0.5, 0.5, 0.48)))
+	_gallery_list.add_child(_lbl("%d / %d" % [seen.size(), Endings.ORDER.size()], 16, Color(0.6, 0.58, 0.54)))
+	_title.visible = false
+	_gallery.visible = true

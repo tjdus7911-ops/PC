@@ -51,6 +51,7 @@ func start() -> void:
 	seats.running = false
 	var card: Array = Story.DAY_CARDS[day]
 	await hud.screens.show_day_card(card[0], card[1])
+	_autosave()
 	hud.set_clock("21:55")
 	GuideManager.set_tutorial(false)
 	GuideManager.add_task(GuideTask.make("commute", "출근하기", [
@@ -232,27 +233,70 @@ func _run_chase() -> void:
 	_note("hid")
 	await get_tree().create_timer(1.5).timeout
 	await horror.reveal_hidden_exit()
+	setup_exit()
+
+
+## The iron door behind the shelf: a choice spot instead of a plain door.
+func setup_exit() -> void:
 	var door: Door = level.doors.get("door_emergency")
-	door.target_id = "emergency_exit"
-	GuideManager.register_target("emergency_exit", door, {"label": "비상구"})
+	door.locked = true            # the choice comes first
+	door._update_verb()
+	exit_spot = Interactable.new()
+	exit_spot.name = "INT_exit_choice"
+	exit_spot.target_id = "emergency_exit"
+	exit_spot.display_name = "비상구 철문"
+	exit_spot.verb = "손잡이를 잡는다"
+	exit_spot.box_size = Vector3(1.2, 2.0, 0.5)
+	level.add_child(exit_spot)
+	exit_spot.global_position = door.leaf.global_position + Vector3(0.5, 1.0, 0.25)
+	exit_spot.used.connect(func(_id): _exit_choice())
+	GuideManager.register_target("emergency_exit", exit_spot, {"label": "비상구"})
 	GuideManager.add_task(GuideTask.make("exit", "선반 뒤", [
 		{"id": "gap", "text": "선반이 있던 자리의 틈으로 들어가세요.", "target": "emergency_exit", "kind": "object", "complete_on": "interact:emergency_exit"},
 	], "story"), true)
-	door.toggled.connect(_on_exit_opened, CONNECT_ONE_SHOT)
 
 
-func _on_exit_opened(_d, on: bool) -> void:
-	if not on:
+var exit_spot: Interactable
+var ending := ""
+
+
+## At the iron door: open it, or turn back. Decides the ending.
+func _exit_choice() -> void:
+	if ending != "":
 		return
+	AudioDirector.play("metal_door_bang", exit_spot.global_position, -6.0)
+	hud.show_dialogue("비상구 철문", "철문 너머에서 누군가 두드린다. 손잡이가 차갑다.", ["문을 연다.", "돌아선다."])
+	var c: int = await hud.dialogue_choice
+	await play_ending(GameState.ending_for(c == 0))
+
+
+func play_ending(code: String) -> void:
+	ending = code
 	phase = "done"
-	_note("exit_opened")
-	GameState.set_flag("opened_exit")
-	AudioDirector.play("door_metal", Vector3(15.7, 1.0, -15.9), 4.0)
-	await get_tree().create_timer(1.2).timeout
-	await hud.screens.show_day_card("…", "철문 너머에서 차가운 바람이 들어온다.", 3.0)
-	day_finished.emit({"day": 5, "ending": "pending"})
+	_note("ending:" + code)
+	GameState.set_flag("opened_exit", code != "stay")
+	var door: Door = level.doors.get("door_emergency")
+	if code != "stay":
+		door.locked = false
+		door.set_open(true)
+		AudioDirector.set_snapshot("silence")
+		if code == "true_open":
+			# 민재 walks past you and out of the door
+			var m := horror.spawn("ghost_worker", npcs.player.global_position + Vector3(-0.8, 0.0, 0.3), {"anim": "idle"})
+			m.face_point(npcs.player.global_position)
+			await get_tree().create_timer(1.6).timeout
+			m.walk(PackedVector3Array([door.leaf.global_position + Vector3(0.5, -door.leaf.global_position.y, -1.2)]), 1.0)
+			await get_tree().create_timer(3.0).timeout
+	else:
+		AudioDirector.set_snapshot("silence")
+		await get_tree().create_timer(1.5).timeout
+	horror.clear_all()
+	GameState.record_ending(code)
+	day_finished.emit({"day": 5, "ending": code})
+	hud.screens.show_ending(Endings.heading(code), Endings.lines(code), 0.05 if test_mode else 2.4)
 	if test_mode:
 		return
-	await hud.screens.show_day_card("엔딩", "결말 분기는 Phase 9에서 이어집니다.", 2.5)
+	await hud.screens.ending_done
 	GameState.reset()
+	GameState.delete_save()
 	get_tree().reload_current_scene()

@@ -153,7 +153,7 @@ func _sb(c: Color, border := 0, bc := Color.TRANSPARENT, radius := 2) -> StyleBo
 
 func _label(text: String, size := 16, col := C_TEXT) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = Loc.t(text)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -161,7 +161,7 @@ func _label(text: String, size := 16, col := C_TEXT) -> Label:
 
 func _button(text: String, cb: Callable, id := "", size := 15) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = Loc.t(text)
 	b.add_theme_font_size_override("font_size", size)
 	b.add_theme_stylebox_override("normal", _sb(Color(0.23, 0.27, 0.33)))
 	b.add_theme_stylebox_override("hover", _sb(Color(0.29, 0.34, 0.41)))
@@ -379,20 +379,20 @@ func _refresh() -> void:
 		if is_instance_valid(b):
 			_frame(b, false)
 	_hl_buttons.clear()
-	_clock.text = "현재 시각 " + seats.clock_text()
+	_clock.text = Loc.t("현재 시각 ") + seats.clock_text()
 	var pend := orders.orders.filter(func(o): return o["status"] == "pending").size()
 	var unread := requests.unread_total()
 	var open_req := requests.open_requests().size()
 	if unprocessed_override >= 0:
 		pend = unprocessed_override
-	(_nav["orders"] as Button).text = "주문" + (" (%d)" % pend if pend > 0 else "")
-	(_nav["chat"] as Button).text = "메시지" + (" (%d)" % unread if unread > 0 else "")
-	(_nav["requests"] as Button).text = "요청" + (" (%d)" % open_req if open_req > 0 else "")
+	(_nav["orders"] as Button).text = Loc.t("주문") + (" (%d)" % pend if pend > 0 else "")
+	(_nav["chat"] as Button).text = Loc.t("메시지") + (" (%d)" % unread if unread > 0 else "")
+	(_nav["requests"] as Button).text = Loc.t("요청") + (" (%d)" % open_req if open_req > 0 else "")
 	for t in _nav:
 		var b: Button = _nav[t]
 		b.add_theme_stylebox_override("normal", _sb(Color(0.25, 0.31, 0.4) if t == tab else Color(0.2, 0.23, 0.28)))
-	_status.text = ("미처리 주문 %d건   ·   " % unprocessed_override if unprocessed_override >= 0 else "") + "이용 중 %d / %d석   ·   대기 주문 %d   ·   안 읽은 메시지 %d   ·   오늘 매출 %s원" % [
-		seats.in_use_count(), seats.seats.size(), pend, unread, _won(seats.pc_revenue + orders.revenue)]
+	_status.text = Loc.t(("미처리 주문 %d건   ·   " % unprocessed_override if unprocessed_override >= 0 else "") + "이용 중 %d / %d석   ·   대기 주문 %d   ·   안 읽은 메시지 %d   ·   오늘 매출 %s원" % [
+		seats.in_use_count(), seats.seats.size(), pend, unread, _won(seats.pc_revenue + orders.revenue)])
 	match tab:
 		"seats": _refresh_seats()
 		"orders": _refresh_orders()
@@ -431,7 +431,7 @@ func _refresh_seats() -> void:
 			"cleaning": txt += "\n정리 필요"
 			"broken": txt += "\n점검중"
 			_: txt += "\n빈자리"
-		b.text = txt
+		b.text = Loc.t(txt)
 		var bc := IVORY if num == selected_seat else (Color(0.85, 0.75, 0.45) if num == move_from else Color.TRANSPARENT)
 		b.add_theme_stylebox_override("normal", _sb(STATUS_COL[key], 2 if bc != Color.TRANSPARENT else 0, bc))
 		b.add_theme_stylebox_override("hover", _sb(STATUS_COL[key].lightened(0.12), 2 if bc != Color.TRANSPARENT else 0, bc))
@@ -588,9 +588,9 @@ func _refresh_sales() -> void:
 	if cb:
 		cb.disabled = not can_close_day
 		_close_hint.visible = not can_close_day
-	_sales.text = "PC 이용료        %s원\n음식 판매        %s원  (%d건 배달 · 잘못 배달 %d건 · 늦은 음식 %d건)\n합계               %s원\n\n처리한 요청      %d건\n늦은 답장         %d건" % [
+	_sales.text = Loc.t("PC 이용료        %s원\n음식 판매        %s원  (%d건 배달 · 잘못 배달 %d건 · 늦은 음식 %d건)\n합계               %s원\n\n처리한 요청      %d건\n늦은 답장         %d건" % [
 		_won(seats.pc_revenue), _won(orders.revenue), orders.served.size(), orders.failed, orders.late_orders,
-		_won(seats.pc_revenue + orders.revenue), requests.done_count, requests.late]
+		_won(seats.pc_revenue + orders.revenue), requests.done_count, requests.late])
 
 
 # ------------------------------------------------------------------ in-program guide

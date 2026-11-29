@@ -85,9 +85,8 @@ func start() -> void:
 	seats.running = false
 	hud.set_clock("")
 	if not skip_title:
-		hud.screens.show_title()
-		await hud.screens.started
 		await hud.screens.show_day_card("DAY 1", "11월 28일 금요일 · 밤 9시 55분 · 비")
+		_autosave()
 	phase = "commute"
 	hud.set_clock("21:55")
 	if npcs:
@@ -102,6 +101,15 @@ func start() -> void:
 
 func _note(s: String) -> void:
 	log_lines.append(s)
+
+
+## Checkpoint: the start of every night.
+func _autosave() -> void:
+	if test_mode:
+		return
+	GameState.day = day
+	if GameState.save_game():
+		hud.toast("chat", "저장됨", "DAY %d 시작 지점" % day, 3.0)
 
 
 func _on_objective() -> void:
@@ -332,6 +340,8 @@ func _on_day_closed() -> void:
 	hud.screens.hide_summary()
 	if choice == "next":
 		GameState.next_day(st)
+		GameState.save_game()
 	else:
 		GameState.reset()
+		GameState.delete_save()
 	get_tree().reload_current_scene()

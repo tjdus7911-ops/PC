@@ -1,0 +1,646 @@
+\n빈자리	\nFree	\n空席
+\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아.	\nText from boss: By the way, what's that ramyeon bowl on seat 27? Nobody sits there.	\n店長からのメッセージ：ところで27番の席のラーメンの器は何だ？あそこは誰も座らないだろ。
+\n점검중	\nMaintenance	\n点検中
+\n정리 필요	\nNeeds cleaning	\n要清掃
+   ·   좌클릭  집기	   ·   Left-click  Pick up	   ·   左クリック  拾う
+  · PC 응답 없음	  · PC not responding	  · PC応答なし
+ · 요청: 	 · Request: 	 · 要望：
+ ×1 · 요청: 	 ×1 · Request: 	 ×1 · 要望：
+ 자리는요?	 — what about the seat?	 の席は？
+(계속)	(continued)	（続き）
+(고개만 끄덕인다)	(just nods)	（うなずくだけ）
+(내려놓는다)	(puts it down)	（置く）
+(대답 없이 화면만 본다)	(stares at the screen without answering)	（答えずに画面だけを見ている）
+(대답하지 않는다)	(doesn't answer)	（答えない）
+(뚝.)	(click.)	（プツッ。）
+(마스크 너머로 웃는다)	(smiles behind the mask)	（マスク越しに笑う）
+(마스크를 고쳐 쓰며) 괜찮아요.	(adjusting the mask) I'm fine.	（マスクを直しながら）大丈夫です。
+(마우스를 툭툭 친다)	(taps the mouse)	（マウスをトントン叩く）
+(이어폰을 빼며) 네?	(pulling out an earbud) Yes?	（イヤホンを外して）はい？
+(전화가 끊긴다)	(the call drops)	（電話が切れる）
+(지직) …27번… (지직) 절대 앉히지 말…	(static) …seat 27… (static) never let anyone sit…	（ザザッ）…27番…（ザザッ）絶対に座らせるな…
+(지직거리는 소리… 그 너머로 누군가 숨을 쉰다.)	(Static… and beyond it, someone breathing.)	（ザザッという音…その向こうで誰かが息をしている。）
+(키보드를 두드려 본다)	(tries the keyboard)	（キーボードを叩いてみる）
+(통화가 끊긴다)	(the line goes dead)	（通話が切れる）
+(하품) 네…	(yawns) Okay…	（あくび）はい…
+(헤드셋을 벗어 흔들어 본다)	(takes off the headset and shakes it)	（ヘッドセットを外して振ってみる）
+(헤드셋을 한쪽만 벗는다) 네?	(slides one side of the headset off) Yes?	（ヘッドセットを片方だけ外す）はい？
+(화면만 본다)	(only looks at the screen)	（画面だけを見ている）
+01번 좌석	Seat 01	01番席
+02번 좌석	Seat 02	02番席
+03:02  27번 좌석 손님이 손을 든다. 카운터의 알바생이 고개를 끄덕인다.	03:02  The customer at seat 27 raises a hand. The clerk at the counter nods.	03:02  27番席の客が手を挙げる。カウンターのバイトがうなずく。
+03:09  알바생이 쟁반에 라면을 담아 27번으로 간다.	03:09  The clerk puts ramyeon on a tray and walks to seat 27.	03:09  バイトがトレーにラーメンを載せて27番へ向かう。
+03:11  화면 왼쪽, 전기실 문틈으로 연기.	03:11  Left of frame: smoke through the gap of the electrical room door.	03:11  画面左、電気室のドアの隙間から煙。
+03:13  사람들이 출입문 쪽으로 몰린다. 알바생은 반대로 뛴다 — 복도 끝 비상구로.	03:13  People crowd toward the entrance. The clerk runs the other way — to the emergency exit at the end of the corridor.	03:13  人々が出入口に押し寄せる。バイトは逆方向へ走る——廊下の奥の非常口へ。
+03:14  알바생이 철문을 두드린다. 문이 열리지 않는다.	03:14  The clerk pounds on the iron door. It won't open.	03:14  バイトが鉄の扉を叩く。扉は開かない。
+03:15  화면이 검게 변한다.	03:15  The screen goes black.	03:15  画面が真っ暗になる。
+03번 좌석	Seat 03	03番席
+04번 좌석	Seat 04	04番席
+05번 좌석	Seat 05	05番席
+06:00. 출입문 벨이 울렸지만 아무도 들어오지 않았다.	06:00. The entrance bell rang, but nobody came in.	6:00。入口のベルが鳴ったが、誰も入ってこなかった。
+06:00. 출입문 벨이 울리고 김 사장이 들어왔다.	06:00. The entrance bell rang and Mr. Kim walked in.	6:00。入口のベルが鳴り、キム店長が入ってきた。
+06번 좌석	Seat 06	06番席
+07번 좌석	Seat 07	07番席
+08번 좌석	Seat 08	08番席
+09번 좌석	Seat 09	09番席
+10/14  첫 출근. 27번은 고장이라 손님 받지 말래.\n10/21  새벽 3시에 27번 주문이 들어왔다. 계란라면. 사장님은 프로그램 오류라고 했다.\n10/28  화장실 3번 칸에서 노크. 대답하면 안 될 것 같아서 가만히 있었다.\n11/04  CCTV에 27번에 누가 앉아 있다. 가 보면 아무도 없다.\n11/11  라면을 끓여서 27번에 놓아 봤다. 다음 날 그릇이 비어 있었다.\n11/18  창고 철제 선반 뒤에 벽이 비어 있는 소리가 난다. 사장님이 선반 절대 옮기지 말랬다.\n11/25  12월 2일에는 출근하지 말 것. 그날은	10/14  First day. Told not to seat anyone at 27 — it's broken.\n10/21  An order from seat 27 came in at 3 a.m. Egg ramyeon. The boss said it was a program error.\n10/28  Knocking from toilet stall 3. I felt I shouldn't answer, so I kept still.\n11/04  Someone is sitting at 27 on the CCTV. When I go, there's nobody.\n11/11  I cooked ramyeon and left it at 27. The next day the bowl was empty.\n11/18  The wall behind the steel shelf in the storage room sounds hollow. The boss said never to move the shelf.\n11/25  Do not come to work on December 2. That day	10/14  初出勤。27番は故障だから客を入れるなと言われた。\n10/21  深夜3時に27番から注文が入った。卵ラーメン。店長はプログラムのエラーだと言った。\n10/28  トイレの3番の個室からノック。返事をしてはいけない気がして、じっとしていた。\n11/04  CCTVの27番に誰かが座っている。行ってみると誰もいない。\n11/11  ラーメンを作って27番に置いてみた。翌日、器は空になっていた。\n11/18  倉庫のスチール棚の裏の壁が空洞の音がする。店長は棚を絶対に動かすなと言った。\n11/25  12月2日は出勤しないこと。その日は
+10번 좌석	Seat 10	10番席
+10분 이하	10 min or less	10分以下
+11번 좌석	Seat 11	11番席
+11월 28일 금요일 · 밤 9시 55분 · 비	Fri, Nov 28 · 9:55 p.m. · Rain	11月28日（金）· 夜9時55分 · 雨
+11월 29일 토요일 · 밤 9시 55분	Sat, Nov 29 · 9:55 p.m.	11月29日（土）· 夜9時55分
+11월 30일 일요일 · 밤 9시 55분 · 진눈깨비	Sun, Nov 30 · 9:55 p.m. · Sleet	11月30日（日）· 夜9時55分 · みぞれ
+12번 좌석	Seat 12	12番席
+12월 1일 월요일 · 밤 9시 55분	Mon, Dec 1 · 9:55 p.m.	12月1日（月）· 夜9時55分
+12월 2일 화요일 · 밤 9시 55분	Tue, Dec 2 · 9:55 p.m.	12月2日（火）· 夜9時55分
+13번 좌석	Seat 13	13番席
+14번 좌석	Seat 14	14番席
+15번 좌석	Seat 15	15番席
+16번 좌석	Seat 16	16番席
+17번 좌석	Seat 17	17番席
+18번 좌석	Seat 18	18番席
+19번 좌석	Seat 19	19番席
+1번 칸을 확인하세요.	Check stall 1.	1番の個室を確認してください。
+1시간만 충전해 주세요. 나갈 때 계산할게요.	Just top me up for one hour. I'll pay when I leave.	1時間だけチャージしてください。帰りに払います。
+20번 좌석	Seat 20	20番席
+21번 좌석	Seat 21	21番席
+22번 좌석	Seat 22	22番席
+23번 좌석	Seat 23	23番席
+24번 좌석	Seat 24	24番席
+25번 좌석	Seat 25	25番席
+26번 좌석	Seat 26	26番席
+27번 좌석	Seat 27	27番席
+27번 책상 위에는 깨끗이 비운 라면 그릇이 놓여 있었다.	On the desk at seat 27 sat a ramyeon bowl, eaten clean.	27番の机の上には、きれいに空になったラーメンの器が置かれていた。
+27번은 건드리지 마. 고장이라니까.	Don't touch 27. I told you, it's broken.	27番には触るな。故障だって言ってるだろ。
+28번 좌석	Seat 28	28番席
+29번 좌석	Seat 29	29番席
+2번 칸을 확인하세요.	Check stall 2.	2番の個室を確認してください。
+30번 좌석	Seat 30	30番席
+31번 좌석	Seat 31	31番席
+32번 좌석	Seat 32	32番席
+33번 좌석	Seat 33	33番席
+34번 좌석	Seat 34	34番席
+35번 좌석	Seat 35	35番席
+36번 좌석	Seat 36	36番席
+37번 좌석	Seat 37	37番席
+38번 좌석	Seat 38	38番席
+39번 좌석	Seat 39	39番席
+3번 칸을 확인하세요.	Check stall 3.	3番の個室を確認してください。
+40번 좌석	Seat 40	40番席
+CAM1 홀	CAM1 Hall	CAM1 ホール
+CAM2 입구	CAM2 Entrance	CAM2 入口
+CAM3 카운터	CAM3 Counter	CAM3 カウンター
+CAM4 복도	CAM4 Corridor	CAM4 廊下
+CCTV 모니터	CCTV monitor	CCTVモニター
+CCTV 보기	View CCTV	CCTVを見る
+CCTV 하드디스크	CCTV hard disk	CCTVハードディスク
+CCTV 화면에 잡음이 낀다.	Static creeps over the CCTV feed.	CCTVの映像にノイズが走る。
+CCTV 확인	Check CCTV	CCTV確認
+CCTV에 27번 비추는 거, 계속 누가 앉아 있는 것 같지 않아요?	The CCTV view of seat 27 — doesn't it look like someone's always sitting there?	CCTVに映ってる27番、ずっと誰か座ってるように見えませんか？
+DAY 1 마감	DAY 1 closing	DAY 1 締め
+DAY 6 · 12월 3일 수요일 · 밤 9시 55분	DAY 6 · Wed, Dec 3 · 9:55 p.m.	DAY 6 · 12月3日（水）· 夜9時55分
+DAY {0} 마감 · 06:00	DAY {0} closing · 06:00	DAY {0} 締め · 06:00
+DAY {0} 시작 지점	DAY {0} start	DAY {0} 開始地点
+Esc  닫기	Esc  Close	Esc  閉じる
+Language · 언어 · 言語 :  	Language · 언어 · 言語 :  	Language · 언어 · 言語 :  
+PC 이용료        {0}원\n음식 판매        {1}원  ({2}건 배달 · 잘못 배달 {3}건 · 늦은 음식 {4}건)\n합계               {5}원\n\n처리한 요청      {6}건\n늦은 답장         {7}건	PC fees          ₩{0}\nFood sales       ₩{1}  ({2} delivered · {3} wrong · {4} late)\nTotal            ₩{5}\n\nRequests handled {6}\nLate replies     {7}	PC利用料        {0}ウォン\nフード売上      {1}ウォン  （配達{2}件 · 誤配達{3}件 · 遅れ{4}件）\n合計            {5}ウォン\n\n対応した要望    {6}件\n遅れた返信      {7}件
+PC방 출입문	PC bang entrance	PC房の入口
+PC방으로 들어가세요.	Go into the PC bang.	PC房に入ってください。
+PC방으로 출근하세요.	Head to work at the PC bang.	PC房へ出勤してください。
+[녹화 2016-12-02  CAM1 홀]	[Recording 2016-12-02  CAM1 Hall]	[録画 2016-12-02  CAM1 ホール]
+[세븐 PC방 개업 1주년 · 2015. 12.]\n카운터 앞에 김 사장, 앞치마를 두른 젊은 알바생, 단골 몇 명이 서 있다.\n알바생의 얼굴만 날카로운 것으로 긁혀 있다.\n\n뒷면: 「민재야 1년 동안 고생했다. — 사장」	[Seven PC Bang · 1st anniversary · Dec 2015]\nMr. Kim at the counter, a young clerk in an apron, a few regulars.\nOnly the clerk's face has been scratched out with something sharp.\n\nOn the back: "Minjae, thanks for a hard year. — Boss"	[セブンPC房 開業1周年 · 2015年12月]\nカウンターの前にキム店長、エプロン姿の若いバイト、常連客が数人立っている。\nバイトの顔だけが鋭いもので削り取られている。\n\n裏面：「ミンジェ、1年間お疲れさま。——店長」
+[소방시설 점검 결과 통지 — 2016. 11. 7.]\n지적 사항: 비상구 폐쇄(물품 적치 및 시건). 시정 기한 2016. 11. 30.\n사업장: 세븐 PC방 (지하 1층)\n\n[신문 스크랩, 2016. 12. 3.]\n"지하 PC방 새벽 화재… 3명 숨져. 전기실 멀티탭 과열 추정.\n 숨진 아르바이트생 김민재(23) 씨는 잠긴 비상구 앞에서 발견됐다."\n\n(스크랩 귀퉁이에 사장님 글씨로) 문은 벽으로 막을 것. 27번은 그대로 둘 것.	[Fire safety inspection notice — Nov 7, 2016]\nViolation: emergency exit blocked (items stacked, locked). Correct by Nov 30, 2016.\nPremises: Seven PC Bang (B1)\n\n[Newspaper clipping, Dec 3, 2016]\n"Dawn fire at basement PC bang… 3 dead. Overheated power strip in electrical room suspected.\n Part-timer Kim Minjae (23) was found in front of the locked emergency exit."\n\n(In the corner, in the boss's handwriting) Wall up the door. Leave 27 as it is.	[消防設備点検結果通知 — 2016年11月7日]\n指摘事項：非常口の閉鎖（物品の積置き及び施錠）。是正期限 2016年11月30日。\n事業所：セブンPC房（地下1階）\n\n[新聞の切り抜き、2016年12月3日]\n「地下PC房で未明の火災…3人死亡。電気室の電源タップ過熱か。\n 死亡したアルバイトのキム・ミンジェさん(23)は施錠された非常口の前で発見された。」\n\n（切り抜きの隅に店長の字で）扉は壁で塞ぐこと。27番はそのままにしておくこと。
+{0}번	No. {0}	{0}番
+{0}번 {1}	No. {0} {1}	{0}番 {1}
+{0}번 손님	Customer at {0}	{0}番の客
+{0}번 손님을 옮길 빈자리를 고르세요.	Pick a free seat to move customer {0} to.	{0}番の客の移動先の空席を選んでください。
+{0}번 자리로 안내한다.	Show them to seat {0}.	{0}番の席に案内する。
+{0}번 좌석	Seat {0}	{0}番席
+{0}번 좌석 · PC 재부팅	Seat {0} · Reboot PC	{0}番席 · PC再起動
+{0}번 좌석 · {1}	Seat {0} · {1}	{0}番席 · {1}
+{0}번 좌석 · 계란라면을 조리하세요.	Seat {0} · Cook egg ramyeon.	{0}番席 · 卵ラーメンを作ってください。
+{0}번 좌석 · 마우스 교체	Seat {0} · Replace mouse	{0}番席 · マウス交換
+{0}번 좌석 · 마우스가 안 돼요	Seat {0} · My mouse isn't working	{0}番席 · マウスが動きません
+{0}번 좌석 · 시간 충전	Seat {0} · Add time	{0}番席 · 時間チャージ
+{0}번 좌석 · 좌석 이동	Seat {0} · Change seat	{0}番席 · 席移動
+{0}번 좌석 · 키보드 교체	Seat {0} · Replace keyboard	{0}番席 · キーボード交換
+{0}번 좌석 · 헤드셋 교체	Seat {0} · Replace headset	{0}番席 · ヘッドセット交換
+{0}번 좌석 본체 전원 버튼을 길게 누르세요.	Hold the power button on the PC at seat {0}.	{0}番席の本体の電源ボタンを長押ししてください。
+{0}번 좌석 정리	Clean seat {0}	{0}番席の片付け
+{0}번 좌석 책상을 닦으세요.	Wipe the desk at seat {0}.	{0}番席の机を拭いてください。
+{0}번 좌석{1}	Seat {0}{1}	{0}番席{1}
+{0}번 좌석으로 가세요.	Go to seat {0}.	{0}番席へ行ってください。
+{0}번 좌석으로 배달하세요.	Deliver to seat {0}.	{0}番席に配達してください。
+{0}번 좌석의 {1}를 교체하세요.	Replace the {1} at seat {0}.	{0}番席の{1}を交換してください。
+{0}번 좌석의 쓰레기와 그릇을 쟁반에 담으세요.	Put the trash and dishes from seat {0} on the tray.	{0}番席のゴミと食器をトレーに載せてください。
+{0}시간 할게요. 현금이요.	{0} hours, please. Cash.	{0}時間でお願いします。現金で。
+{0}시간만 할게요.	Just {0} hours.	{0}時間だけで。
+{0}을(를) 추가하세요.	Add {0}.	{0}を入れてください。
+{0}초 경과	{0} s elapsed	{0}秒経過
+…네.	…Okay.	…はい。
+…다른 데는 보지 말고. 복도 끝 쪽은 가지 마.	…Don't go poking around. And stay away from the end of the corridor.	…ほかのところは見るなよ。廊下の奥には行くな。
+…아니요.	…No.	…いいえ。
+…아무도 없다.	…Nobody's there.	…誰もいない。
+…어제 새벽에 27번 주문 같은 거 들어왔지? 그거 프로그램 오류야. 신경 쓰지 마.	…An order from seat 27 came in last night, right? That's a program error. Ignore it.	…昨日の夜中、27番から注文みたいなの入っただろ？あれはプログラムのエラーだ。気にするな。
+…여보세요?	…Hello?	…もしもし？
+▼ 카운터 · 출입구	▼ Counter · Entrance	▼ カウンター · 出入口
+「내일도 10시까지 와.」	"Be here by ten tomorrow too."	「明日も10時までに来いよ。」
+「수고했어. …선반은 내가 다시 세워 둘게.」	"Good work. …I'll put the shelf back myself."	「お疲れ。…棚は俺が戻しておく。」
+「야간 아르바이트 구함 · 경력 무관 · 당일 근무 가능」	"Night shift part-timer wanted · No experience needed · Start today"	「深夜アルバイト募集 · 経験不問 · 即日勤務可」
+ㄳㄳ	thx thx	あざす
+ㅇㅇ	k	うん
+가방 속에는 그날 창고에서 주운 것이 아직 들어 있다.	In your bag is still the thing you picked up in the storage room that night.	カバンの中には、あの夜倉庫で拾ったものがまだ入っている。
+감사합니다!	Thank you!	ありがとうございます！
+감사합니다~	Thanks~	ありがとうございます〜
+감자튀김	French fries	フライドポテト
+감자튀김·너겟	Fries & nuggets	ポテト・ナゲット
+건지기	Scoop out	すくう
+걷기 화면 흔들림	Head bob while walking	歩行時の画面の揺れ
+게임 종료	Quit game	ゲーム終了
+계란	Egg	卵
+계란 보관함	Egg tray	卵ケース
+계란 보관함에서 계란을 넣으세요.	Add an egg from the egg tray.	卵ケースから卵を入れてください。
+계란라면	Egg ramyeon	卵ラーメン
+계란은 터뜨리지 말아주세요.	Please don't break the egg.	卵は崩さないでください。
+계란을 넣으세요.	Add the egg.	卵を入れてください。
+계란을 올리세요.	Put the egg on top.	卵を載せてください。
+계속하기	Resume	続ける
+고객 요청	Customer request	客の要望
+고객 채팅 · {0}번 좌석	Customer chat · Seat {0}	客チャット · {0}番席
+고장 난 	Broken 	故障した
+고장 난 {0}를 카운터 수거함에 넣으세요.	Put the broken {0} in the counter return bin.	故障した{0}をカウンターの回収箱に入れてください。
+고장 장비 수거함	Broken equipment bin	故障機器回収箱
+골목은 조용했다. 등 뒤에서 철문이 저절로 닫히는 소리가 났다.	The alley was quiet. Behind you, the iron door swung shut on its own.	路地は静かだった。背後で鉄の扉がひとりでに閉まる音がした。
+공깃밥	Bowl of rice	ご飯
+공깃밥(즉석밥 데우기)을 그릇에 담으세요.	Put the rice (heated instant rice) in a bowl.	ご飯（レトルトご飯を温めたもの）を器に盛ってください。
+과자 봉지	Snack bag	お菓子の袋
+관리 PC	Admin PC	管理PC
+관리 PC 정산 탭에서 [마감 정산]을 누르세요.	On the admin PC, press [Close Out] on the sales tab.	管理PCの精算タブで[締め精算]を押してください。
+관리 PC에서 {0} 메시지에 답장하세요.	Reply to the {0} message on the admin PC.	管理PCで{0}のメッセージに返信してください。
+관리 PC에서 좌석 현황을 확인하세요.	Check the seat status on the admin PC.	管理PCで座席状況を確認してください。
+관리 PC에서 주문을 접수하세요.	Accept the order on the admin PC.	管理PCで注文を受け付けてください。
+관리 프로그램	Admin program	管理プログラム
+관리 프로그램 · {0}번 좌석	Admin program · Seat {0}	管理プログラム · {0}番席
+관리 프로그램 열기	Open admin program	管理プログラムを開く
+관리 프로그램에서 {0}번 손님을 빈자리로 옮기세요.	In the admin program, move customer {0} to a free seat.	管理プログラムで{0}番の客を空席に移動してください。
+관리 프로그램에서 {0}번 좌석에 1시간을 추가하세요.	In the admin program, add 1 hour to seat {0}.	管理プログラムで{0}番席に1時間追加してください。
+광부123	Miner123	鉱夫123
+괜찮아요.	I'm fine.	大丈夫です。
+교체하기	Replace	交換する
+구겨진 휴지	Crumpled tissue	丸めたティッシュ
+국물을 왜 안 버렸어요?	Why didn't you drain the water?	なんでお湯を捨てなかったんですか？
+국자	Ladle	おたま
+그냥 가지 마.	Don't just leave.	行かないで。
+그럼 수고해. 난 먼저 들어간다.	Well, good luck. I'm heading home.	じゃ、頑張れよ。俺は先に帰る。
+그릇	Bowl	器
+그릇 넣기	Add bowl	器に入れる
+그릇에 담으세요.	Put it in a bowl.	器に盛ってください。
+그릇에 밥을 담으세요.	Put rice in the bowl.	器にご飯を盛ってください。
+근데… 혹시 창고 선반 건드렸어? 아니면 됐고.	By the way… did you touch the shelf in the storage room? If not, never mind.	ところで…倉庫の棚、触ったか？ならいいんだ。
+근무          22:00 – 06:00\nPC 이용료     {0}원\n음식 판매     {1}원\n배달 완료     {2}건   (잘못 배달 {3}건)\n요청 처리     {4}건\n늦은 응대     {5}건\n남은 업무     {6}건	Shift            22:00 – 06:00\nPC fees          ₩{0}\nFood sales       ₩{1}\nDelivered        {2}   ({3} wrong)\nRequests done    {4}\nLate responses   {5}\nTasks left       {6}	勤務          22:00 – 06:00\nPC利用料      {0}ウォン\nフード売上    {1}ウォン\n配達完了      {2}件   （誤配達{3}件）\n要望対応      {4}件\n遅れた対応    {5}件\n残りの業務    {6}件
+근무 시작	Start shift	勤務開始
+근무가 끝났습니다. 관리 PC에서 마감 정산을 하세요.	Your shift is over. Close out on the admin PC.	勤務が終わりました。管理PCで締め精算をしてください。
+기름 두르기	Add oil	油をひく
+김 사장	Mr. Kim	キム店長
+김치	Kimchi	キムチ
+김치를 접시에 담으세요.	Put kimchi on the plate.	キムチを皿に盛ってください。
+김치볶음밥	Kimchi fried rice	キムチチャーハン
+꺼내기	Take out	取り出す
+끄기	Off	オフ
+낡은 업무수첩	Old work notebook	古い業務手帳
+낡은 업무수첩 (준호)	Old work notebook (Junho)	古い業務手帳（ジュノ）
+남은 시간  	Time left  	残り時間  
+남은 시간 10분 이하	10 min or less left	残り10分以下
+내일 출근인데… 한 판만 더 하고 갈게요.	I have work tomorrow… just one more game.	明日仕事なのに…あと1ゲームだけやって帰ります。
+냄비	Pot	鍋
+냄비 보관대	Pot rack	鍋置き
+냄비 보관대에서 냄비를 집으세요.	Take a pot from the pot rack.	鍋置きから鍋を取ってください。
+냄비나 컵을 들고 사용하세요	Use it while holding a pot or cup	鍋かカップを持って使ってください
+냄비를 저으세요. (E)	Stir the pot. (E)	鍋をかき混ぜてください。(E)
+냉동 감자튀김	Frozen fries	冷凍フライドポテト
+냉동 치킨너겟	Frozen chicken nuggets	冷凍チキンナゲット
+냉동 핫도그	Frozen hot dog	冷凍ホットドッグ
+냉동고	Freezer	冷凍庫
+냉동고에서 감자튀김을 꺼내 튀김기에 넣으세요.	Take fries out of the freezer and put them in the fryer.	冷凍庫からポテトを出してフライヤーに入れてください。
+냉동고에서 핫도그를 꺼내세요.	Take a hot dog out of the freezer.	冷凍庫からホットドッグを出してください。
+냉동식품이나 접시를 들고 사용하세요	Use it while holding frozen food or a plate	冷凍食品か皿を持って使ってください
+냉장고	Fridge	冷蔵庫
+냉장고에서 김치를 넣으세요.	Add kimchi from the fridge.	冷蔵庫からキムチを入れてください。
+냉장고에서 즉석밥을 꺼내세요.	Take instant rice out of the fridge.	冷蔵庫からレトルトご飯を出してください。
+너겟	Nuggets	ナゲット
+너겟도 튀김기에 넣으세요.	Put the nuggets in the fryer too.	ナゲットもフライヤーに入れてください。
+넣기	Add	入れる
+네, 1시간 충전해 드릴게요.	Sure, I'll add one hour.	はい、1時間チャージしますね。
+네, {0}시간 {1}원입니다.	Sure, {0} hours is ₩{1}.	はい、{0}時間で{1}ウォンです。
+네, 괜찮아요.	Yes, I'm fine.	はい、大丈夫です。
+네, 바꿔 드릴게요.	Sure, I'll swap it.	はい、交換しますね。
+네, 바로 바꿔 드릴게요.	Sure, I'll swap it right away.	はい、すぐに交換しますね。
+네, 빈자리로 옮겨 드릴게요.	Sure, I'll move you to a free seat.	はい、空いている席に移しますね。
+네, 새 키보드 가져다드릴게요.	Sure, I'll bring you a new keyboard.	はい、新しいキーボードをお持ちします。
+네, 알겠습니다.	Yes, understood.	はい、わかりました。
+네, 여기요.	Here you go.	はい、どうぞ。
+네, 차단기 올렸어요.	Yes, I flipped the breaker.	はい、ブレーカーを上げました。
+네.	Yes.	はい。
+네. 알겠습니다.	Yes. Understood.	はい。わかりました。
+네네.	Yep yep.	はいはい。
+넹.	'kay.	りょ。
+노릇하게 튀기세요.	Fry until golden.	きつね色に揚げてください。
+늦지 않게 와 주세요.	Please don't be late.	遅れないで来てください。
+다 먹은 그릇은 싱크대에 넣으세요.	Put finished dishes in the sink.	食べ終わった器はシンクに入れてください。
+다 안 나왔는데요?	This isn't everything I ordered?	全部来てないんですけど？
+다음 날로	Next day	翌日へ
+다음 알바	The Next Part-timer	次のバイト
+닫기	Close	閉じる
+닫기 (Esc)	Close (Esc)	閉じる (Esc)
+담기	Put in	盛る
+답장 선택	Choose a reply	返信を選択
+답장 필요	Reply needed	要返信
+당신은 다시는 그 PC방에 가지 않았다.	You never went back to that PC bang.	あなたは二度とあのPC房に行かなかった。
+당신은 철문에서 손을 뗐다. 두드리는 소리가 멎었다.	You let go of the iron door. The knocking stopped.	あなたは鉄の扉から手を離した。叩く音が止んだ。
+대기 중인 업무 {0}건 · Tab 업무수첩	Tasks waiting: {0} · Tab Notebook	待機中の業務 {0}件 · Tab 業務手帳
+대파	Green onion	長ねぎ
+대화 목록	Conversations	会話一覧
+데우기	Heat	温める
+도망치세요	Run	逃げてください
+돌아선다.	Turn back.	引き返す。
+들고 있음: {0}   ·   우클릭  내려놓기	Holding: {0}   ·   Right-click  Put down	手に持っている：{0}   ·   右クリック  置く
+들어온 주문이 없습니다.	No orders yet.	注文はありません。
+따라갈 업무를 고르세요. 가이드는 선택한 업무만 안내합니다.	Pick a task to follow. The guide only points to the selected task.	追う業務を選んでください。ガイドは選んだ業務だけを案内します。
+딱 좋네요.	Just right.	ちょうどいいですね。
+떡	Rice cake	餅
+떡볶이	Tteokbokki	トッポッキ
+떡볶이떡	Tteokbokki rice cakes	トッポッキ餅
+떡볶이소스	Tteokbokki sauce	トッポッキソース
+떡볶이소스를 넣으세요.	Add the tteokbokki sauce.	トッポッキソースを入れてください。
+떡을 넣으세요.	Add the rice cakes.	餅を入れてください。
+라면 봉지	Ramyeon packet	ラーメンの袋
+라면 사리	Ramyeon noodles	ラーメンの麺
+라면 선반	Ramyeon shelf	ラーメン棚
+라면 스프	Ramyeon soup powder	ラーメンスープ
+라면 정식	Ramyeon set	ラーメン定食
+라면 조리기	Ramyeon cooker	ラーメン調理器
+라벨: 「CCTV 2016-12-02 (보관)」\n카운터 CCTV 모니터에 연결하면 볼 수 있을 것 같다.\n(하드디스크를 든 채로 CCTV 모니터에 사용하세요)	Label: "CCTV 2016-12-02 (archive)"\nLooks like it could be viewed by connecting it to the counter CCTV monitor.\n(Use it on the CCTV monitor while holding the hard disk)	ラベル：「CCTV 2016-12-02（保管）」\nカウンターのCCTVモニターにつなげば見られそうだ。\n（ハードディスクを持ったままCCTVモニターに使ってください）
+롤하는직장인	LoLOfficeWorker	LoL会社員
+롱패딩 손님	Customer in the long puffer	ロングダウンの客
+마감 정산 (06:00)	Close out (06:00)	締め精算 (06:00)
+마감 정산 (근무 종료)	Close out (end shift)	締め精算（勤務終了）
+마요	Mayo	マヨ
+마요 소스	Mayo sauce	マヨソース
+마요를 뿌리세요.	Drizzle the mayo.	マヨをかけてください。
+마우스	Mouse	マウス
+마우스 감도	Mouse sensitivity	マウス感度
+막차 놓쳤어요… 첫차까지만 있을게요.	I missed the last train… I'll stay until the first one.	終電逃しちゃって…始発までいます。
+막차놓침	MissedLastTrain	終電逃した
+만두	Dumplings	餃子
+말 걸기	Talk	話しかける
+메시지	Messages	メッセージ
+메시지 보내기	Send message	メッセージを送る
+메시지가 없습니다.	No messages.	メッセージはありません。
+면이 다 불었잖아요.	The noodles are all soggy.	麺が伸びきってるじゃないですか。
+모르는 거 있으면 업무수첩 봐.	If you don't know something, check the work notebook.	わからないことがあったら業務手帳を見ろ。
+무엇을 꺼낼까요?	What do you want to take out?	何を取り出しますか？
+문 너머는 좁은 비상계단이었다. 당신은 뒤를 돌아보지 않고 올라갔다.	Beyond the door was a narrow emergency stairwell. You climbed it without looking back.	扉の向こうは狭い非常階段だった。あなたは振り返らずに上った。
+문을 연다.	Open the door.	扉を開ける。
+문을 열다	Opening the Door	扉を開ける
+물 받기	Fill water	水を汲む
+물 버리기	Drain water	水を捨てる
+미처리 주문 127건	127 unprocessed orders	未処理の注文 127件
+미처리 주문 {0}건   ·   	{0} unprocessed orders   ·   	未処理の注文 {0}件   ·   
+밖에 엄청 추워요.	It's freezing outside.	外、めちゃくちゃ寒いですよ。
+밥	Rice	ご飯
+밥을 넣으세요.	Add the rice.	ご飯を入れてください。
+배달 완료	Delivered	配達完了
+배달하기	Deliver	配達する
+배전반	Breaker panel	配電盤
+배전반의 차단기를 올리세요.	Flip the breaker on the panel.	配電盤のブレーカーを上げてください。
+버리기	Throw away	捨てる
+버릴 것을 들고 사용하세요	Use it while holding something to throw away	捨てるものを持って使ってください
+벽에 붙은 야간 근무 수칙도 꼭 지키고. 화장실은 두 시간마다 한 번씩 보고.	And follow the night shift rules on the wall. Check the toilets once every two hours.	壁に貼ってある夜勤の規則も必ず守れよ。トイレは2時間に1回見ること。
+복숭아 아이스티	Peach iced tea	ピーチアイスティー
+볶기	Stir-fry	炒める
+볶음면 사리	Stir-fry noodles	炒め麺
+본체	PC tower	本体
+볼펜	Ballpoint pen	ボールペン
+부재중 전화 1통	1 missed call	不在着信 1件
+분말 넣기	Add powder	粉を入れる
+불꽃볶음면 봉지	Fire stir-fry noodle packet	激辛炒め麺の袋
+불꽃소스	Fire sauce	激辛ソース
+비상구	Emergency exit	非常口
+비상구 철문	Emergency exit iron door	非常口の鉄扉
+비회원	Guest	非会員
+빈 캔	Empty can	空き缶
+빈 컵라면 용기	Empty cup-noodle container	空のカップ麺容器
+빈자리	Free seat	空席
+빠르시네요 ㅎㅎ	That was fast lol	早いですねw
+사용	Use	使う
+사용 종료 (로그아웃)	End session (log out)	利用終了（ログアウト）
+사장님 문자: …손님들 불만이 많더라. 내일 얘기 좀 하자.	Text from boss: …Lots of complaints from customers. Let's talk tomorrow.	店長からのメッセージ：…客からの苦情が多かったぞ。明日ちょっと話そう。
+사장님 문자: 처음이니까 그럴 수 있어. 내일은 좀 더 빨리 하자.	Text from boss: It's your first time, that happens. Let's be a bit faster tomorrow.	店長からのメッセージ：初めてだから仕方ない。明日はもう少し早くやろう。
+사장님 문자: 첫날치곤 잘했네. 내일도 10시까지 와.	Text from boss: Not bad for a first day. Be here by ten tomorrow too.	店長からのメッセージ：初日にしてはよくやった。明日も10時までに来い。
+사장님?	Boss?	店長？
+사진	Photo	写真
+사진 한 장	A photograph	一枚の写真
+상태  	Status  	状態  
+상호작용	Interact	インタラクト
+새 근무 시작	Start new shift	新しい勤務を始める
+새벽 손님	Late-night customer	深夜の客
+새벽감성	DawnFeels	夜明けエモ
+서류 더미	Pile of documents	書類の山
+선반 뒤	Behind the shelf	棚の裏
+선반에서 라면을 가져오세요.	Bring ramyeon from the shelf.	棚からラーメンを持ってきてください。
+선반에서 라면을 넣으세요.	Add ramyeon from the shelf.	棚からラーメンを入れてください。
+선반에서 면을 넣으세요.	Add noodles from the shelf.	棚から麺を入れてください。
+선반에서 점보롤 휴지를 집으세요.	Take a jumbo toilet roll from the shelf.	棚からジャンボロールを取ってください。
+선반이 있던 자리의 틈으로 들어가세요.	Go through the gap where the shelf used to be.	棚があった場所の隙間に入ってください。
+설정	Settings	設定
+섬광 효과 줄이기 (광과민성)	Reduce flashing (photosensitivity)	フラッシュ効果を減らす（光過敏）
+세 번 이상 볶으세요. (E)	Stir-fry three or more times. (E)	3回以上炒めてください。(E)
+세면대	Washbasin	洗面台
+세면대와 거울을 확인하세요.	Check the washbasin and mirror.	洗面台と鏡を確認してください。
+세븐 PC방 관리 프로그램  ·  카운터	Seven PC Bang Admin Program  ·  Counter	セブンPC房 管理プログラム  ·  カウンター
+세븐 PC방은 다시 문을 열지 않았다.	Seven PC Bang never reopened.	セブンPC房が再び店を開けることはなかった。
+소스 선반	Sauce shelf	ソース棚
+소스를 넣으세요.	Add the sauce.	ソースを入れてください。
+손님	Customer	客
+손님이 기다리고 있어요.	A customer is waiting.	お客さんが待っています。
+손잡이를 잡는다	Grab the handle	取っ手を握る
+손전등	Flashlight	懐中電灯
+손전등(F)을 켜고 전기실로 가세요.	Turn on the flashlight (F) and go to the electrical room.	懐中電灯(F)をつけて電気室へ行ってください。
+수고하세요~	Good work~	お疲れさまです〜
+수화기	Handset	受話器
+스팸	Spam	スパム
+스팸 조각	Spam slice	スパムの切り身
+스팸 캔	Spam can	スパム缶
+스팸마요덮밥	Spam mayo rice bowl	スパムマヨ丼
+스팸을 구우세요.	Fry the Spam.	スパムを焼いてください。
+스프를 넣으세요.	Add the soup powder.	スープの素を入れてください。
+슬라이스 치즈	Cheese slice	スライスチーズ
+시간 추가  +1시간 (1,200원)	Add time  +1 hour (₩1,200)	時間追加  +1時間 (1,200ウォン)
+시작  {0}:{1}	Start  {0}:{1}	開始  {0}:{1}
+신규 주문 · {0}번 좌석	New order · Seat {0}	新規注文 · {0}番席
+심야 PC방	Night Shift: PC Bang	深夜PC房
+싱크대	Sink	シンク
+싱크대에서 물을 받으세요.	Fill water at the sink.	シンクで水を汲んでください。
+싱크대에서 물을 버리세요.	Drain the water at the sink.	シンクで水を捨ててください。
+싱크대에서 물을 부으세요.	Pour the water out at the sink.	シンクでお湯を捨ててください。
+쓰레기 버리기	Throw out trash	ゴミを捨てる
+쓰레기·그릇 담기	Collect trash & dishes	ゴミ・食器を載せる
+쓰레기통	Trash can	ゴミ箱
+쓰레기통에 쓰레기를 버리세요.	Throw the trash in the trash can.	ゴミをゴミ箱に捨ててください。
+아 네, 수고 많으세요.	Oh, thanks, good work.	あ、はい、お疲れさまです。
+아 뭐야… 멈췄네.	Ugh, what… it froze.	うわ、なんだよ…固まった。
+아 잠깐만요, 지금 한타 중이라…	Hang on, I'm in a teamfight…	ちょっと待って、今集団戦中で…
+아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.	Oh, and computer 27 is broken, so don't seat anyone there.	あ、それと27番のパソコンは故障だから客を入れるなよ。
+아… 계란 터뜨리지 말라니까요.	Ugh… I said don't break the egg.	あー…卵崩さないでって言ったのに。
+아무 데나 편한 곳에 앉으세요.	Sit anywhere you like.	お好きな席にどうぞ。
+아이스 아메리카노	Iced Americano	アイスアメリカーノ
+아이스티 맛있었어요.	The iced tea was good.	アイスティー美味しかったです。
+아이스티 분말	Iced tea powder	アイスティーの粉
+아이스티 분말을 넣으세요.	Add the iced tea powder.	アイスティーの粉を入れてください。
+아직이에요?	Is it ready yet?	まだですか？
+알바 새로 오셨어요? 전에 있던 분은 갑자기 안 나오던데.	Are you the new part-timer? The last one just stopped showing up.	新しいバイトさんですか？前の人、急に来なくなっちゃって。
+알바님 마우스가 자꾸 끊겨요. 바꿔주실 수 있어요?	Excuse me, my mouse keeps cutting out. Could you swap it?	すみません、マウスが何度も途切れるんです。替えてもらえますか？
+알바님…?	Hello…?	バイトさん…？
+앞치마를 두른 누군가가 당신 옆을 지나 문밖으로 걸어 나갔다. 돌아보지 않았다.	Someone in an apron walked past you and out the door. They didn't look back.	エプロン姿の誰かがあなたの横を通り過ぎ、扉の外へ歩いていった。振り返らなかった。
+야간 근무 수칙 3	Night Shift Rule 3	夜勤規則 3
+야간 근무 업무수첩	Night shift work notebook	夜勤業務手帳
+어 나야, 거기 별일 없…	Hey, it's me, everything okay over…	おう、俺だ、そっちは何も…
+어, 나야. 오늘 토요일이라 손님 좀 있을 거야.	Hey, it's me. It's Saturday, so there'll be a few customers.	おう、俺だ。今日は土曜だから客が多少いるぞ。
+어묵	Fish cake	おでん
+어묵을 넣으세요.	Add the fish cake.	おでんを入れてください。
+어제 화장실에서 누가 문 두드리지 않았어요?	Didn't someone knock on the toilet door last night?	昨日トイレで誰かがドアを叩いてませんでした？
+언어 (자막·화면)	Language (subtitles · screen)	言語（字幕・画面）
+얼음 담기	Scoop ice	氷を入れる
+얼음 스쿱	Ice scoop	氷スコップ
+업무수첩	Work notebook	業務手帳
+엔딩 A	Ending A	エンディング A
+엔딩 B	Ending B	エンディング B
+엔딩 C	Ending C	エンディング C
+엔딩 {0} · ???	Ending {0} · ???	エンディング {0} · ???
+엔딩 {0} · {1}	Ending {0} · {1}	エンディング {0} · {1}
+엔딩 기록	Endings	エンディング記録
+여기 라면 진짜 맛있어요.	The ramyeon here is really good.	ここのラーメン、本当に美味しいです。
+여기 몇 시까지 해요?	How late are you open?	ここ何時までやってます？
+여기 새벽엔 조용해서 좋아요.	I like how quiet it is here at night.	ここ、深夜は静かでいいですね。
+여기 옛날에 불났던 거 알아요? 서류 같은 거 창고에 있을걸요.	Did you know there was a fire here once? There should be papers about it in the storage room.	ここ、昔火事があったの知ってます？書類みたいなのが倉庫にあると思いますよ。
+여기 의자 좀 삐걱거려요.	This chair creaks a bit.	この椅子ちょっとギシギシします。
+여기 치킨은 안 팔아요?	Don't you sell chicken here?	ここチキンは売ってないんですか？
+여기에는 놓을 수 없어요	Can't put that here	ここには置けません
+여기요.	Here.	どうぞ。
+여보세요?	Hello?	もしもし？
+여분 마우스	Spare mouse	予備のマウス
+여분 장비를 들고 사용하세요	Use it while holding spare equipment	予備の機器を持って使ってください
+여분 키보드	Spare keyboard	予備のキーボード
+여분 헤드셋	Spare headset	予備のヘッドセット
+열기	Open	開ける
+옆자리가 너무 시끄러워서요… 자리 좀 옮겨 주실 수 있어요?	The seat next to me is so loud… could you move me?	隣の席がうるさすぎて…席を移ってもいいですか？
+오 됐다. 감사해요.	Oh, it works. Thanks.	お、直った。ありがとうございます。
+오, 이거지.	Oh, this is it.	お、これこれ。
+오늘 월요일이라 한가할 거야. 일찍 정리해도 돼.	It's Monday, so it'll be quiet. You can tidy up early.	今日は月曜だから暇なはずだ。早めに片付けていいぞ。
+오늘 정산	Today's sales	本日の精算
+오늘따라 다들 조용하네요.	Everyone's quiet tonight.	今日はみんな静かですね。
+오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.	You're the one starting today, right? Nothing hard about it. Make food when orders come in, and clean up seats when customers leave.	今日から働く子だよな？難しいことはない。注文が入ったら料理を作って、客が帰ったら席を片付ければいい。
+오늘이 며칠이죠? …12월 2일.	What's the date today? …December 2.	今日って何日でしたっけ？…12月2日。
+오전 6시	6 a.m.	午前6時
+오전 6시가 되면 마감할 수 있습니다.	You can close out at 6 a.m.	午前6時になると締め精算ができます。
+오전 6시까지 혼자 근무합니다. 할 일은 업무수첩(Tab)에.	You work alone until 6 a.m. Your tasks are in the work notebook (Tab).	午前6時まで一人で勤務します。やることは業務手帳(Tab)に。
+오전 6시까지. 할 일은 업무수첩(Tab)에.	Until 6 a.m. Your tasks are in the work notebook (Tab).	午前6時まで。やることは業務手帳(Tab)に。
+올리기	Place on	載せる
+완료	Done	完了
+완성된 라면을 쟁반에 담으세요.	Put the finished ramyeon on a tray.	できあがったラーメンをトレーに載せてください。
+왜요?	Why?	なんでですか？
+요청	Requests	要望
+요청이 없습니다.	No requests.	要望はありません。
+원두커피	Drip coffee	ドリップコーヒー
+유선전화	Landline	固定電話
+음료 냉장고	Drinks fridge	ドリンク冷蔵庫
+음료 냉장고에서 콜라를 꺼내세요.	Take a cola from the drinks fridge.	ドリンク冷蔵庫からコーラを出してください。
+음식 언제 나와요?	When's my food coming?	料理いつ来ますか？
+음식물 쓰레기통	Food waste bin	生ゴミ箱
+이거 그냥 생면인데요?	These are just raw noodles?	これ、ただの生麺じゃないですか？
+이거 덜 익었는데요?	This is undercooked?	これ、生煮えなんですけど？
+이거 제 거 아닌데요?	This isn't mine?	これ、私のじゃないですけど？
+이거 탄 거 아니에요?	Isn't this burnt?	これ、焦げてません？
+이동 취소	Cancel move	移動キャンセル
+이어하기	Continue	続きから
+이용 요금  {0}원	Fee  ₩{0}	利用料金  {0}ウォン
+이용 중	In use	利用中
+이용 중 {0} / {1}석   ·   대기 주문 {2}   ·   안 읽은 메시지 {3}   ·   오늘 매출 {4}원	In use {0} / {1}   ·   Pending orders {2}   ·   Unread {3}   ·   Today ₩{4}	利用中 {0} / {1}席   ·   待機注文 {2}   ·   未読メッセージ {3}   ·   本日売上 {4}ウォン
+이용자  {0} ({1})	User  {0} ({1})	利用者  {0} ({1})
+인덕션	Induction cooker	IH調理器
+인덕션에 올려 끓이세요. (익을 때까지)	Put it on the induction cooker and boil. (until cooked)	IH調理器に載せて煮てください。（火が通るまで）
+인덕션에 올리고 기름을 두르세요. (E)	Put it on the induction cooker and add oil. (E)	IH調理器に載せて油をひいてください。(E)
+인덕션에서 끓이세요.	Boil it on the induction cooker.	IH調理器で煮てください。
+인덕션에서 면을 삶으세요.	Boil the noodles on the induction cooker.	IH調理器で麺をゆでてください。
+일시정지 · 설정	Paused · Settings	一時停止 · 設定
+일주일 뒤, 7년 전 화재가 재조사되었다. 사장은 비상구 불법 폐쇄 혐의로 입건되었다.	A week later, the fire from seven years ago was reinvestigated. The owner was charged with illegally blocking the emergency exit.	一週間後、7年前の火災が再調査された。店長は非常口の違法な閉鎖の容疑で立件された。
+자리 있어요? {0}시간이요.	Got a seat? {0} hours.	席ありますか？{0}時間です。
+잠겨 있음	Locked	施錠されている
+잠시만 기다려 주세요.	Please wait a moment.	少々お待ちください。
+잠시만요.	One moment.	ちょっと待ってください。
+잠이 안 와서요.	I couldn't sleep.	眠れなくて。
+쟁반	Tray	トレー
+쟁반에 담기	Put on tray	トレーに載せる
+쟁반에 담아 주세요.	Please put it on a tray.	トレーに載せてください。
+쟁반에 담으세요.	Put it on the tray.	トレーに載せてください。
+쟁반을 챙기세요.	Grab a tray.	トレーを持ってください。
+저 27번 옆자리 앉아도 돼요? 거기 누가 기다리는 것 같아서.	Can I sit next to 27? It feels like someone's waiting there.	27番の隣に座ってもいいですか？誰かが待ってる気がして。
+저 {0} 추가했는데요?	I added {0}, didn't I?	{0}追加したんですけど？
+저 주문 안 했는데요?	I didn't order this?	これ、注文してないんですけど？
+저기 27번 자리는 왜 맨날 비어 있어요?	Why is seat 27 always empty?	あの27番の席、なんでいつも空いてるんですか？
+저기요 답장 좀 해주세요.	Excuse me, could you reply?	すみません、返信してもらえますか。
+저으세요. (E)	Stir. (E)	かき混ぜてください。(E)
+저장됨	Saved	保存しました
+전기 나갔었어? …전기실 들어갔어?	Did the power go out? …Did you go into the electrical room?	停電したのか？…電気室に入ったか？
+전기실	Electrical room	電気室
+전기실 문	Electrical room door	電気室のドア
+전기실 연기 확인	Check smoke in electrical room	電気室の煙を確認
+전기실 쪽에서 타는 냄새가 난다.	There's a burning smell from the electrical room.	電気室のほうから焦げ臭いにおいがする。
+전기실을 확인하세요.	Check the electrical room.	電気室を確認してください。
+전에 있던 알바분 수첩, 창고에 두고 갔다던데요.	I heard the last part-timer left their notebook in the storage room.	前のバイトさんの手帳、倉庫に置いていったらしいですよ。
+전원 끄기	Power off	電源を切る
+전원 버튼 길게 누르기	Hold power button	電源ボタンを長押し
+전원 버튼 누르기	Press power button	電源ボタンを押す
+전원 켜기	Power on	電源を入れる
+전자레인지	Microwave	電子レンジ
+전자레인지에 데우세요.	Heat it in the microwave.	電子レンジで温めてください。
+전화 받기	Answer phone	電話に出る
+전화가 울립니다.	The phone is ringing.	電話が鳴っています。
+점검	Maintenance	点検
+점검중 — 손님 받지 말 것	Maintenance — do not seat customers	点検中 — 客を入れないこと
+점보롤 휴지	Jumbo toilet roll	ジャンボロール
+접수	Accept	受付
+접수 대기	Awaiting acceptance	受付待ち
+접시	Plate	皿
+접시를 들고 튀김기에서 건지세요.	Hold a plate and scoop it out of the fryer.	皿を持ってフライヤーからすくってください。
+접시에 담으세요.	Put it on a plate.	皿に盛ってください。
+접시에 올리세요.	Put it on the plate.	皿に載せてください。
+젓가락	Chopsticks	箸
+젓기	Stir	かき混ぜる
+정리 필요	Needs cleaning	要清掃
+정리 필요 (손님 퇴실)	Needs cleaning (customer left)	要清掃（客退店）
+정산	Sales	精算
+정상 작동 중인 컴퓨터예요	That computer is working fine	正常に動作しているパソコンです
+정전 — 전기실 차단기	Power cut — electrical room breaker	停電 — 電気室のブレーカー
+제 주문 아직이에요?	Is my order not ready yet?	私の注文まだですか？
+제빙기	Ice maker	製氷機
+제빙기에서 얼음을 담으세요.	Scoop ice from the ice maker.	製氷機から氷を入れてください。
+조리 매뉴얼	Cooking manual	調理マニュアル
+조리 중	Cooking	調理中
+종료	End	終了
+좌석 이동	Change seat	席移動
+좌석 현황	Seat status	座席状況
+좌석을 선택하세요.	Select a seat.	座席を選んでください。
+좌클릭 · E  집기	Left-click · E  Pick up	左クリック · E  拾う
+죄송합니다, 바로 채울게요.	Sorry, I'll refill it right away.	申し訳ありません、すぐに補充します。
+주문	Orders	注文
+주문 내역을 찾을 수 없습니다. (27번 좌석: 점검중)	Order not found. (Seat 27: maintenance)	注文履歴が見つかりません。（27番席：点検中）
+주문 목록	Order list	注文一覧
+주문 밀리면 쉬운 것부터 처리하고.	When orders pile up, do the easy ones first.	注文が溜まったら簡単なものから片付けろ。
+주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.	Orders and customer messages all come into the admin program at the counter. Recipes are posted on the kitchen wall.	注文と客のメッセージは全部カウンターの管理プログラムに入ってくる。レシピは厨房の壁に貼ってある。
+주문한 거 들어갔죠?	My order went through, right?	注文、通ってますよね？
+주방	Kitchen	厨房
+주방 문	Kitchen door	厨房のドア
+주방 벽면 조리 매뉴얼을 확인하세요.	Check the cooking manual on the kitchen wall.	厨房の壁の調理マニュアルを確認してください。
+주방으로 가세요.	Go to the kitchen.	厨房へ行ってください。
+즉석밥	Instant rice	レトルトご飯
+지하 계단	Basement stairs	地下への階段
+지하 계단으로 내려가세요.	Go down the basement stairs.	地下への階段を下りてください。
+집기	Pick up	拾う
+짜장라면 봉지	Jjajang ramyeon packet	ジャジャンラーメンの袋
+짜장면 사리	Jjajang noodles	ジャジャン麺
+짜장소스	Jjajang sauce	ジャジャンソース
+짜파게티	Jjapaghetti	チャパゲティ
+차단기 올리기	Flip breaker	ブレーカーを上げる
+창고	Storage room	倉庫
+창고 문	Storage room door	倉庫のドア
+창고 선반 뒤에서 쿵쿵 소리 나던데…	There was a thumping from behind the storage shelf…	倉庫の棚の裏からドンドン音がしてましたけど…
+창고로 가세요.	Go to the storage room.	倉庫へ行ってください。
+창고에 숨어 문을 닫으세요.	Hide in the storage room and close the door.	倉庫に隠れてドアを閉めてください。
+책상 닦기	Wipe desk	机を拭く
+처리 중	Processing	処理中
+처음부터 다시	Start over	最初からやり直す
+처음으로	Back to title	タイトルへ
+철문 너머에서 누군가 두드린다. 손잡이가 차갑다.	Someone is knocking on the other side of the iron door. The handle is cold.	鉄の扉の向こうで誰かが叩いている。取っ手が冷たい。
+철문이 열리자 차가운 새벽 공기가 들어왔다.	When the iron door opened, the cold dawn air rushed in.	鉄の扉が開くと、冷たい明け方の空気が流れ込んできた。
+첫차까지만 있을게요.	I'll just stay until the first train.	始発までいます。
+출구	Exit	出口
+출근하기	Go to work	出勤する
+출입문	Entrance	出入口
+출입문을 열고 PC방으로 들어가세요.	Open the entrance door and go into the PC bang.	入口のドアを開けてPC房に入ってください。
+충전기 빌릴 수 있어요?	Can I borrow a charger?	充電器借りられますか？
+치즈	Cheese	チーズ
+치즈 불닭볶음면	Cheese fire noodles	チーズブルダック炒め麺
+치즈를 올리세요.	Put the cheese on top.	チーズを載せてください。
+치킨은사랑	ChickenIsLove	チキンは愛
+카운터	Counter	カウンター
+카운터 CCTV 모니터를 확인하세요.	Check the counter CCTV monitor.	カウンターのCCTVモニターを確認してください。
+카운터 손님 응대	Serve customers at the counter	カウンター接客
+카운터 아래 선반에서 여분 {0}를 꺼내세요.	Take a spare {0} from the shelf under the counter.	カウンター下の棚から予備の{0}を取り出してください。
+카운터 아래에서 여분 마우스를 꺼내세요.	Take a spare mouse from under the counter.	カウンターの下から予備のマウスを取り出してください。
+카운터 앞 손님에게 말을 걸어 결제하고 자리를 안내하세요.	Talk to the customer at the counter, take payment, and show them to a seat.	カウンター前の客に話しかけて、会計をして席に案内してください。
+카운터 위 업무수첩을 집으세요.	Pick up the work notebook on the counter.	カウンターの上の業務手帳を手に取ってください。
+카운터 전화를 받으세요.	Answer the counter phone.	カウンターの電話に出てください。
+카운터로 가서 사장님을 만나세요.	Go to the counter and meet the boss.	カウンターへ行って店長に会ってください。
+카운터로 가세요.	Go to the counter.	カウンターへ行ってください。
+카운터로 돌아가세요.	Go back to the counter.	カウンターに戻ってください。
+카운터에서 행주를 집으세요.	Pick up the rag at the counter.	カウンターで布巾を取ってください。
+커피 추출	Brew coffee	コーヒー抽出
+커피머신	Coffee machine	コーヒーマシン
+커피머신에서 추출하세요.	Brew it on the coffee machine.	コーヒーマシンで抽出してください。
+컴퓨터가 멈췄어요. 아무것도 안 눌려요.	My computer froze. Nothing responds.	パソコンが固まりました。何も押せません。
+컵을 들고 사용하세요	Use it while holding a cup	カップを持って使ってください
+컵을 집으세요.	Pick up a cup.	カップを取ってください。
+케첩	Ketchup	ケチャップ
+케첩을 뿌리세요.	Drizzle the ketchup.	ケチャップをかけてください。
+콜라	Cola	コーラ
+키보드	Keyboard	キーボード
+키보드 스페이스바가 안 눌려요ㅠ	My spacebar doesn't work ㅠ	キーボードのスペースキーが押せません泣
+탄산음료	Soda	炭酸飲料
+튀기기	Fry	揚げる
+튀김기	Fryer	フライヤー
+튀김기에 넣기	Put in fryer	フライヤーに入れる
+팬의 스팸·계란을 밥 위에 올리세요.	Put the Spam and egg from the pan on the rice.	フライパンのスパムと卵をご飯の上に載せてください。
+프라이팬	Frying pan	フライパン
+프라이팬을 인덕션에 올리세요.	Put the frying pan on the induction cooker.	フライパンをIH調理器に載せてください。
+프라이팬을 집으세요.	Pick up the frying pan.	フライパンを取ってください。
+플라스틱 컵	Plastic cup	プラカップ
+필요할 때 표시	Show when needed	必要なときに表示
+하드디스크	Hard disk	ハードディスク
+하드디스크 연결	Connect hard disk	ハードディスクを接続
+한 달 뒤, 세븐 PC방 입간판에 새 전단이 붙었다.	A month later, a new flyer was pinned to Seven PC Bang's signboard.	一か月後、セブンPC房の立て看板に新しいチラシが貼られた。
+한국어	Korean	韓国語
+함께 사용할 수 없어요	Can't use these together	一緒に使えません
+핫도그	Hot dog	ホットドッグ
+핫도그 하나 더 시킬까…	Should I order another hot dog…	ホットドッグもう一つ頼もうかな…
+항상 표시	Always show	常に表示
+행동 가이드 표시	Show action guide	行動ガイドの表示
+행주	Rag	布巾
+헤드셋	Headset	ヘッドセット
+헤드셋 한쪽에서 소리가 안 나와요.	No sound from one side of my headset.	ヘッドセットの片方から音が出ません。
+헤드폰 착용을 권장합니다 · 광과민성 주의 옵션은 설정에서	Headphones recommended · Photosensitivity options in Settings	ヘッドホンの着用を推奨します · 光過敏対策のオプションは設定で
+현금 여기 있어요.	Here's the cash.	現金どうぞ。
+현재 시각 	Current time 	現在時刻 
+호출·응답 대기	Waiting for call · reply	呼び出し・応答待ち
+화장실	Restroom	トイレ
+화장실 2시간마다 점검	Check restroom every 2 hours	トイレを2時間ごとに点検
+화장실 {0}번 칸	Restroom stall {0}	トイレ {0}番の個室
+화장실 문	Restroom door	トイレのドア
+화장실 점검 (02:00)	Restroom check (02:00)	トイレ点検 (02:00)
+화장실 점검 잊지 말고.	Don't forget to check the restroom.	トイレ点検を忘れるなよ。
+화장실 휴지 보충	Refill restroom paper	トイレットペーパー補充
+화장실 휴지걸이에 휴지를 채우세요.	Refill the toilet paper holder.	トイレットペーパーホルダーに紙を補充してください。
+화장실로 가세요.	Go to the restroom.	トイレへ行ってください。
+화장실에 휴지가 하나도 없어요.	There's no toilet paper at all in the restroom.	トイレにトイレットペーパーが一つもありません。
+확인하기	Check	確認する
+확인하러 갈게요.	I'll go check.	確認しに行きます。
+회원	Member	会員
+후면 복도	Back corridor	裏の廊下
+휴지 채우기	Refill paper	紙を補充する
+휴지 확인 완료	Paper checked	紙の確認完了
+휴지걸이	Paper holder	ペーパーホルダー
+흡연실	Smoking room	喫煙室
+흡연실 문	Smoking room door	喫煙室のドア
+흡연실 확인	Check smoking room	喫煙室の確認
+흡연실에 가 보세요.	Go and look in the smoking room.	喫煙室に行ってみてください。
+흡연실에서 누가 계속 유리를 두드려요. 좀 무서운데…	Someone keeps tapping on the glass in the smoking room. It's kind of scary…	喫煙室で誰かがずっとガラスを叩いてるんです。ちょっと怖いんですけど…

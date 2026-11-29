@@ -94,6 +94,16 @@ func _ready() -> void:
 			p.picked.connect(_on_clue)
 	GuideManager.player = player
 	if not "--no-quest" in OS.get_cmdline_user_args():
+		if not GameState.skip_title:
+			# 타이틀: 새 근무 / 이어하기 (저장된 밤의 처음부터)
+			hud.screens.show_title(GameState.peek_save())
+			var mode: String = await hud.screens.started
+			if mode == "continue" and GameState.load_game():
+				GameState.skip_title = true
+				get_tree().reload_current_scene()
+				return
+			GameState.reset()
+		GameState.skip_title = false
 		var night := GameState.day > 1
 		quest = (preload("res://scripts/quests/night.gd") if night else preload("res://scripts/quests/day1_intro.gd")).new()
 		if night:
@@ -105,7 +115,7 @@ func _ready() -> void:
 		quest.seats = seats
 		quest.npcs = npcs
 		quest.level = level
-		quest.skip_title = "--skip-title" in OS.get_cmdline_user_args() or GameState.skip_title
+		quest.skip_title = "--skip-title" in OS.get_cmdline_user_args()
 		add_child(quest)
 		quest.start()
 

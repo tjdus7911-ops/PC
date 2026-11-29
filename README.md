@@ -1,10 +1,10 @@
 # 심야 PC방 (Night Shift: PC Bang)
 
-1인칭 3D 심리 공포 · PC방 야간 알바 시뮬레이션 (Steam PC, 약 60분, 한국어/영어/일본어 자막 예정)
+1인칭 3D 심리 공포 · PC방 야간 알바 시뮬레이션 (Steam PC, 약 60분, 한국어/영어/일본어)
 
 > 기획 · 서연 / 개발 · Claude (Blender bpy + Godot 4.3)
 
-## 현재 상태 — Phase 8 완료 (DAY 1~5 플레이 가능, 엔딩 분기는 Phase 9)
+## 현재 상태 — Phase 9 완료 (DAY 1~5 + 엔딩 3종 · 저장 · 한/영/일)
 
 | 항목 | 결과 |
 | --- | --- |
@@ -23,7 +23,8 @@
 | 손님 행동 (Phase 6) | 단골 7명은 출근 시 자리에 앉아 게임 중(가끔 등을 기대거나 기침·의자 삐걱·마우스 클릭). 요청을 보내면 손을 들고, PC가 멈추면 등을 기대고 멈춘 화면을 봄. 배달하면 말풍선(텍스트) + 끄덕임 → 먹기, 실패면 한숨. 시간이 끝나면 일어나 출입문으로 나가고, 좌석 이동 시 새 자리로 걸어감. 새벽 손님은 계단을 내려와 카운터에서 기다리고, 말을 걸면 결제(시간당 1,200원) → 빈자리 3곳 중 안내(27번은 절대 안 줌) → 그 자리로 걸어가 앉음. 김 사장은 카운터에서 업무를 알려준 뒤 퇴근. 손님에게 말 걸기(E)로 인물별 대사(일부는 이야기 복선). 플레이어는 사람을 통과할 수 없음 |
 | DAY 1 전체 (Phase 7) | 타이틀 → DAY 1 카드 → 출근·김 사장 브리핑 → 튜토리얼 첫 주문 → 22:00~06:00 근무(주문 8건·고객 요청 6건·새 손님 2명·퇴실 3명·좌석 정리, 할 일이 없으면 시계 ×3) → 02:00 화장실 점검(3번 칸 노크) → 03:00 27번 좌석 주문 알림(관리 프로그램에만 떴다가 사라짐) → 06:00 마감 정산 → 하루 결산(별점·사장님 문자) → 다음 날/다시 하기. 상단 가운데 근무 시계, 늦은 배달은 손님이 채팅으로 재촉. 자세한 타임라인은 `docs/DAY1.md` |
 | DAY 2~5 (Phase 8) | 날마다 손님이 줄고 더 어두워지며 공포 비중이 75:25 → 20:80으로 커짐. DAY 2 사장님 전화·뒤따라오는 발걸음·흡연실 유리 두드림과 실루엣·화장실 거울 / DAY 3 잡음으로 끊기는 전화·CCTV에만 보이는 27번 손님·숨 쉬는 헤드셋·빈 27번 타이핑·라면 끓이는 중 일그러진 얼굴(장면 A)·귓가 속삭임 / DAY 4 홀 전체가 카운터를 봄(장면 B)·주문 알림 폭주 "미처리 127건"(장면 C)→정전→전기실 차단기 / DAY 5 숨소리뿐인 전화·연기·비상구 철문 두드림·손님 전원 소멸과 화재 경보·불탄 사람 복도 추격(장면 D)→창고에 숨기→선반 뒤 비상구. 새 인물 2명(민재, 불탄 사람), 단서 4개(수첩·서류·사진·CCTV 하드디스크 녹화), 카운터 유선전화, 4분할 CCTV(실시간 카메라 4대), 문서 보기. 이야기·일정은 `docs/STORY.md` |
-| 검수 | 자동 테스트 267개 통과 (레벨·충돌·전 구역 보행·문·집기/놓기·가이드·조명·오디오·조리·배달·관리 프로그램·고객 요청·좌석 정리·DAY 1 흐름·NPC 에셋·동선·착석·입장/결제/퇴장·반응·하룻밤 전체 진행·DAY 2~5 공포 연출·추격·비상구) |
+| 엔딩·저장·다국어 (Phase 9) | DAY 5 선반 뒤 비상구 철문 앞에서 선택(문을 연다 / 돌아선다) → **엔딩 A 「문을 열다」**(단서 3개 이상 + 2016년 CCTV 녹화를 봤을 때 문을 열면: 민재가 옆을 지나 문밖으로 나가고, 화재가 재조사됨 · 27번에 라면을 놓아 줬다면 한 줄 추가) / **B 「출구」**(진실을 모른 채 열면: 혼자 빠져나가고 한 달 뒤 같은 구인 전단 · 단서를 주웠다면 한 줄 추가) / **C 「다음 알바」**(돌아서면: 06:00 사장이 들어와 "내일도 10시까지 와." → DAY 6 카드). 엔딩은 검은 화면에 문장이 한 줄씩 → [처음으로]. 타이틀의 **엔딩 기록**에서 본 엔딩/??? 확인. **저장**: 매일 밤 시작 지점 자동 저장(`user://save.json`, 날짜·단서·선택 기록) → 타이틀 **이어하기 · DAY n**. **다국어**: 한국어 원문 646문장을 영어·일본어로 번역(`tools/i18n/translations.tsv` → `game/i18n/catalog.json`), 고정 문구는 Godot 번역 서버로 자동, 실행 중 조립되는 문장(좌석 번호·메뉴·장비 이름이 들어간 안내, " · "로 이어진 문장, "×1" 수량 등)은 `Loc.t()`가 틀 문장·용어 조합으로 해석. 타이틀의 언어 버튼과 일시정지 메뉴에서 즉시 전환(자막·HUD·관리 프로그램·말풍선·문서·엔딩). 일본어 글꼴은 Noto Sans JP 서브셋(필요한 글자만, 약 400 KB) |
+| 검수 | 자동 테스트 293개 통과 (레벨·충돌·전 구역 보행·문·집기/놓기·가이드·조명·오디오·조리·배달·관리 프로그램·고객 요청·좌석 정리·DAY 1 흐름·NPC 에셋·동선·착석·입장/결제/퇴장·반응·하룻밤 전체 진행·DAY 2~5 공포 연출·추격·비상구·엔딩 분기·저장/이어하기·번역 100%·언어 전환) |
 
 렌더 이미지: `renders/` (조감도 `level_00_birdseye.png`, 공간별 1인칭 `level_01~13_*.png`, 에셋 카탈로그 `catalog_*.png`, 인물 `characters_lineup|faces|poses.png`, **실제 Godot 게임 화면** `godot_*.png` — `xvfb-run godot --path game --rendering-driver opengl3 res://tools/capture.tscn -- --no-quest`로 재촬영)
 
@@ -47,7 +48,9 @@ game/                    Godot 4.3 프로젝트
   scripts/cooking        조리·배달 (CookingSystem, Vessel, Station, RecipeBook, OrderManager)
   scripts/counter        좌석·시계(SeatSystem), 고객 요청(RequestManager), 홀 업무(ServiceSystem, DeviceSpot)
   scripts/horror         HorrorDirector(공포 연출 블록), Apparition(유령·CCTV 전용 인물), CounterPhone
-  scripts/story          Story(단서·전화·날짜별 대사)
+  scripts/story          Story(단서·전화·날짜별 대사), Endings(엔딩 3종)
+  scripts/core           Settings, GameState(진행·저장·엔딩 기록), Loc(다국어)
+  i18n/                  source_strings.json(추출 원문), catalog.json(영·일 번역)
   scripts/npc            NPC(애니메이션·말풍선·걷기), NavGraph(동선), NPCDirector(입장·착석·반응·퇴장), Roster(대사)
   scripts/ui             HUD, 관리 프로그램(CounterProgram)
   scripts/player|level|interaction|quests|core|audio
@@ -75,6 +78,12 @@ python3 blender/build_assets.py
 python3 blender/build_level.py
 python3 blender/gen_char_textures.py && python3 blender/build_characters.py
 python3 tools/gen_asset_doc.py          # docs/ASSETS.md 표 갱신
+
+# 번역 (새 한국어 문장을 넣은 뒤)
+python3 tools/i18n_extract.py           # 코드의 한국어 문장 추출 → game/i18n/source_strings.json
+#  → tools/i18n/translations.tsv 에 "한국어<TAB>영어<TAB>일본어" 줄 추가
+python3 tools/i18n_catalog.py           # 누락·자리표시자 검사 후 game/i18n/catalog.json 생성
+python3 tools/build_fonts.py            # 일본어 글꼴 서브셋 다시 만들기
 python3 blender/render_previews.py        # --quick 로 저해상도
 ```
 
@@ -94,7 +103,7 @@ WASD 이동 · 마우스 시점 · Shift 달리기 · Ctrl 웅크리기 · E 상
 6. ✅ NPC 모델링·애니메이션·대화
 7. ✅ DAY 1 전체 플레이
 8. ✅ DAY 2~5 스토리·공포 이벤트
-9. 엔딩 분기·저장·다국어
+9. ✅ 엔딩 분기·저장·다국어
 10. 그래픽 최적화·전체 플레이 테스트
 
 ## 알려진 한계
@@ -107,3 +116,6 @@ WASD 이동 · 마우스 시점 · Shift 달리기 · Ctrl 웅크리기 · E 상
 - 카운터 모니터에 보이는 프로그램 화면(3D 텍스처)은 고정 이미지 — 실제 조작 화면은 관리 PC를 열면 나오는 2D 화면.
 - 사운드는 시스템 완성, 음원은 `tools/gen_placeholder_sounds.py`로 만든 임시 합성음. 실제 녹음/라이선스 음원으로 같은 파일명(`id_1.wav`…)으로 교체하면 바로 적용됨.
 - 카운터 서랍 열기는 아직 없음 — 여분 장비는 카운터 아래 선반에 놓여 있음.
+- 맵 안의 글자(간판·포스터·메뉴판·모니터 화면 텍스처, CCTV 화면 이름표)는 한국 PC방 그대로 한국어로 둠 — 화면 UI·자막·대사만 번역.
+- 저장은 밤이 시작될 때만(근무 도중 저장 없음). 이어하기는 그 밤의 처음부터.
+- 영어·일본어 번역은 Claude가 작성 — 출시 전 원어민 검수 권장.

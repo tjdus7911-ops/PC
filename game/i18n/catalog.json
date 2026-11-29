@@ -1,0 +1,2586 @@
+{
+ "\n빈자리": {
+  "en": "\nFree",
+  "ja": "\n空席"
+ },
+ "\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아.": {
+  "en": "\nText from boss: By the way, what's that ramyeon bowl on seat 27? Nobody sits there.",
+  "ja": "\n店長からのメッセージ：ところで27番の席のラーメンの器は何だ？あそこは誰も座らないだろ。"
+ },
+ "\n점검중": {
+  "en": "\nMaintenance",
+  "ja": "\n点検中"
+ },
+ "\n정리 필요": {
+  "en": "\nNeeds cleaning",
+  "ja": "\n要清掃"
+ },
+ "   ·   좌클릭  집기": {
+  "en": "   ·   Left-click  Pick up",
+  "ja": "   ·   左クリック  拾う"
+ },
+ "  · PC 응답 없음": {
+  "en": "  · PC not responding",
+  "ja": "  · PC応答なし"
+ },
+ " · 요청: ": {
+  "en": " · Request: ",
+  "ja": " · 要望："
+ },
+ " ×1 · 요청: ": {
+  "en": " ×1 · Request: ",
+  "ja": " ×1 · 要望："
+ },
+ " 자리는요?": {
+  "en": " — what about the seat?",
+  "ja": " の席は？"
+ },
+ "(계속)": {
+  "en": "(continued)",
+  "ja": "（続き）"
+ },
+ "(고개만 끄덕인다)": {
+  "en": "(just nods)",
+  "ja": "（うなずくだけ）"
+ },
+ "(내려놓는다)": {
+  "en": "(puts it down)",
+  "ja": "（置く）"
+ },
+ "(대답 없이 화면만 본다)": {
+  "en": "(stares at the screen without answering)",
+  "ja": "（答えずに画面だけを見ている）"
+ },
+ "(대답하지 않는다)": {
+  "en": "(doesn't answer)",
+  "ja": "（答えない）"
+ },
+ "(뚝.)": {
+  "en": "(click.)",
+  "ja": "（プツッ。）"
+ },
+ "(마스크 너머로 웃는다)": {
+  "en": "(smiles behind the mask)",
+  "ja": "（マスク越しに笑う）"
+ },
+ "(마스크를 고쳐 쓰며) 괜찮아요.": {
+  "en": "(adjusting the mask) I'm fine.",
+  "ja": "（マスクを直しながら）大丈夫です。"
+ },
+ "(마우스를 툭툭 친다)": {
+  "en": "(taps the mouse)",
+  "ja": "（マウスをトントン叩く）"
+ },
+ "(이어폰을 빼며) 네?": {
+  "en": "(pulling out an earbud) Yes?",
+  "ja": "（イヤホンを外して）はい？"
+ },
+ "(전화가 끊긴다)": {
+  "en": "(the call drops)",
+  "ja": "（電話が切れる）"
+ },
+ "(지직) …27번… (지직) 절대 앉히지 말…": {
+  "en": "(static) …seat 27… (static) never let anyone sit…",
+  "ja": "（ザザッ）…27番…（ザザッ）絶対に座らせるな…"
+ },
+ "(지직거리는 소리… 그 너머로 누군가 숨을 쉰다.)": {
+  "en": "(Static… and beyond it, someone breathing.)",
+  "ja": "（ザザッという音…その向こうで誰かが息をしている。）"
+ },
+ "(키보드를 두드려 본다)": {
+  "en": "(tries the keyboard)",
+  "ja": "（キーボードを叩いてみる）"
+ },
+ "(통화가 끊긴다)": {
+  "en": "(the line goes dead)",
+  "ja": "（通話が切れる）"
+ },
+ "(하품) 네…": {
+  "en": "(yawns) Okay…",
+  "ja": "（あくび）はい…"
+ },
+ "(헤드셋을 벗어 흔들어 본다)": {
+  "en": "(takes off the headset and shakes it)",
+  "ja": "（ヘッドセットを外して振ってみる）"
+ },
+ "(헤드셋을 한쪽만 벗는다) 네?": {
+  "en": "(slides one side of the headset off) Yes?",
+  "ja": "（ヘッドセットを片方だけ外す）はい？"
+ },
+ "(화면만 본다)": {
+  "en": "(only looks at the screen)",
+  "ja": "（画面だけを見ている）"
+ },
+ "01번 좌석": {
+  "en": "Seat 01",
+  "ja": "01番席"
+ },
+ "02번 좌석": {
+  "en": "Seat 02",
+  "ja": "02番席"
+ },
+ "03:02  27번 좌석 손님이 손을 든다. 카운터의 알바생이 고개를 끄덕인다.": {
+  "en": "03:02  The customer at seat 27 raises a hand. The clerk at the counter nods.",
+  "ja": "03:02  27番席の客が手を挙げる。カウンターのバイトがうなずく。"
+ },
+ "03:09  알바생이 쟁반에 라면을 담아 27번으로 간다.": {
+  "en": "03:09  The clerk puts ramyeon on a tray and walks to seat 27.",
+  "ja": "03:09  バイトがトレーにラーメンを載せて27番へ向かう。"
+ },
+ "03:11  화면 왼쪽, 전기실 문틈으로 연기.": {
+  "en": "03:11  Left of frame: smoke through the gap of the electrical room door.",
+  "ja": "03:11  画面左、電気室のドアの隙間から煙。"
+ },
+ "03:13  사람들이 출입문 쪽으로 몰린다. 알바생은 반대로 뛴다 — 복도 끝 비상구로.": {
+  "en": "03:13  People crowd toward the entrance. The clerk runs the other way — to the emergency exit at the end of the corridor.",
+  "ja": "03:13  人々が出入口に押し寄せる。バイトは逆方向へ走る——廊下の奥の非常口へ。"
+ },
+ "03:14  알바생이 철문을 두드린다. 문이 열리지 않는다.": {
+  "en": "03:14  The clerk pounds on the iron door. It won't open.",
+  "ja": "03:14  バイトが鉄の扉を叩く。扉は開かない。"
+ },
+ "03:15  화면이 검게 변한다.": {
+  "en": "03:15  The screen goes black.",
+  "ja": "03:15  画面が真っ暗になる。"
+ },
+ "03번 좌석": {
+  "en": "Seat 03",
+  "ja": "03番席"
+ },
+ "04번 좌석": {
+  "en": "Seat 04",
+  "ja": "04番席"
+ },
+ "05번 좌석": {
+  "en": "Seat 05",
+  "ja": "05番席"
+ },
+ "06:00. 출입문 벨이 울렸지만 아무도 들어오지 않았다.": {
+  "en": "06:00. The entrance bell rang, but nobody came in.",
+  "ja": "6:00。入口のベルが鳴ったが、誰も入ってこなかった。"
+ },
+ "06:00. 출입문 벨이 울리고 김 사장이 들어왔다.": {
+  "en": "06:00. The entrance bell rang and Mr. Kim walked in.",
+  "ja": "6:00。入口のベルが鳴り、キム店長が入ってきた。"
+ },
+ "06번 좌석": {
+  "en": "Seat 06",
+  "ja": "06番席"
+ },
+ "07번 좌석": {
+  "en": "Seat 07",
+  "ja": "07番席"
+ },
+ "08번 좌석": {
+  "en": "Seat 08",
+  "ja": "08番席"
+ },
+ "09번 좌석": {
+  "en": "Seat 09",
+  "ja": "09番席"
+ },
+ "10/14  첫 출근. 27번은 고장이라 손님 받지 말래.\n10/21  새벽 3시에 27번 주문이 들어왔다. 계란라면. 사장님은 프로그램 오류라고 했다.\n10/28  화장실 3번 칸에서 노크. 대답하면 안 될 것 같아서 가만히 있었다.\n11/04  CCTV에 27번에 누가 앉아 있다. 가 보면 아무도 없다.\n11/11  라면을 끓여서 27번에 놓아 봤다. 다음 날 그릇이 비어 있었다.\n11/18  창고 철제 선반 뒤에 벽이 비어 있는 소리가 난다. 사장님이 선반 절대 옮기지 말랬다.\n11/25  12월 2일에는 출근하지 말 것. 그날은": {
+  "en": "10/14  First day. Told not to seat anyone at 27 — it's broken.\n10/21  An order from seat 27 came in at 3 a.m. Egg ramyeon. The boss said it was a program error.\n10/28  Knocking from toilet stall 3. I felt I shouldn't answer, so I kept still.\n11/04  Someone is sitting at 27 on the CCTV. When I go, there's nobody.\n11/11  I cooked ramyeon and left it at 27. The next day the bowl was empty.\n11/18  The wall behind the steel shelf in the storage room sounds hollow. The boss said never to move the shelf.\n11/25  Do not come to work on December 2. That day",
+  "ja": "10/14  初出勤。27番は故障だから客を入れるなと言われた。\n10/21  深夜3時に27番から注文が入った。卵ラーメン。店長はプログラムのエラーだと言った。\n10/28  トイレの3番の個室からノック。返事をしてはいけない気がして、じっとしていた。\n11/04  CCTVの27番に誰かが座っている。行ってみると誰もいない。\n11/11  ラーメンを作って27番に置いてみた。翌日、器は空になっていた。\n11/18  倉庫のスチール棚の裏の壁が空洞の音がする。店長は棚を絶対に動かすなと言った。\n11/25  12月2日は出勤しないこと。その日は"
+ },
+ "10번 좌석": {
+  "en": "Seat 10",
+  "ja": "10番席"
+ },
+ "10분 이하": {
+  "en": "10 min or less",
+  "ja": "10分以下"
+ },
+ "11번 좌석": {
+  "en": "Seat 11",
+  "ja": "11番席"
+ },
+ "11월 28일 금요일 · 밤 9시 55분 · 비": {
+  "en": "Fri, Nov 28 · 9:55 p.m. · Rain",
+  "ja": "11月28日（金）· 夜9時55分 · 雨"
+ },
+ "11월 29일 토요일 · 밤 9시 55분": {
+  "en": "Sat, Nov 29 · 9:55 p.m.",
+  "ja": "11月29日（土）· 夜9時55分"
+ },
+ "11월 30일 일요일 · 밤 9시 55분 · 진눈깨비": {
+  "en": "Sun, Nov 30 · 9:55 p.m. · Sleet",
+  "ja": "11月30日（日）· 夜9時55分 · みぞれ"
+ },
+ "12번 좌석": {
+  "en": "Seat 12",
+  "ja": "12番席"
+ },
+ "12월 1일 월요일 · 밤 9시 55분": {
+  "en": "Mon, Dec 1 · 9:55 p.m.",
+  "ja": "12月1日（月）· 夜9時55分"
+ },
+ "12월 2일 화요일 · 밤 9시 55분": {
+  "en": "Tue, Dec 2 · 9:55 p.m.",
+  "ja": "12月2日（火）· 夜9時55分"
+ },
+ "13번 좌석": {
+  "en": "Seat 13",
+  "ja": "13番席"
+ },
+ "14번 좌석": {
+  "en": "Seat 14",
+  "ja": "14番席"
+ },
+ "15번 좌석": {
+  "en": "Seat 15",
+  "ja": "15番席"
+ },
+ "16번 좌석": {
+  "en": "Seat 16",
+  "ja": "16番席"
+ },
+ "17번 좌석": {
+  "en": "Seat 17",
+  "ja": "17番席"
+ },
+ "18번 좌석": {
+  "en": "Seat 18",
+  "ja": "18番席"
+ },
+ "19번 좌석": {
+  "en": "Seat 19",
+  "ja": "19番席"
+ },
+ "1번 칸을 확인하세요.": {
+  "en": "Check stall 1.",
+  "ja": "1番の個室を確認してください。"
+ },
+ "1시간만 충전해 주세요. 나갈 때 계산할게요.": {
+  "en": "Just top me up for one hour. I'll pay when I leave.",
+  "ja": "1時間だけチャージしてください。帰りに払います。"
+ },
+ "20번 좌석": {
+  "en": "Seat 20",
+  "ja": "20番席"
+ },
+ "21번 좌석": {
+  "en": "Seat 21",
+  "ja": "21番席"
+ },
+ "22번 좌석": {
+  "en": "Seat 22",
+  "ja": "22番席"
+ },
+ "23번 좌석": {
+  "en": "Seat 23",
+  "ja": "23番席"
+ },
+ "24번 좌석": {
+  "en": "Seat 24",
+  "ja": "24番席"
+ },
+ "25번 좌석": {
+  "en": "Seat 25",
+  "ja": "25番席"
+ },
+ "26번 좌석": {
+  "en": "Seat 26",
+  "ja": "26番席"
+ },
+ "27번 좌석": {
+  "en": "Seat 27",
+  "ja": "27番席"
+ },
+ "27번 책상 위에는 깨끗이 비운 라면 그릇이 놓여 있었다.": {
+  "en": "On the desk at seat 27 sat a ramyeon bowl, eaten clean.",
+  "ja": "27番の机の上には、きれいに空になったラーメンの器が置かれていた。"
+ },
+ "27번은 건드리지 마. 고장이라니까.": {
+  "en": "Don't touch 27. I told you, it's broken.",
+  "ja": "27番には触るな。故障だって言ってるだろ。"
+ },
+ "28번 좌석": {
+  "en": "Seat 28",
+  "ja": "28番席"
+ },
+ "29번 좌석": {
+  "en": "Seat 29",
+  "ja": "29番席"
+ },
+ "2번 칸을 확인하세요.": {
+  "en": "Check stall 2.",
+  "ja": "2番の個室を確認してください。"
+ },
+ "30번 좌석": {
+  "en": "Seat 30",
+  "ja": "30番席"
+ },
+ "31번 좌석": {
+  "en": "Seat 31",
+  "ja": "31番席"
+ },
+ "32번 좌석": {
+  "en": "Seat 32",
+  "ja": "32番席"
+ },
+ "33번 좌석": {
+  "en": "Seat 33",
+  "ja": "33番席"
+ },
+ "34번 좌석": {
+  "en": "Seat 34",
+  "ja": "34番席"
+ },
+ "35번 좌석": {
+  "en": "Seat 35",
+  "ja": "35番席"
+ },
+ "36번 좌석": {
+  "en": "Seat 36",
+  "ja": "36番席"
+ },
+ "37번 좌석": {
+  "en": "Seat 37",
+  "ja": "37番席"
+ },
+ "38번 좌석": {
+  "en": "Seat 38",
+  "ja": "38番席"
+ },
+ "39번 좌석": {
+  "en": "Seat 39",
+  "ja": "39番席"
+ },
+ "3번 칸을 확인하세요.": {
+  "en": "Check stall 3.",
+  "ja": "3番の個室を確認してください。"
+ },
+ "40번 좌석": {
+  "en": "Seat 40",
+  "ja": "40番席"
+ },
+ "CAM1 홀": {
+  "en": "CAM1 Hall",
+  "ja": "CAM1 ホール"
+ },
+ "CAM2 입구": {
+  "en": "CAM2 Entrance",
+  "ja": "CAM2 入口"
+ },
+ "CAM3 카운터": {
+  "en": "CAM3 Counter",
+  "ja": "CAM3 カウンター"
+ },
+ "CAM4 복도": {
+  "en": "CAM4 Corridor",
+  "ja": "CAM4 廊下"
+ },
+ "CCTV 모니터": {
+  "en": "CCTV monitor",
+  "ja": "CCTVモニター"
+ },
+ "CCTV 보기": {
+  "en": "View CCTV",
+  "ja": "CCTVを見る"
+ },
+ "CCTV 하드디스크": {
+  "en": "CCTV hard disk",
+  "ja": "CCTVハードディスク"
+ },
+ "CCTV 화면에 잡음이 낀다.": {
+  "en": "Static creeps over the CCTV feed.",
+  "ja": "CCTVの映像にノイズが走る。"
+ },
+ "CCTV 확인": {
+  "en": "Check CCTV",
+  "ja": "CCTV確認"
+ },
+ "CCTV에 27번 비추는 거, 계속 누가 앉아 있는 것 같지 않아요?": {
+  "en": "The CCTV view of seat 27 — doesn't it look like someone's always sitting there?",
+  "ja": "CCTVに映ってる27番、ずっと誰か座ってるように見えませんか？"
+ },
+ "DAY 1 마감": {
+  "en": "DAY 1 closing",
+  "ja": "DAY 1 締め"
+ },
+ "DAY 6 · 12월 3일 수요일 · 밤 9시 55분": {
+  "en": "DAY 6 · Wed, Dec 3 · 9:55 p.m.",
+  "ja": "DAY 6 · 12月3日（水）· 夜9時55分"
+ },
+ "DAY {0} 마감 · 06:00": {
+  "en": "DAY {0} closing · 06:00",
+  "ja": "DAY {0} 締め · 06:00"
+ },
+ "DAY {0} 시작 지점": {
+  "en": "DAY {0} start",
+  "ja": "DAY {0} 開始地点"
+ },
+ "Esc  닫기": {
+  "en": "Esc  Close",
+  "ja": "Esc  閉じる"
+ },
+ "Language · 언어 · 言語 :  ": {
+  "en": "Language · 언어 · 言語 :  ",
+  "ja": "Language · 언어 · 言語 :  "
+ },
+ "PC 이용료        {0}원\n음식 판매        {1}원  ({2}건 배달 · 잘못 배달 {3}건 · 늦은 음식 {4}건)\n합계               {5}원\n\n처리한 요청      {6}건\n늦은 답장         {7}건": {
+  "en": "PC fees          ₩{0}\nFood sales       ₩{1}  ({2} delivered · {3} wrong · {4} late)\nTotal            ₩{5}\n\nRequests handled {6}\nLate replies     {7}",
+  "ja": "PC利用料        {0}ウォン\nフード売上      {1}ウォン  （配達{2}件 · 誤配達{3}件 · 遅れ{4}件）\n合計            {5}ウォン\n\n対応した要望    {6}件\n遅れた返信      {7}件"
+ },
+ "PC방 출입문": {
+  "en": "PC bang entrance",
+  "ja": "PC房の入口"
+ },
+ "PC방으로 들어가세요.": {
+  "en": "Go into the PC bang.",
+  "ja": "PC房に入ってください。"
+ },
+ "PC방으로 출근하세요.": {
+  "en": "Head to work at the PC bang.",
+  "ja": "PC房へ出勤してください。"
+ },
+ "[녹화 2016-12-02  CAM1 홀]": {
+  "en": "[Recording 2016-12-02  CAM1 Hall]",
+  "ja": "[録画 2016-12-02  CAM1 ホール]"
+ },
+ "[세븐 PC방 개업 1주년 · 2015. 12.]\n카운터 앞에 김 사장, 앞치마를 두른 젊은 알바생, 단골 몇 명이 서 있다.\n알바생의 얼굴만 날카로운 것으로 긁혀 있다.\n\n뒷면: 「민재야 1년 동안 고생했다. — 사장」": {
+  "en": "[Seven PC Bang · 1st anniversary · Dec 2015]\nMr. Kim at the counter, a young clerk in an apron, a few regulars.\nOnly the clerk's face has been scratched out with something sharp.\n\nOn the back: \"Minjae, thanks for a hard year. — Boss\"",
+  "ja": "[セブンPC房 開業1周年 · 2015年12月]\nカウンターの前にキム店長、エプロン姿の若いバイト、常連客が数人立っている。\nバイトの顔だけが鋭いもので削り取られている。\n\n裏面：「ミンジェ、1年間お疲れさま。——店長」"
+ },
+ "[소방시설 점검 결과 통지 — 2016. 11. 7.]\n지적 사항: 비상구 폐쇄(물품 적치 및 시건). 시정 기한 2016. 11. 30.\n사업장: 세븐 PC방 (지하 1층)\n\n[신문 스크랩, 2016. 12. 3.]\n\"지하 PC방 새벽 화재… 3명 숨져. 전기실 멀티탭 과열 추정.\n 숨진 아르바이트생 김민재(23) 씨는 잠긴 비상구 앞에서 발견됐다.\"\n\n(스크랩 귀퉁이에 사장님 글씨로) 문은 벽으로 막을 것. 27번은 그대로 둘 것.": {
+  "en": "[Fire safety inspection notice — Nov 7, 2016]\nViolation: emergency exit blocked (items stacked, locked). Correct by Nov 30, 2016.\nPremises: Seven PC Bang (B1)\n\n[Newspaper clipping, Dec 3, 2016]\n\"Dawn fire at basement PC bang… 3 dead. Overheated power strip in electrical room suspected.\n Part-timer Kim Minjae (23) was found in front of the locked emergency exit.\"\n\n(In the corner, in the boss's handwriting) Wall up the door. Leave 27 as it is.",
+  "ja": "[消防設備点検結果通知 — 2016年11月7日]\n指摘事項：非常口の閉鎖（物品の積置き及び施錠）。是正期限 2016年11月30日。\n事業所：セブンPC房（地下1階）\n\n[新聞の切り抜き、2016年12月3日]\n「地下PC房で未明の火災…3人死亡。電気室の電源タップ過熱か。\n 死亡したアルバイトのキム・ミンジェさん(23)は施錠された非常口の前で発見された。」\n\n（切り抜きの隅に店長の字で）扉は壁で塞ぐこと。27番はそのままにしておくこと。"
+ },
+ "{0}번": {
+  "en": "No. {0}",
+  "ja": "{0}番"
+ },
+ "{0}번 {1}": {
+  "en": "No. {0} {1}",
+  "ja": "{0}番 {1}"
+ },
+ "{0}번 손님": {
+  "en": "Customer at {0}",
+  "ja": "{0}番の客"
+ },
+ "{0}번 손님을 옮길 빈자리를 고르세요.": {
+  "en": "Pick a free seat to move customer {0} to.",
+  "ja": "{0}番の客の移動先の空席を選んでください。"
+ },
+ "{0}번 자리로 안내한다.": {
+  "en": "Show them to seat {0}.",
+  "ja": "{0}番の席に案内する。"
+ },
+ "{0}번 좌석": {
+  "en": "Seat {0}",
+  "ja": "{0}番席"
+ },
+ "{0}번 좌석 · PC 재부팅": {
+  "en": "Seat {0} · Reboot PC",
+  "ja": "{0}番席 · PC再起動"
+ },
+ "{0}번 좌석 · {1}": {
+  "en": "Seat {0} · {1}",
+  "ja": "{0}番席 · {1}"
+ },
+ "{0}번 좌석 · 계란라면을 조리하세요.": {
+  "en": "Seat {0} · Cook egg ramyeon.",
+  "ja": "{0}番席 · 卵ラーメンを作ってください。"
+ },
+ "{0}번 좌석 · 마우스 교체": {
+  "en": "Seat {0} · Replace mouse",
+  "ja": "{0}番席 · マウス交換"
+ },
+ "{0}번 좌석 · 마우스가 안 돼요": {
+  "en": "Seat {0} · My mouse isn't working",
+  "ja": "{0}番席 · マウスが動きません"
+ },
+ "{0}번 좌석 · 시간 충전": {
+  "en": "Seat {0} · Add time",
+  "ja": "{0}番席 · 時間チャージ"
+ },
+ "{0}번 좌석 · 좌석 이동": {
+  "en": "Seat {0} · Change seat",
+  "ja": "{0}番席 · 席移動"
+ },
+ "{0}번 좌석 · 키보드 교체": {
+  "en": "Seat {0} · Replace keyboard",
+  "ja": "{0}番席 · キーボード交換"
+ },
+ "{0}번 좌석 · 헤드셋 교체": {
+  "en": "Seat {0} · Replace headset",
+  "ja": "{0}番席 · ヘッドセット交換"
+ },
+ "{0}번 좌석 본체 전원 버튼을 길게 누르세요.": {
+  "en": "Hold the power button on the PC at seat {0}.",
+  "ja": "{0}番席の本体の電源ボタンを長押ししてください。"
+ },
+ "{0}번 좌석 정리": {
+  "en": "Clean seat {0}",
+  "ja": "{0}番席の片付け"
+ },
+ "{0}번 좌석 책상을 닦으세요.": {
+  "en": "Wipe the desk at seat {0}.",
+  "ja": "{0}番席の机を拭いてください。"
+ },
+ "{0}번 좌석{1}": {
+  "en": "Seat {0}{1}",
+  "ja": "{0}番席{1}"
+ },
+ "{0}번 좌석으로 가세요.": {
+  "en": "Go to seat {0}.",
+  "ja": "{0}番席へ行ってください。"
+ },
+ "{0}번 좌석으로 배달하세요.": {
+  "en": "Deliver to seat {0}.",
+  "ja": "{0}番席に配達してください。"
+ },
+ "{0}번 좌석의 {1}를 교체하세요.": {
+  "en": "Replace the {1} at seat {0}.",
+  "ja": "{0}番席の{1}を交換してください。"
+ },
+ "{0}번 좌석의 쓰레기와 그릇을 쟁반에 담으세요.": {
+  "en": "Put the trash and dishes from seat {0} on the tray.",
+  "ja": "{0}番席のゴミと食器をトレーに載せてください。"
+ },
+ "{0}시간 할게요. 현금이요.": {
+  "en": "{0} hours, please. Cash.",
+  "ja": "{0}時間でお願いします。現金で。"
+ },
+ "{0}시간만 할게요.": {
+  "en": "Just {0} hours.",
+  "ja": "{0}時間だけで。"
+ },
+ "{0}을(를) 추가하세요.": {
+  "en": "Add {0}.",
+  "ja": "{0}を入れてください。"
+ },
+ "{0}초 경과": {
+  "en": "{0} s elapsed",
+  "ja": "{0}秒経過"
+ },
+ "…네.": {
+  "en": "…Okay.",
+  "ja": "…はい。"
+ },
+ "…다른 데는 보지 말고. 복도 끝 쪽은 가지 마.": {
+  "en": "…Don't go poking around. And stay away from the end of the corridor.",
+  "ja": "…ほかのところは見るなよ。廊下の奥には行くな。"
+ },
+ "…아니요.": {
+  "en": "…No.",
+  "ja": "…いいえ。"
+ },
+ "…아무도 없다.": {
+  "en": "…Nobody's there.",
+  "ja": "…誰もいない。"
+ },
+ "…어제 새벽에 27번 주문 같은 거 들어왔지? 그거 프로그램 오류야. 신경 쓰지 마.": {
+  "en": "…An order from seat 27 came in last night, right? That's a program error. Ignore it.",
+  "ja": "…昨日の夜中、27番から注文みたいなの入っただろ？あれはプログラムのエラーだ。気にするな。"
+ },
+ "…여보세요?": {
+  "en": "…Hello?",
+  "ja": "…もしもし？"
+ },
+ "▼ 카운터 · 출입구": {
+  "en": "▼ Counter · Entrance",
+  "ja": "▼ カウンター · 出入口"
+ },
+ "「내일도 10시까지 와.」": {
+  "en": "\"Be here by ten tomorrow too.\"",
+  "ja": "「明日も10時までに来いよ。」"
+ },
+ "「수고했어. …선반은 내가 다시 세워 둘게.」": {
+  "en": "\"Good work. …I'll put the shelf back myself.\"",
+  "ja": "「お疲れ。…棚は俺が戻しておく。」"
+ },
+ "「야간 아르바이트 구함 · 경력 무관 · 당일 근무 가능」": {
+  "en": "\"Night shift part-timer wanted · No experience needed · Start today\"",
+  "ja": "「深夜アルバイト募集 · 経験不問 · 即日勤務可」"
+ },
+ "ㄳㄳ": {
+  "en": "thx thx",
+  "ja": "あざす"
+ },
+ "ㅇㅇ": {
+  "en": "k",
+  "ja": "うん"
+ },
+ "가방 속에는 그날 창고에서 주운 것이 아직 들어 있다.": {
+  "en": "In your bag is still the thing you picked up in the storage room that night.",
+  "ja": "カバンの中には、あの夜倉庫で拾ったものがまだ入っている。"
+ },
+ "감사합니다!": {
+  "en": "Thank you!",
+  "ja": "ありがとうございます！"
+ },
+ "감사합니다~": {
+  "en": "Thanks~",
+  "ja": "ありがとうございます〜"
+ },
+ "감자튀김": {
+  "en": "French fries",
+  "ja": "フライドポテト"
+ },
+ "감자튀김·너겟": {
+  "en": "Fries & nuggets",
+  "ja": "ポテト・ナゲット"
+ },
+ "건지기": {
+  "en": "Scoop out",
+  "ja": "すくう"
+ },
+ "걷기 화면 흔들림": {
+  "en": "Head bob while walking",
+  "ja": "歩行時の画面の揺れ"
+ },
+ "게임 종료": {
+  "en": "Quit game",
+  "ja": "ゲーム終了"
+ },
+ "계란": {
+  "en": "Egg",
+  "ja": "卵"
+ },
+ "계란 보관함": {
+  "en": "Egg tray",
+  "ja": "卵ケース"
+ },
+ "계란 보관함에서 계란을 넣으세요.": {
+  "en": "Add an egg from the egg tray.",
+  "ja": "卵ケースから卵を入れてください。"
+ },
+ "계란라면": {
+  "en": "Egg ramyeon",
+  "ja": "卵ラーメン"
+ },
+ "계란은 터뜨리지 말아주세요.": {
+  "en": "Please don't break the egg.",
+  "ja": "卵は崩さないでください。"
+ },
+ "계란을 넣으세요.": {
+  "en": "Add the egg.",
+  "ja": "卵を入れてください。"
+ },
+ "계란을 올리세요.": {
+  "en": "Put the egg on top.",
+  "ja": "卵を載せてください。"
+ },
+ "계속하기": {
+  "en": "Resume",
+  "ja": "続ける"
+ },
+ "고객 요청": {
+  "en": "Customer request",
+  "ja": "客の要望"
+ },
+ "고객 채팅 · {0}번 좌석": {
+  "en": "Customer chat · Seat {0}",
+  "ja": "客チャット · {0}番席"
+ },
+ "고장 난 ": {
+  "en": "Broken ",
+  "ja": "故障した"
+ },
+ "고장 난 {0}를 카운터 수거함에 넣으세요.": {
+  "en": "Put the broken {0} in the counter return bin.",
+  "ja": "故障した{0}をカウンターの回収箱に入れてください。"
+ },
+ "고장 장비 수거함": {
+  "en": "Broken equipment bin",
+  "ja": "故障機器回収箱"
+ },
+ "골목은 조용했다. 등 뒤에서 철문이 저절로 닫히는 소리가 났다.": {
+  "en": "The alley was quiet. Behind you, the iron door swung shut on its own.",
+  "ja": "路地は静かだった。背後で鉄の扉がひとりでに閉まる音がした。"
+ },
+ "공깃밥": {
+  "en": "Bowl of rice",
+  "ja": "ご飯"
+ },
+ "공깃밥(즉석밥 데우기)을 그릇에 담으세요.": {
+  "en": "Put the rice (heated instant rice) in a bowl.",
+  "ja": "ご飯（レトルトご飯を温めたもの）を器に盛ってください。"
+ },
+ "과자 봉지": {
+  "en": "Snack bag",
+  "ja": "お菓子の袋"
+ },
+ "관리 PC": {
+  "en": "Admin PC",
+  "ja": "管理PC"
+ },
+ "관리 PC 정산 탭에서 [마감 정산]을 누르세요.": {
+  "en": "On the admin PC, press [Close Out] on the sales tab.",
+  "ja": "管理PCの精算タブで[締め精算]を押してください。"
+ },
+ "관리 PC에서 {0} 메시지에 답장하세요.": {
+  "en": "Reply to the {0} message on the admin PC.",
+  "ja": "管理PCで{0}のメッセージに返信してください。"
+ },
+ "관리 PC에서 좌석 현황을 확인하세요.": {
+  "en": "Check the seat status on the admin PC.",
+  "ja": "管理PCで座席状況を確認してください。"
+ },
+ "관리 PC에서 주문을 접수하세요.": {
+  "en": "Accept the order on the admin PC.",
+  "ja": "管理PCで注文を受け付けてください。"
+ },
+ "관리 프로그램": {
+  "en": "Admin program",
+  "ja": "管理プログラム"
+ },
+ "관리 프로그램 · {0}번 좌석": {
+  "en": "Admin program · Seat {0}",
+  "ja": "管理プログラム · {0}番席"
+ },
+ "관리 프로그램 열기": {
+  "en": "Open admin program",
+  "ja": "管理プログラムを開く"
+ },
+ "관리 프로그램에서 {0}번 손님을 빈자리로 옮기세요.": {
+  "en": "In the admin program, move customer {0} to a free seat.",
+  "ja": "管理プログラムで{0}番の客を空席に移動してください。"
+ },
+ "관리 프로그램에서 {0}번 좌석에 1시간을 추가하세요.": {
+  "en": "In the admin program, add 1 hour to seat {0}.",
+  "ja": "管理プログラムで{0}番席に1時間追加してください。"
+ },
+ "광부123": {
+  "en": "Miner123",
+  "ja": "鉱夫123"
+ },
+ "괜찮아요.": {
+  "en": "I'm fine.",
+  "ja": "大丈夫です。"
+ },
+ "교체하기": {
+  "en": "Replace",
+  "ja": "交換する"
+ },
+ "구겨진 휴지": {
+  "en": "Crumpled tissue",
+  "ja": "丸めたティッシュ"
+ },
+ "국물을 왜 안 버렸어요?": {
+  "en": "Why didn't you drain the water?",
+  "ja": "なんでお湯を捨てなかったんですか？"
+ },
+ "국자": {
+  "en": "Ladle",
+  "ja": "おたま"
+ },
+ "그냥 가지 마.": {
+  "en": "Don't just leave.",
+  "ja": "行かないで。"
+ },
+ "그럼 수고해. 난 먼저 들어간다.": {
+  "en": "Well, good luck. I'm heading home.",
+  "ja": "じゃ、頑張れよ。俺は先に帰る。"
+ },
+ "그릇": {
+  "en": "Bowl",
+  "ja": "器"
+ },
+ "그릇 넣기": {
+  "en": "Add bowl",
+  "ja": "器に入れる"
+ },
+ "그릇에 담으세요.": {
+  "en": "Put it in a bowl.",
+  "ja": "器に盛ってください。"
+ },
+ "그릇에 밥을 담으세요.": {
+  "en": "Put rice in the bowl.",
+  "ja": "器にご飯を盛ってください。"
+ },
+ "근데… 혹시 창고 선반 건드렸어? 아니면 됐고.": {
+  "en": "By the way… did you touch the shelf in the storage room? If not, never mind.",
+  "ja": "ところで…倉庫の棚、触ったか？ならいいんだ。"
+ },
+ "근무          22:00 – 06:00\nPC 이용료     {0}원\n음식 판매     {1}원\n배달 완료     {2}건   (잘못 배달 {3}건)\n요청 처리     {4}건\n늦은 응대     {5}건\n남은 업무     {6}건": {
+  "en": "Shift            22:00 – 06:00\nPC fees          ₩{0}\nFood sales       ₩{1}\nDelivered        {2}   ({3} wrong)\nRequests done    {4}\nLate responses   {5}\nTasks left       {6}",
+  "ja": "勤務          22:00 – 06:00\nPC利用料      {0}ウォン\nフード売上    {1}ウォン\n配達完了      {2}件   （誤配達{3}件）\n要望対応      {4}件\n遅れた対応    {5}件\n残りの業務    {6}件"
+ },
+ "근무 시작": {
+  "en": "Start shift",
+  "ja": "勤務開始"
+ },
+ "근무가 끝났습니다. 관리 PC에서 마감 정산을 하세요.": {
+  "en": "Your shift is over. Close out on the admin PC.",
+  "ja": "勤務が終わりました。管理PCで締め精算をしてください。"
+ },
+ "기름 두르기": {
+  "en": "Add oil",
+  "ja": "油をひく"
+ },
+ "김 사장": {
+  "en": "Mr. Kim",
+  "ja": "キム店長"
+ },
+ "김치": {
+  "en": "Kimchi",
+  "ja": "キムチ"
+ },
+ "김치를 접시에 담으세요.": {
+  "en": "Put kimchi on the plate.",
+  "ja": "キムチを皿に盛ってください。"
+ },
+ "김치볶음밥": {
+  "en": "Kimchi fried rice",
+  "ja": "キムチチャーハン"
+ },
+ "꺼내기": {
+  "en": "Take out",
+  "ja": "取り出す"
+ },
+ "끄기": {
+  "en": "Off",
+  "ja": "オフ"
+ },
+ "낡은 업무수첩": {
+  "en": "Old work notebook",
+  "ja": "古い業務手帳"
+ },
+ "낡은 업무수첩 (준호)": {
+  "en": "Old work notebook (Junho)",
+  "ja": "古い業務手帳（ジュノ）"
+ },
+ "남은 시간  ": {
+  "en": "Time left  ",
+  "ja": "残り時間  "
+ },
+ "남은 시간 10분 이하": {
+  "en": "10 min or less left",
+  "ja": "残り10分以下"
+ },
+ "내일 출근인데… 한 판만 더 하고 갈게요.": {
+  "en": "I have work tomorrow… just one more game.",
+  "ja": "明日仕事なのに…あと1ゲームだけやって帰ります。"
+ },
+ "냄비": {
+  "en": "Pot",
+  "ja": "鍋"
+ },
+ "냄비 보관대": {
+  "en": "Pot rack",
+  "ja": "鍋置き"
+ },
+ "냄비 보관대에서 냄비를 집으세요.": {
+  "en": "Take a pot from the pot rack.",
+  "ja": "鍋置きから鍋を取ってください。"
+ },
+ "냄비나 컵을 들고 사용하세요": {
+  "en": "Use it while holding a pot or cup",
+  "ja": "鍋かカップを持って使ってください"
+ },
+ "냄비를 저으세요. (E)": {
+  "en": "Stir the pot. (E)",
+  "ja": "鍋をかき混ぜてください。(E)"
+ },
+ "냉동 감자튀김": {
+  "en": "Frozen fries",
+  "ja": "冷凍フライドポテト"
+ },
+ "냉동 치킨너겟": {
+  "en": "Frozen chicken nuggets",
+  "ja": "冷凍チキンナゲット"
+ },
+ "냉동 핫도그": {
+  "en": "Frozen hot dog",
+  "ja": "冷凍ホットドッグ"
+ },
+ "냉동고": {
+  "en": "Freezer",
+  "ja": "冷凍庫"
+ },
+ "냉동고에서 감자튀김을 꺼내 튀김기에 넣으세요.": {
+  "en": "Take fries out of the freezer and put them in the fryer.",
+  "ja": "冷凍庫からポテトを出してフライヤーに入れてください。"
+ },
+ "냉동고에서 핫도그를 꺼내세요.": {
+  "en": "Take a hot dog out of the freezer.",
+  "ja": "冷凍庫からホットドッグを出してください。"
+ },
+ "냉동식품이나 접시를 들고 사용하세요": {
+  "en": "Use it while holding frozen food or a plate",
+  "ja": "冷凍食品か皿を持って使ってください"
+ },
+ "냉장고": {
+  "en": "Fridge",
+  "ja": "冷蔵庫"
+ },
+ "냉장고에서 김치를 넣으세요.": {
+  "en": "Add kimchi from the fridge.",
+  "ja": "冷蔵庫からキムチを入れてください。"
+ },
+ "냉장고에서 즉석밥을 꺼내세요.": {
+  "en": "Take instant rice out of the fridge.",
+  "ja": "冷蔵庫からレトルトご飯を出してください。"
+ },
+ "너겟": {
+  "en": "Nuggets",
+  "ja": "ナゲット"
+ },
+ "너겟도 튀김기에 넣으세요.": {
+  "en": "Put the nuggets in the fryer too.",
+  "ja": "ナゲットもフライヤーに入れてください。"
+ },
+ "넣기": {
+  "en": "Add",
+  "ja": "入れる"
+ },
+ "네, 1시간 충전해 드릴게요.": {
+  "en": "Sure, I'll add one hour.",
+  "ja": "はい、1時間チャージしますね。"
+ },
+ "네, {0}시간 {1}원입니다.": {
+  "en": "Sure, {0} hours is ₩{1}.",
+  "ja": "はい、{0}時間で{1}ウォンです。"
+ },
+ "네, 괜찮아요.": {
+  "en": "Yes, I'm fine.",
+  "ja": "はい、大丈夫です。"
+ },
+ "네, 바꿔 드릴게요.": {
+  "en": "Sure, I'll swap it.",
+  "ja": "はい、交換しますね。"
+ },
+ "네, 바로 바꿔 드릴게요.": {
+  "en": "Sure, I'll swap it right away.",
+  "ja": "はい、すぐに交換しますね。"
+ },
+ "네, 빈자리로 옮겨 드릴게요.": {
+  "en": "Sure, I'll move you to a free seat.",
+  "ja": "はい、空いている席に移しますね。"
+ },
+ "네, 새 키보드 가져다드릴게요.": {
+  "en": "Sure, I'll bring you a new keyboard.",
+  "ja": "はい、新しいキーボードをお持ちします。"
+ },
+ "네, 알겠습니다.": {
+  "en": "Yes, understood.",
+  "ja": "はい、わかりました。"
+ },
+ "네, 여기요.": {
+  "en": "Here you go.",
+  "ja": "はい、どうぞ。"
+ },
+ "네, 차단기 올렸어요.": {
+  "en": "Yes, I flipped the breaker.",
+  "ja": "はい、ブレーカーを上げました。"
+ },
+ "네.": {
+  "en": "Yes.",
+  "ja": "はい。"
+ },
+ "네. 알겠습니다.": {
+  "en": "Yes. Understood.",
+  "ja": "はい。わかりました。"
+ },
+ "네네.": {
+  "en": "Yep yep.",
+  "ja": "はいはい。"
+ },
+ "넹.": {
+  "en": "'kay.",
+  "ja": "りょ。"
+ },
+ "노릇하게 튀기세요.": {
+  "en": "Fry until golden.",
+  "ja": "きつね色に揚げてください。"
+ },
+ "늦지 않게 와 주세요.": {
+  "en": "Please don't be late.",
+  "ja": "遅れないで来てください。"
+ },
+ "다 먹은 그릇은 싱크대에 넣으세요.": {
+  "en": "Put finished dishes in the sink.",
+  "ja": "食べ終わった器はシンクに入れてください。"
+ },
+ "다 안 나왔는데요?": {
+  "en": "This isn't everything I ordered?",
+  "ja": "全部来てないんですけど？"
+ },
+ "다음 날로": {
+  "en": "Next day",
+  "ja": "翌日へ"
+ },
+ "다음 알바": {
+  "en": "The Next Part-timer",
+  "ja": "次のバイト"
+ },
+ "닫기": {
+  "en": "Close",
+  "ja": "閉じる"
+ },
+ "닫기 (Esc)": {
+  "en": "Close (Esc)",
+  "ja": "閉じる (Esc)"
+ },
+ "담기": {
+  "en": "Put in",
+  "ja": "盛る"
+ },
+ "답장 선택": {
+  "en": "Choose a reply",
+  "ja": "返信を選択"
+ },
+ "답장 필요": {
+  "en": "Reply needed",
+  "ja": "要返信"
+ },
+ "당신은 다시는 그 PC방에 가지 않았다.": {
+  "en": "You never went back to that PC bang.",
+  "ja": "あなたは二度とあのPC房に行かなかった。"
+ },
+ "당신은 철문에서 손을 뗐다. 두드리는 소리가 멎었다.": {
+  "en": "You let go of the iron door. The knocking stopped.",
+  "ja": "あなたは鉄の扉から手を離した。叩く音が止んだ。"
+ },
+ "대기 중인 업무 {0}건 · Tab 업무수첩": {
+  "en": "Tasks waiting: {0} · Tab Notebook",
+  "ja": "待機中の業務 {0}件 · Tab 業務手帳"
+ },
+ "대파": {
+  "en": "Green onion",
+  "ja": "長ねぎ"
+ },
+ "대화 목록": {
+  "en": "Conversations",
+  "ja": "会話一覧"
+ },
+ "데우기": {
+  "en": "Heat",
+  "ja": "温める"
+ },
+ "도망치세요": {
+  "en": "Run",
+  "ja": "逃げてください"
+ },
+ "돌아선다.": {
+  "en": "Turn back.",
+  "ja": "引き返す。"
+ },
+ "들고 있음: {0}   ·   우클릭  내려놓기": {
+  "en": "Holding: {0}   ·   Right-click  Put down",
+  "ja": "手に持っている：{0}   ·   右クリック  置く"
+ },
+ "들어온 주문이 없습니다.": {
+  "en": "No orders yet.",
+  "ja": "注文はありません。"
+ },
+ "따라갈 업무를 고르세요. 가이드는 선택한 업무만 안내합니다.": {
+  "en": "Pick a task to follow. The guide only points to the selected task.",
+  "ja": "追う業務を選んでください。ガイドは選んだ業務だけを案内します。"
+ },
+ "딱 좋네요.": {
+  "en": "Just right.",
+  "ja": "ちょうどいいですね。"
+ },
+ "떡": {
+  "en": "Rice cake",
+  "ja": "餅"
+ },
+ "떡볶이": {
+  "en": "Tteokbokki",
+  "ja": "トッポッキ"
+ },
+ "떡볶이떡": {
+  "en": "Tteokbokki rice cakes",
+  "ja": "トッポッキ餅"
+ },
+ "떡볶이소스": {
+  "en": "Tteokbokki sauce",
+  "ja": "トッポッキソース"
+ },
+ "떡볶이소스를 넣으세요.": {
+  "en": "Add the tteokbokki sauce.",
+  "ja": "トッポッキソースを入れてください。"
+ },
+ "떡을 넣으세요.": {
+  "en": "Add the rice cakes.",
+  "ja": "餅を入れてください。"
+ },
+ "라면 봉지": {
+  "en": "Ramyeon packet",
+  "ja": "ラーメンの袋"
+ },
+ "라면 사리": {
+  "en": "Ramyeon noodles",
+  "ja": "ラーメンの麺"
+ },
+ "라면 선반": {
+  "en": "Ramyeon shelf",
+  "ja": "ラーメン棚"
+ },
+ "라면 스프": {
+  "en": "Ramyeon soup powder",
+  "ja": "ラーメンスープ"
+ },
+ "라면 정식": {
+  "en": "Ramyeon set",
+  "ja": "ラーメン定食"
+ },
+ "라면 조리기": {
+  "en": "Ramyeon cooker",
+  "ja": "ラーメン調理器"
+ },
+ "라벨: 「CCTV 2016-12-02 (보관)」\n카운터 CCTV 모니터에 연결하면 볼 수 있을 것 같다.\n(하드디스크를 든 채로 CCTV 모니터에 사용하세요)": {
+  "en": "Label: \"CCTV 2016-12-02 (archive)\"\nLooks like it could be viewed by connecting it to the counter CCTV monitor.\n(Use it on the CCTV monitor while holding the hard disk)",
+  "ja": "ラベル：「CCTV 2016-12-02（保管）」\nカウンターのCCTVモニターにつなげば見られそうだ。\n（ハードディスクを持ったままCCTVモニターに使ってください）"
+ },
+ "롤하는직장인": {
+  "en": "LoLOfficeWorker",
+  "ja": "LoL会社員"
+ },
+ "롱패딩 손님": {
+  "en": "Customer in the long puffer",
+  "ja": "ロングダウンの客"
+ },
+ "마감 정산 (06:00)": {
+  "en": "Close out (06:00)",
+  "ja": "締め精算 (06:00)"
+ },
+ "마감 정산 (근무 종료)": {
+  "en": "Close out (end shift)",
+  "ja": "締め精算（勤務終了）"
+ },
+ "마요": {
+  "en": "Mayo",
+  "ja": "マヨ"
+ },
+ "마요 소스": {
+  "en": "Mayo sauce",
+  "ja": "マヨソース"
+ },
+ "마요를 뿌리세요.": {
+  "en": "Drizzle the mayo.",
+  "ja": "マヨをかけてください。"
+ },
+ "마우스": {
+  "en": "Mouse",
+  "ja": "マウス"
+ },
+ "마우스 감도": {
+  "en": "Mouse sensitivity",
+  "ja": "マウス感度"
+ },
+ "막차 놓쳤어요… 첫차까지만 있을게요.": {
+  "en": "I missed the last train… I'll stay until the first one.",
+  "ja": "終電逃しちゃって…始発までいます。"
+ },
+ "막차놓침": {
+  "en": "MissedLastTrain",
+  "ja": "終電逃した"
+ },
+ "만두": {
+  "en": "Dumplings",
+  "ja": "餃子"
+ },
+ "말 걸기": {
+  "en": "Talk",
+  "ja": "話しかける"
+ },
+ "메시지": {
+  "en": "Messages",
+  "ja": "メッセージ"
+ },
+ "메시지 보내기": {
+  "en": "Send message",
+  "ja": "メッセージを送る"
+ },
+ "메시지가 없습니다.": {
+  "en": "No messages.",
+  "ja": "メッセージはありません。"
+ },
+ "면이 다 불었잖아요.": {
+  "en": "The noodles are all soggy.",
+  "ja": "麺が伸びきってるじゃないですか。"
+ },
+ "모르는 거 있으면 업무수첩 봐.": {
+  "en": "If you don't know something, check the work notebook.",
+  "ja": "わからないことがあったら業務手帳を見ろ。"
+ },
+ "무엇을 꺼낼까요?": {
+  "en": "What do you want to take out?",
+  "ja": "何を取り出しますか？"
+ },
+ "문 너머는 좁은 비상계단이었다. 당신은 뒤를 돌아보지 않고 올라갔다.": {
+  "en": "Beyond the door was a narrow emergency stairwell. You climbed it without looking back.",
+  "ja": "扉の向こうは狭い非常階段だった。あなたは振り返らずに上った。"
+ },
+ "문을 연다.": {
+  "en": "Open the door.",
+  "ja": "扉を開ける。"
+ },
+ "문을 열다": {
+  "en": "Opening the Door",
+  "ja": "扉を開ける"
+ },
+ "물 받기": {
+  "en": "Fill water",
+  "ja": "水を汲む"
+ },
+ "물 버리기": {
+  "en": "Drain water",
+  "ja": "水を捨てる"
+ },
+ "미처리 주문 127건": {
+  "en": "127 unprocessed orders",
+  "ja": "未処理の注文 127件"
+ },
+ "미처리 주문 {0}건   ·   ": {
+  "en": "{0} unprocessed orders   ·   ",
+  "ja": "未処理の注文 {0}件   ·   "
+ },
+ "밖에 엄청 추워요.": {
+  "en": "It's freezing outside.",
+  "ja": "外、めちゃくちゃ寒いですよ。"
+ },
+ "밥": {
+  "en": "Rice",
+  "ja": "ご飯"
+ },
+ "밥을 넣으세요.": {
+  "en": "Add the rice.",
+  "ja": "ご飯を入れてください。"
+ },
+ "배달 완료": {
+  "en": "Delivered",
+  "ja": "配達完了"
+ },
+ "배달하기": {
+  "en": "Deliver",
+  "ja": "配達する"
+ },
+ "배전반": {
+  "en": "Breaker panel",
+  "ja": "配電盤"
+ },
+ "배전반의 차단기를 올리세요.": {
+  "en": "Flip the breaker on the panel.",
+  "ja": "配電盤のブレーカーを上げてください。"
+ },
+ "버리기": {
+  "en": "Throw away",
+  "ja": "捨てる"
+ },
+ "버릴 것을 들고 사용하세요": {
+  "en": "Use it while holding something to throw away",
+  "ja": "捨てるものを持って使ってください"
+ },
+ "벽에 붙은 야간 근무 수칙도 꼭 지키고. 화장실은 두 시간마다 한 번씩 보고.": {
+  "en": "And follow the night shift rules on the wall. Check the toilets once every two hours.",
+  "ja": "壁に貼ってある夜勤の規則も必ず守れよ。トイレは2時間に1回見ること。"
+ },
+ "복숭아 아이스티": {
+  "en": "Peach iced tea",
+  "ja": "ピーチアイスティー"
+ },
+ "볶기": {
+  "en": "Stir-fry",
+  "ja": "炒める"
+ },
+ "볶음면 사리": {
+  "en": "Stir-fry noodles",
+  "ja": "炒め麺"
+ },
+ "본체": {
+  "en": "PC tower",
+  "ja": "本体"
+ },
+ "볼펜": {
+  "en": "Ballpoint pen",
+  "ja": "ボールペン"
+ },
+ "부재중 전화 1통": {
+  "en": "1 missed call",
+  "ja": "不在着信 1件"
+ },
+ "분말 넣기": {
+  "en": "Add powder",
+  "ja": "粉を入れる"
+ },
+ "불꽃볶음면 봉지": {
+  "en": "Fire stir-fry noodle packet",
+  "ja": "激辛炒め麺の袋"
+ },
+ "불꽃소스": {
+  "en": "Fire sauce",
+  "ja": "激辛ソース"
+ },
+ "비상구": {
+  "en": "Emergency exit",
+  "ja": "非常口"
+ },
+ "비상구 철문": {
+  "en": "Emergency exit iron door",
+  "ja": "非常口の鉄扉"
+ },
+ "비회원": {
+  "en": "Guest",
+  "ja": "非会員"
+ },
+ "빈 캔": {
+  "en": "Empty can",
+  "ja": "空き缶"
+ },
+ "빈 컵라면 용기": {
+  "en": "Empty cup-noodle container",
+  "ja": "空のカップ麺容器"
+ },
+ "빈자리": {
+  "en": "Free seat",
+  "ja": "空席"
+ },
+ "빠르시네요 ㅎㅎ": {
+  "en": "That was fast lol",
+  "ja": "早いですねw"
+ },
+ "사용": {
+  "en": "Use",
+  "ja": "使う"
+ },
+ "사용 종료 (로그아웃)": {
+  "en": "End session (log out)",
+  "ja": "利用終了（ログアウト）"
+ },
+ "사장님 문자: …손님들 불만이 많더라. 내일 얘기 좀 하자.": {
+  "en": "Text from boss: …Lots of complaints from customers. Let's talk tomorrow.",
+  "ja": "店長からのメッセージ：…客からの苦情が多かったぞ。明日ちょっと話そう。"
+ },
+ "사장님 문자: 처음이니까 그럴 수 있어. 내일은 좀 더 빨리 하자.": {
+  "en": "Text from boss: It's your first time, that happens. Let's be a bit faster tomorrow.",
+  "ja": "店長からのメッセージ：初めてだから仕方ない。明日はもう少し早くやろう。"
+ },
+ "사장님 문자: 첫날치곤 잘했네. 내일도 10시까지 와.": {
+  "en": "Text from boss: Not bad for a first day. Be here by ten tomorrow too.",
+  "ja": "店長からのメッセージ：初日にしてはよくやった。明日も10時までに来い。"
+ },
+ "사장님?": {
+  "en": "Boss?",
+  "ja": "店長？"
+ },
+ "사진": {
+  "en": "Photo",
+  "ja": "写真"
+ },
+ "사진 한 장": {
+  "en": "A photograph",
+  "ja": "一枚の写真"
+ },
+ "상태  ": {
+  "en": "Status  ",
+  "ja": "状態  "
+ },
+ "상호작용": {
+  "en": "Interact",
+  "ja": "インタラクト"
+ },
+ "새 근무 시작": {
+  "en": "Start new shift",
+  "ja": "新しい勤務を始める"
+ },
+ "새벽 손님": {
+  "en": "Late-night customer",
+  "ja": "深夜の客"
+ },
+ "새벽감성": {
+  "en": "DawnFeels",
+  "ja": "夜明けエモ"
+ },
+ "서류 더미": {
+  "en": "Pile of documents",
+  "ja": "書類の山"
+ },
+ "선반 뒤": {
+  "en": "Behind the shelf",
+  "ja": "棚の裏"
+ },
+ "선반에서 라면을 가져오세요.": {
+  "en": "Bring ramyeon from the shelf.",
+  "ja": "棚からラーメンを持ってきてください。"
+ },
+ "선반에서 라면을 넣으세요.": {
+  "en": "Add ramyeon from the shelf.",
+  "ja": "棚からラーメンを入れてください。"
+ },
+ "선반에서 면을 넣으세요.": {
+  "en": "Add noodles from the shelf.",
+  "ja": "棚から麺を入れてください。"
+ },
+ "선반에서 점보롤 휴지를 집으세요.": {
+  "en": "Take a jumbo toilet roll from the shelf.",
+  "ja": "棚からジャンボロールを取ってください。"
+ },
+ "선반이 있던 자리의 틈으로 들어가세요.": {
+  "en": "Go through the gap where the shelf used to be.",
+  "ja": "棚があった場所の隙間に入ってください。"
+ },
+ "설정": {
+  "en": "Settings",
+  "ja": "設定"
+ },
+ "섬광 효과 줄이기 (광과민성)": {
+  "en": "Reduce flashing (photosensitivity)",
+  "ja": "フラッシュ効果を減らす（光過敏）"
+ },
+ "세 번 이상 볶으세요. (E)": {
+  "en": "Stir-fry three or more times. (E)",
+  "ja": "3回以上炒めてください。(E)"
+ },
+ "세면대": {
+  "en": "Washbasin",
+  "ja": "洗面台"
+ },
+ "세면대와 거울을 확인하세요.": {
+  "en": "Check the washbasin and mirror.",
+  "ja": "洗面台と鏡を確認してください。"
+ },
+ "세븐 PC방 관리 프로그램  ·  카운터": {
+  "en": "Seven PC Bang Admin Program  ·  Counter",
+  "ja": "セブンPC房 管理プログラム  ·  カウンター"
+ },
+ "세븐 PC방은 다시 문을 열지 않았다.": {
+  "en": "Seven PC Bang never reopened.",
+  "ja": "セブンPC房が再び店を開けることはなかった。"
+ },
+ "소스 선반": {
+  "en": "Sauce shelf",
+  "ja": "ソース棚"
+ },
+ "소스를 넣으세요.": {
+  "en": "Add the sauce.",
+  "ja": "ソースを入れてください。"
+ },
+ "손님": {
+  "en": "Customer",
+  "ja": "客"
+ },
+ "손님이 기다리고 있어요.": {
+  "en": "A customer is waiting.",
+  "ja": "お客さんが待っています。"
+ },
+ "손잡이를 잡는다": {
+  "en": "Grab the handle",
+  "ja": "取っ手を握る"
+ },
+ "손전등": {
+  "en": "Flashlight",
+  "ja": "懐中電灯"
+ },
+ "손전등(F)을 켜고 전기실로 가세요.": {
+  "en": "Turn on the flashlight (F) and go to the electrical room.",
+  "ja": "懐中電灯(F)をつけて電気室へ行ってください。"
+ },
+ "수고하세요~": {
+  "en": "Good work~",
+  "ja": "お疲れさまです〜"
+ },
+ "수화기": {
+  "en": "Handset",
+  "ja": "受話器"
+ },
+ "스팸": {
+  "en": "Spam",
+  "ja": "スパム"
+ },
+ "스팸 조각": {
+  "en": "Spam slice",
+  "ja": "スパムの切り身"
+ },
+ "스팸 캔": {
+  "en": "Spam can",
+  "ja": "スパム缶"
+ },
+ "스팸마요덮밥": {
+  "en": "Spam mayo rice bowl",
+  "ja": "スパムマヨ丼"
+ },
+ "스팸을 구우세요.": {
+  "en": "Fry the Spam.",
+  "ja": "スパムを焼いてください。"
+ },
+ "스프를 넣으세요.": {
+  "en": "Add the soup powder.",
+  "ja": "スープの素を入れてください。"
+ },
+ "슬라이스 치즈": {
+  "en": "Cheese slice",
+  "ja": "スライスチーズ"
+ },
+ "시간 추가  +1시간 (1,200원)": {
+  "en": "Add time  +1 hour (₩1,200)",
+  "ja": "時間追加  +1時間 (1,200ウォン)"
+ },
+ "시작  {0}:{1}": {
+  "en": "Start  {0}:{1}",
+  "ja": "開始  {0}:{1}"
+ },
+ "신규 주문 · {0}번 좌석": {
+  "en": "New order · Seat {0}",
+  "ja": "新規注文 · {0}番席"
+ },
+ "심야 PC방": {
+  "en": "Night Shift: PC Bang",
+  "ja": "深夜PC房"
+ },
+ "싱크대": {
+  "en": "Sink",
+  "ja": "シンク"
+ },
+ "싱크대에서 물을 받으세요.": {
+  "en": "Fill water at the sink.",
+  "ja": "シンクで水を汲んでください。"
+ },
+ "싱크대에서 물을 버리세요.": {
+  "en": "Drain the water at the sink.",
+  "ja": "シンクで水を捨ててください。"
+ },
+ "싱크대에서 물을 부으세요.": {
+  "en": "Pour the water out at the sink.",
+  "ja": "シンクでお湯を捨ててください。"
+ },
+ "쓰레기 버리기": {
+  "en": "Throw out trash",
+  "ja": "ゴミを捨てる"
+ },
+ "쓰레기·그릇 담기": {
+  "en": "Collect trash & dishes",
+  "ja": "ゴミ・食器を載せる"
+ },
+ "쓰레기통": {
+  "en": "Trash can",
+  "ja": "ゴミ箱"
+ },
+ "쓰레기통에 쓰레기를 버리세요.": {
+  "en": "Throw the trash in the trash can.",
+  "ja": "ゴミをゴミ箱に捨ててください。"
+ },
+ "아 네, 수고 많으세요.": {
+  "en": "Oh, thanks, good work.",
+  "ja": "あ、はい、お疲れさまです。"
+ },
+ "아 뭐야… 멈췄네.": {
+  "en": "Ugh, what… it froze.",
+  "ja": "うわ、なんだよ…固まった。"
+ },
+ "아 잠깐만요, 지금 한타 중이라…": {
+  "en": "Hang on, I'm in a teamfight…",
+  "ja": "ちょっと待って、今集団戦中で…"
+ },
+ "아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.": {
+  "en": "Oh, and computer 27 is broken, so don't seat anyone there.",
+  "ja": "あ、それと27番のパソコンは故障だから客を入れるなよ。"
+ },
+ "아… 계란 터뜨리지 말라니까요.": {
+  "en": "Ugh… I said don't break the egg.",
+  "ja": "あー…卵崩さないでって言ったのに。"
+ },
+ "아무 데나 편한 곳에 앉으세요.": {
+  "en": "Sit anywhere you like.",
+  "ja": "お好きな席にどうぞ。"
+ },
+ "아이스 아메리카노": {
+  "en": "Iced Americano",
+  "ja": "アイスアメリカーノ"
+ },
+ "아이스티 맛있었어요.": {
+  "en": "The iced tea was good.",
+  "ja": "アイスティー美味しかったです。"
+ },
+ "아이스티 분말": {
+  "en": "Iced tea powder",
+  "ja": "アイスティーの粉"
+ },
+ "아이스티 분말을 넣으세요.": {
+  "en": "Add the iced tea powder.",
+  "ja": "アイスティーの粉を入れてください。"
+ },
+ "아직이에요?": {
+  "en": "Is it ready yet?",
+  "ja": "まだですか？"
+ },
+ "알바 새로 오셨어요? 전에 있던 분은 갑자기 안 나오던데.": {
+  "en": "Are you the new part-timer? The last one just stopped showing up.",
+  "ja": "新しいバイトさんですか？前の人、急に来なくなっちゃって。"
+ },
+ "알바님 마우스가 자꾸 끊겨요. 바꿔주실 수 있어요?": {
+  "en": "Excuse me, my mouse keeps cutting out. Could you swap it?",
+  "ja": "すみません、マウスが何度も途切れるんです。替えてもらえますか？"
+ },
+ "알바님…?": {
+  "en": "Hello…?",
+  "ja": "バイトさん…？"
+ },
+ "앞치마를 두른 누군가가 당신 옆을 지나 문밖으로 걸어 나갔다. 돌아보지 않았다.": {
+  "en": "Someone in an apron walked past you and out the door. They didn't look back.",
+  "ja": "エプロン姿の誰かがあなたの横を通り過ぎ、扉の外へ歩いていった。振り返らなかった。"
+ },
+ "야간 근무 수칙 3": {
+  "en": "Night Shift Rule 3",
+  "ja": "夜勤規則 3"
+ },
+ "야간 근무 업무수첩": {
+  "en": "Night shift work notebook",
+  "ja": "夜勤業務手帳"
+ },
+ "어 나야, 거기 별일 없…": {
+  "en": "Hey, it's me, everything okay over…",
+  "ja": "おう、俺だ、そっちは何も…"
+ },
+ "어, 나야. 오늘 토요일이라 손님 좀 있을 거야.": {
+  "en": "Hey, it's me. It's Saturday, so there'll be a few customers.",
+  "ja": "おう、俺だ。今日は土曜だから客が多少いるぞ。"
+ },
+ "어묵": {
+  "en": "Fish cake",
+  "ja": "おでん"
+ },
+ "어묵을 넣으세요.": {
+  "en": "Add the fish cake.",
+  "ja": "おでんを入れてください。"
+ },
+ "어제 화장실에서 누가 문 두드리지 않았어요?": {
+  "en": "Didn't someone knock on the toilet door last night?",
+  "ja": "昨日トイレで誰かがドアを叩いてませんでした？"
+ },
+ "언어 (자막·화면)": {
+  "en": "Language (subtitles · screen)",
+  "ja": "言語（字幕・画面）"
+ },
+ "얼음 담기": {
+  "en": "Scoop ice",
+  "ja": "氷を入れる"
+ },
+ "얼음 스쿱": {
+  "en": "Ice scoop",
+  "ja": "氷スコップ"
+ },
+ "업무수첩": {
+  "en": "Work notebook",
+  "ja": "業務手帳"
+ },
+ "엔딩 A": {
+  "en": "Ending A",
+  "ja": "エンディング A"
+ },
+ "엔딩 B": {
+  "en": "Ending B",
+  "ja": "エンディング B"
+ },
+ "엔딩 C": {
+  "en": "Ending C",
+  "ja": "エンディング C"
+ },
+ "엔딩 {0} · ???": {
+  "en": "Ending {0} · ???",
+  "ja": "エンディング {0} · ???"
+ },
+ "엔딩 {0} · {1}": {
+  "en": "Ending {0} · {1}",
+  "ja": "エンディング {0} · {1}"
+ },
+ "엔딩 기록": {
+  "en": "Endings",
+  "ja": "エンディング記録"
+ },
+ "여기 라면 진짜 맛있어요.": {
+  "en": "The ramyeon here is really good.",
+  "ja": "ここのラーメン、本当に美味しいです。"
+ },
+ "여기 몇 시까지 해요?": {
+  "en": "How late are you open?",
+  "ja": "ここ何時までやってます？"
+ },
+ "여기 새벽엔 조용해서 좋아요.": {
+  "en": "I like how quiet it is here at night.",
+  "ja": "ここ、深夜は静かでいいですね。"
+ },
+ "여기 옛날에 불났던 거 알아요? 서류 같은 거 창고에 있을걸요.": {
+  "en": "Did you know there was a fire here once? There should be papers about it in the storage room.",
+  "ja": "ここ、昔火事があったの知ってます？書類みたいなのが倉庫にあると思いますよ。"
+ },
+ "여기 의자 좀 삐걱거려요.": {
+  "en": "This chair creaks a bit.",
+  "ja": "この椅子ちょっとギシギシします。"
+ },
+ "여기 치킨은 안 팔아요?": {
+  "en": "Don't you sell chicken here?",
+  "ja": "ここチキンは売ってないんですか？"
+ },
+ "여기에는 놓을 수 없어요": {
+  "en": "Can't put that here",
+  "ja": "ここには置けません"
+ },
+ "여기요.": {
+  "en": "Here.",
+  "ja": "どうぞ。"
+ },
+ "여보세요?": {
+  "en": "Hello?",
+  "ja": "もしもし？"
+ },
+ "여분 마우스": {
+  "en": "Spare mouse",
+  "ja": "予備のマウス"
+ },
+ "여분 장비를 들고 사용하세요": {
+  "en": "Use it while holding spare equipment",
+  "ja": "予備の機器を持って使ってください"
+ },
+ "여분 키보드": {
+  "en": "Spare keyboard",
+  "ja": "予備のキーボード"
+ },
+ "여분 헤드셋": {
+  "en": "Spare headset",
+  "ja": "予備のヘッドセット"
+ },
+ "열기": {
+  "en": "Open",
+  "ja": "開ける"
+ },
+ "옆자리가 너무 시끄러워서요… 자리 좀 옮겨 주실 수 있어요?": {
+  "en": "The seat next to me is so loud… could you move me?",
+  "ja": "隣の席がうるさすぎて…席を移ってもいいですか？"
+ },
+ "오 됐다. 감사해요.": {
+  "en": "Oh, it works. Thanks.",
+  "ja": "お、直った。ありがとうございます。"
+ },
+ "오, 이거지.": {
+  "en": "Oh, this is it.",
+  "ja": "お、これこれ。"
+ },
+ "오늘 월요일이라 한가할 거야. 일찍 정리해도 돼.": {
+  "en": "It's Monday, so it'll be quiet. You can tidy up early.",
+  "ja": "今日は月曜だから暇なはずだ。早めに片付けていいぞ。"
+ },
+ "오늘 정산": {
+  "en": "Today's sales",
+  "ja": "本日の精算"
+ },
+ "오늘따라 다들 조용하네요.": {
+  "en": "Everyone's quiet tonight.",
+  "ja": "今日はみんな静かですね。"
+ },
+ "오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.": {
+  "en": "You're the one starting today, right? Nothing hard about it. Make food when orders come in, and clean up seats when customers leave.",
+  "ja": "今日から働く子だよな？難しいことはない。注文が入ったら料理を作って、客が帰ったら席を片付ければいい。"
+ },
+ "오늘이 며칠이죠? …12월 2일.": {
+  "en": "What's the date today? …December 2.",
+  "ja": "今日って何日でしたっけ？…12月2日。"
+ },
+ "오전 6시": {
+  "en": "6 a.m.",
+  "ja": "午前6時"
+ },
+ "오전 6시가 되면 마감할 수 있습니다.": {
+  "en": "You can close out at 6 a.m.",
+  "ja": "午前6時になると締め精算ができます。"
+ },
+ "오전 6시까지 혼자 근무합니다. 할 일은 업무수첩(Tab)에.": {
+  "en": "You work alone until 6 a.m. Your tasks are in the work notebook (Tab).",
+  "ja": "午前6時まで一人で勤務します。やることは業務手帳(Tab)に。"
+ },
+ "오전 6시까지. 할 일은 업무수첩(Tab)에.": {
+  "en": "Until 6 a.m. Your tasks are in the work notebook (Tab).",
+  "ja": "午前6時まで。やることは業務手帳(Tab)に。"
+ },
+ "올리기": {
+  "en": "Place on",
+  "ja": "載せる"
+ },
+ "완료": {
+  "en": "Done",
+  "ja": "完了"
+ },
+ "완성된 라면을 쟁반에 담으세요.": {
+  "en": "Put the finished ramyeon on a tray.",
+  "ja": "できあがったラーメンをトレーに載せてください。"
+ },
+ "왜요?": {
+  "en": "Why?",
+  "ja": "なんでですか？"
+ },
+ "요청": {
+  "en": "Requests",
+  "ja": "要望"
+ },
+ "요청이 없습니다.": {
+  "en": "No requests.",
+  "ja": "要望はありません。"
+ },
+ "원두커피": {
+  "en": "Drip coffee",
+  "ja": "ドリップコーヒー"
+ },
+ "유선전화": {
+  "en": "Landline",
+  "ja": "固定電話"
+ },
+ "음료 냉장고": {
+  "en": "Drinks fridge",
+  "ja": "ドリンク冷蔵庫"
+ },
+ "음료 냉장고에서 콜라를 꺼내세요.": {
+  "en": "Take a cola from the drinks fridge.",
+  "ja": "ドリンク冷蔵庫からコーラを出してください。"
+ },
+ "음식 언제 나와요?": {
+  "en": "When's my food coming?",
+  "ja": "料理いつ来ますか？"
+ },
+ "음식물 쓰레기통": {
+  "en": "Food waste bin",
+  "ja": "生ゴミ箱"
+ },
+ "이거 그냥 생면인데요?": {
+  "en": "These are just raw noodles?",
+  "ja": "これ、ただの生麺じゃないですか？"
+ },
+ "이거 덜 익었는데요?": {
+  "en": "This is undercooked?",
+  "ja": "これ、生煮えなんですけど？"
+ },
+ "이거 제 거 아닌데요?": {
+  "en": "This isn't mine?",
+  "ja": "これ、私のじゃないですけど？"
+ },
+ "이거 탄 거 아니에요?": {
+  "en": "Isn't this burnt?",
+  "ja": "これ、焦げてません？"
+ },
+ "이동 취소": {
+  "en": "Cancel move",
+  "ja": "移動キャンセル"
+ },
+ "이어하기": {
+  "en": "Continue",
+  "ja": "続きから"
+ },
+ "이용 요금  {0}원": {
+  "en": "Fee  ₩{0}",
+  "ja": "利用料金  {0}ウォン"
+ },
+ "이용 중": {
+  "en": "In use",
+  "ja": "利用中"
+ },
+ "이용 중 {0} / {1}석   ·   대기 주문 {2}   ·   안 읽은 메시지 {3}   ·   오늘 매출 {4}원": {
+  "en": "In use {0} / {1}   ·   Pending orders {2}   ·   Unread {3}   ·   Today ₩{4}",
+  "ja": "利用中 {0} / {1}席   ·   待機注文 {2}   ·   未読メッセージ {3}   ·   本日売上 {4}ウォン"
+ },
+ "이용자  {0} ({1})": {
+  "en": "User  {0} ({1})",
+  "ja": "利用者  {0} ({1})"
+ },
+ "인덕션": {
+  "en": "Induction cooker",
+  "ja": "IH調理器"
+ },
+ "인덕션에 올려 끓이세요. (익을 때까지)": {
+  "en": "Put it on the induction cooker and boil. (until cooked)",
+  "ja": "IH調理器に載せて煮てください。（火が通るまで）"
+ },
+ "인덕션에 올리고 기름을 두르세요. (E)": {
+  "en": "Put it on the induction cooker and add oil. (E)",
+  "ja": "IH調理器に載せて油をひいてください。(E)"
+ },
+ "인덕션에서 끓이세요.": {
+  "en": "Boil it on the induction cooker.",
+  "ja": "IH調理器で煮てください。"
+ },
+ "인덕션에서 면을 삶으세요.": {
+  "en": "Boil the noodles on the induction cooker.",
+  "ja": "IH調理器で麺をゆでてください。"
+ },
+ "일시정지 · 설정": {
+  "en": "Paused · Settings",
+  "ja": "一時停止 · 設定"
+ },
+ "일주일 뒤, 7년 전 화재가 재조사되었다. 사장은 비상구 불법 폐쇄 혐의로 입건되었다.": {
+  "en": "A week later, the fire from seven years ago was reinvestigated. The owner was charged with illegally blocking the emergency exit.",
+  "ja": "一週間後、7年前の火災が再調査された。店長は非常口の違法な閉鎖の容疑で立件された。"
+ },
+ "자리 있어요? {0}시간이요.": {
+  "en": "Got a seat? {0} hours.",
+  "ja": "席ありますか？{0}時間です。"
+ },
+ "잠겨 있음": {
+  "en": "Locked",
+  "ja": "施錠されている"
+ },
+ "잠시만 기다려 주세요.": {
+  "en": "Please wait a moment.",
+  "ja": "少々お待ちください。"
+ },
+ "잠시만요.": {
+  "en": "One moment.",
+  "ja": "ちょっと待ってください。"
+ },
+ "잠이 안 와서요.": {
+  "en": "I couldn't sleep.",
+  "ja": "眠れなくて。"
+ },
+ "쟁반": {
+  "en": "Tray",
+  "ja": "トレー"
+ },
+ "쟁반에 담기": {
+  "en": "Put on tray",
+  "ja": "トレーに載せる"
+ },
+ "쟁반에 담아 주세요.": {
+  "en": "Please put it on a tray.",
+  "ja": "トレーに載せてください。"
+ },
+ "쟁반에 담으세요.": {
+  "en": "Put it on the tray.",
+  "ja": "トレーに載せてください。"
+ },
+ "쟁반을 챙기세요.": {
+  "en": "Grab a tray.",
+  "ja": "トレーを持ってください。"
+ },
+ "저 27번 옆자리 앉아도 돼요? 거기 누가 기다리는 것 같아서.": {
+  "en": "Can I sit next to 27? It feels like someone's waiting there.",
+  "ja": "27番の隣に座ってもいいですか？誰かが待ってる気がして。"
+ },
+ "저 {0} 추가했는데요?": {
+  "en": "I added {0}, didn't I?",
+  "ja": "{0}追加したんですけど？"
+ },
+ "저 주문 안 했는데요?": {
+  "en": "I didn't order this?",
+  "ja": "これ、注文してないんですけど？"
+ },
+ "저기 27번 자리는 왜 맨날 비어 있어요?": {
+  "en": "Why is seat 27 always empty?",
+  "ja": "あの27番の席、なんでいつも空いてるんですか？"
+ },
+ "저기요 답장 좀 해주세요.": {
+  "en": "Excuse me, could you reply?",
+  "ja": "すみません、返信してもらえますか。"
+ },
+ "저으세요. (E)": {
+  "en": "Stir. (E)",
+  "ja": "かき混ぜてください。(E)"
+ },
+ "저장됨": {
+  "en": "Saved",
+  "ja": "保存しました"
+ },
+ "전기 나갔었어? …전기실 들어갔어?": {
+  "en": "Did the power go out? …Did you go into the electrical room?",
+  "ja": "停電したのか？…電気室に入ったか？"
+ },
+ "전기실": {
+  "en": "Electrical room",
+  "ja": "電気室"
+ },
+ "전기실 문": {
+  "en": "Electrical room door",
+  "ja": "電気室のドア"
+ },
+ "전기실 연기 확인": {
+  "en": "Check smoke in electrical room",
+  "ja": "電気室の煙を確認"
+ },
+ "전기실 쪽에서 타는 냄새가 난다.": {
+  "en": "There's a burning smell from the electrical room.",
+  "ja": "電気室のほうから焦げ臭いにおいがする。"
+ },
+ "전기실을 확인하세요.": {
+  "en": "Check the electrical room.",
+  "ja": "電気室を確認してください。"
+ },
+ "전에 있던 알바분 수첩, 창고에 두고 갔다던데요.": {
+  "en": "I heard the last part-timer left their notebook in the storage room.",
+  "ja": "前のバイトさんの手帳、倉庫に置いていったらしいですよ。"
+ },
+ "전원 끄기": {
+  "en": "Power off",
+  "ja": "電源を切る"
+ },
+ "전원 버튼 길게 누르기": {
+  "en": "Hold power button",
+  "ja": "電源ボタンを長押し"
+ },
+ "전원 버튼 누르기": {
+  "en": "Press power button",
+  "ja": "電源ボタンを押す"
+ },
+ "전원 켜기": {
+  "en": "Power on",
+  "ja": "電源を入れる"
+ },
+ "전자레인지": {
+  "en": "Microwave",
+  "ja": "電子レンジ"
+ },
+ "전자레인지에 데우세요.": {
+  "en": "Heat it in the microwave.",
+  "ja": "電子レンジで温めてください。"
+ },
+ "전화 받기": {
+  "en": "Answer phone",
+  "ja": "電話に出る"
+ },
+ "전화가 울립니다.": {
+  "en": "The phone is ringing.",
+  "ja": "電話が鳴っています。"
+ },
+ "점검": {
+  "en": "Maintenance",
+  "ja": "点検"
+ },
+ "점검중 — 손님 받지 말 것": {
+  "en": "Maintenance — do not seat customers",
+  "ja": "点検中 — 客を入れないこと"
+ },
+ "점보롤 휴지": {
+  "en": "Jumbo toilet roll",
+  "ja": "ジャンボロール"
+ },
+ "접수": {
+  "en": "Accept",
+  "ja": "受付"
+ },
+ "접수 대기": {
+  "en": "Awaiting acceptance",
+  "ja": "受付待ち"
+ },
+ "접시": {
+  "en": "Plate",
+  "ja": "皿"
+ },
+ "접시를 들고 튀김기에서 건지세요.": {
+  "en": "Hold a plate and scoop it out of the fryer.",
+  "ja": "皿を持ってフライヤーからすくってください。"
+ },
+ "접시에 담으세요.": {
+  "en": "Put it on a plate.",
+  "ja": "皿に盛ってください。"
+ },
+ "접시에 올리세요.": {
+  "en": "Put it on the plate.",
+  "ja": "皿に載せてください。"
+ },
+ "젓가락": {
+  "en": "Chopsticks",
+  "ja": "箸"
+ },
+ "젓기": {
+  "en": "Stir",
+  "ja": "かき混ぜる"
+ },
+ "정리 필요": {
+  "en": "Needs cleaning",
+  "ja": "要清掃"
+ },
+ "정리 필요 (손님 퇴실)": {
+  "en": "Needs cleaning (customer left)",
+  "ja": "要清掃（客退店）"
+ },
+ "정산": {
+  "en": "Sales",
+  "ja": "精算"
+ },
+ "정상 작동 중인 컴퓨터예요": {
+  "en": "That computer is working fine",
+  "ja": "正常に動作しているパソコンです"
+ },
+ "정전 — 전기실 차단기": {
+  "en": "Power cut — electrical room breaker",
+  "ja": "停電 — 電気室のブレーカー"
+ },
+ "제 주문 아직이에요?": {
+  "en": "Is my order not ready yet?",
+  "ja": "私の注文まだですか？"
+ },
+ "제빙기": {
+  "en": "Ice maker",
+  "ja": "製氷機"
+ },
+ "제빙기에서 얼음을 담으세요.": {
+  "en": "Scoop ice from the ice maker.",
+  "ja": "製氷機から氷を入れてください。"
+ },
+ "조리 매뉴얼": {
+  "en": "Cooking manual",
+  "ja": "調理マニュアル"
+ },
+ "조리 중": {
+  "en": "Cooking",
+  "ja": "調理中"
+ },
+ "종료": {
+  "en": "End",
+  "ja": "終了"
+ },
+ "좌석 이동": {
+  "en": "Change seat",
+  "ja": "席移動"
+ },
+ "좌석 현황": {
+  "en": "Seat status",
+  "ja": "座席状況"
+ },
+ "좌석을 선택하세요.": {
+  "en": "Select a seat.",
+  "ja": "座席を選んでください。"
+ },
+ "좌클릭 · E  집기": {
+  "en": "Left-click · E  Pick up",
+  "ja": "左クリック · E  拾う"
+ },
+ "죄송합니다, 바로 채울게요.": {
+  "en": "Sorry, I'll refill it right away.",
+  "ja": "申し訳ありません、すぐに補充します。"
+ },
+ "주문": {
+  "en": "Orders",
+  "ja": "注文"
+ },
+ "주문 내역을 찾을 수 없습니다. (27번 좌석: 점검중)": {
+  "en": "Order not found. (Seat 27: maintenance)",
+  "ja": "注文履歴が見つかりません。（27番席：点検中）"
+ },
+ "주문 목록": {
+  "en": "Order list",
+  "ja": "注文一覧"
+ },
+ "주문 밀리면 쉬운 것부터 처리하고.": {
+  "en": "When orders pile up, do the easy ones first.",
+  "ja": "注文が溜まったら簡単なものから片付けろ。"
+ },
+ "주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.": {
+  "en": "Orders and customer messages all come into the admin program at the counter. Recipes are posted on the kitchen wall.",
+  "ja": "注文と客のメッセージは全部カウンターの管理プログラムに入ってくる。レシピは厨房の壁に貼ってある。"
+ },
+ "주문한 거 들어갔죠?": {
+  "en": "My order went through, right?",
+  "ja": "注文、通ってますよね？"
+ },
+ "주방": {
+  "en": "Kitchen",
+  "ja": "厨房"
+ },
+ "주방 문": {
+  "en": "Kitchen door",
+  "ja": "厨房のドア"
+ },
+ "주방 벽면 조리 매뉴얼을 확인하세요.": {
+  "en": "Check the cooking manual on the kitchen wall.",
+  "ja": "厨房の壁の調理マニュアルを確認してください。"
+ },
+ "주방으로 가세요.": {
+  "en": "Go to the kitchen.",
+  "ja": "厨房へ行ってください。"
+ },
+ "즉석밥": {
+  "en": "Instant rice",
+  "ja": "レトルトご飯"
+ },
+ "지하 계단": {
+  "en": "Basement stairs",
+  "ja": "地下への階段"
+ },
+ "지하 계단으로 내려가세요.": {
+  "en": "Go down the basement stairs.",
+  "ja": "地下への階段を下りてください。"
+ },
+ "집기": {
+  "en": "Pick up",
+  "ja": "拾う"
+ },
+ "짜장라면 봉지": {
+  "en": "Jjajang ramyeon packet",
+  "ja": "ジャジャンラーメンの袋"
+ },
+ "짜장면 사리": {
+  "en": "Jjajang noodles",
+  "ja": "ジャジャン麺"
+ },
+ "짜장소스": {
+  "en": "Jjajang sauce",
+  "ja": "ジャジャンソース"
+ },
+ "짜파게티": {
+  "en": "Jjapaghetti",
+  "ja": "チャパゲティ"
+ },
+ "차단기 올리기": {
+  "en": "Flip breaker",
+  "ja": "ブレーカーを上げる"
+ },
+ "창고": {
+  "en": "Storage room",
+  "ja": "倉庫"
+ },
+ "창고 문": {
+  "en": "Storage room door",
+  "ja": "倉庫のドア"
+ },
+ "창고 선반 뒤에서 쿵쿵 소리 나던데…": {
+  "en": "There was a thumping from behind the storage shelf…",
+  "ja": "倉庫の棚の裏からドンドン音がしてましたけど…"
+ },
+ "창고로 가세요.": {
+  "en": "Go to the storage room.",
+  "ja": "倉庫へ行ってください。"
+ },
+ "창고에 숨어 문을 닫으세요.": {
+  "en": "Hide in the storage room and close the door.",
+  "ja": "倉庫に隠れてドアを閉めてください。"
+ },
+ "책상 닦기": {
+  "en": "Wipe desk",
+  "ja": "机を拭く"
+ },
+ "처리 중": {
+  "en": "Processing",
+  "ja": "処理中"
+ },
+ "처음부터 다시": {
+  "en": "Start over",
+  "ja": "最初からやり直す"
+ },
+ "처음으로": {
+  "en": "Back to title",
+  "ja": "タイトルへ"
+ },
+ "철문 너머에서 누군가 두드린다. 손잡이가 차갑다.": {
+  "en": "Someone is knocking on the other side of the iron door. The handle is cold.",
+  "ja": "鉄の扉の向こうで誰かが叩いている。取っ手が冷たい。"
+ },
+ "철문이 열리자 차가운 새벽 공기가 들어왔다.": {
+  "en": "When the iron door opened, the cold dawn air rushed in.",
+  "ja": "鉄の扉が開くと、冷たい明け方の空気が流れ込んできた。"
+ },
+ "첫차까지만 있을게요.": {
+  "en": "I'll just stay until the first train.",
+  "ja": "始発までいます。"
+ },
+ "출구": {
+  "en": "Exit",
+  "ja": "出口"
+ },
+ "출근하기": {
+  "en": "Go to work",
+  "ja": "出勤する"
+ },
+ "출입문": {
+  "en": "Entrance",
+  "ja": "出入口"
+ },
+ "출입문을 열고 PC방으로 들어가세요.": {
+  "en": "Open the entrance door and go into the PC bang.",
+  "ja": "入口のドアを開けてPC房に入ってください。"
+ },
+ "충전기 빌릴 수 있어요?": {
+  "en": "Can I borrow a charger?",
+  "ja": "充電器借りられますか？"
+ },
+ "치즈": {
+  "en": "Cheese",
+  "ja": "チーズ"
+ },
+ "치즈 불닭볶음면": {
+  "en": "Cheese fire noodles",
+  "ja": "チーズブルダック炒め麺"
+ },
+ "치즈를 올리세요.": {
+  "en": "Put the cheese on top.",
+  "ja": "チーズを載せてください。"
+ },
+ "치킨은사랑": {
+  "en": "ChickenIsLove",
+  "ja": "チキンは愛"
+ },
+ "카운터": {
+  "en": "Counter",
+  "ja": "カウンター"
+ },
+ "카운터 CCTV 모니터를 확인하세요.": {
+  "en": "Check the counter CCTV monitor.",
+  "ja": "カウンターのCCTVモニターを確認してください。"
+ },
+ "카운터 손님 응대": {
+  "en": "Serve customers at the counter",
+  "ja": "カウンター接客"
+ },
+ "카운터 아래 선반에서 여분 {0}를 꺼내세요.": {
+  "en": "Take a spare {0} from the shelf under the counter.",
+  "ja": "カウンター下の棚から予備の{0}を取り出してください。"
+ },
+ "카운터 아래에서 여분 마우스를 꺼내세요.": {
+  "en": "Take a spare mouse from under the counter.",
+  "ja": "カウンターの下から予備のマウスを取り出してください。"
+ },
+ "카운터 앞 손님에게 말을 걸어 결제하고 자리를 안내하세요.": {
+  "en": "Talk to the customer at the counter, take payment, and show them to a seat.",
+  "ja": "カウンター前の客に話しかけて、会計をして席に案内してください。"
+ },
+ "카운터 위 업무수첩을 집으세요.": {
+  "en": "Pick up the work notebook on the counter.",
+  "ja": "カウンターの上の業務手帳を手に取ってください。"
+ },
+ "카운터 전화를 받으세요.": {
+  "en": "Answer the counter phone.",
+  "ja": "カウンターの電話に出てください。"
+ },
+ "카운터로 가서 사장님을 만나세요.": {
+  "en": "Go to the counter and meet the boss.",
+  "ja": "カウンターへ行って店長に会ってください。"
+ },
+ "카운터로 가세요.": {
+  "en": "Go to the counter.",
+  "ja": "カウンターへ行ってください。"
+ },
+ "카운터로 돌아가세요.": {
+  "en": "Go back to the counter.",
+  "ja": "カウンターに戻ってください。"
+ },
+ "카운터에서 행주를 집으세요.": {
+  "en": "Pick up the rag at the counter.",
+  "ja": "カウンターで布巾を取ってください。"
+ },
+ "커피 추출": {
+  "en": "Brew coffee",
+  "ja": "コーヒー抽出"
+ },
+ "커피머신": {
+  "en": "Coffee machine",
+  "ja": "コーヒーマシン"
+ },
+ "커피머신에서 추출하세요.": {
+  "en": "Brew it on the coffee machine.",
+  "ja": "コーヒーマシンで抽出してください。"
+ },
+ "컴퓨터가 멈췄어요. 아무것도 안 눌려요.": {
+  "en": "My computer froze. Nothing responds.",
+  "ja": "パソコンが固まりました。何も押せません。"
+ },
+ "컵을 들고 사용하세요": {
+  "en": "Use it while holding a cup",
+  "ja": "カップを持って使ってください"
+ },
+ "컵을 집으세요.": {
+  "en": "Pick up a cup.",
+  "ja": "カップを取ってください。"
+ },
+ "케첩": {
+  "en": "Ketchup",
+  "ja": "ケチャップ"
+ },
+ "케첩을 뿌리세요.": {
+  "en": "Drizzle the ketchup.",
+  "ja": "ケチャップをかけてください。"
+ },
+ "콜라": {
+  "en": "Cola",
+  "ja": "コーラ"
+ },
+ "키보드": {
+  "en": "Keyboard",
+  "ja": "キーボード"
+ },
+ "키보드 스페이스바가 안 눌려요ㅠ": {
+  "en": "My spacebar doesn't work ㅠ",
+  "ja": "キーボードのスペースキーが押せません泣"
+ },
+ "탄산음료": {
+  "en": "Soda",
+  "ja": "炭酸飲料"
+ },
+ "튀기기": {
+  "en": "Fry",
+  "ja": "揚げる"
+ },
+ "튀김기": {
+  "en": "Fryer",
+  "ja": "フライヤー"
+ },
+ "튀김기에 넣기": {
+  "en": "Put in fryer",
+  "ja": "フライヤーに入れる"
+ },
+ "팬의 스팸·계란을 밥 위에 올리세요.": {
+  "en": "Put the Spam and egg from the pan on the rice.",
+  "ja": "フライパンのスパムと卵をご飯の上に載せてください。"
+ },
+ "프라이팬": {
+  "en": "Frying pan",
+  "ja": "フライパン"
+ },
+ "프라이팬을 인덕션에 올리세요.": {
+  "en": "Put the frying pan on the induction cooker.",
+  "ja": "フライパンをIH調理器に載せてください。"
+ },
+ "프라이팬을 집으세요.": {
+  "en": "Pick up the frying pan.",
+  "ja": "フライパンを取ってください。"
+ },
+ "플라스틱 컵": {
+  "en": "Plastic cup",
+  "ja": "プラカップ"
+ },
+ "필요할 때 표시": {
+  "en": "Show when needed",
+  "ja": "必要なときに表示"
+ },
+ "하드디스크": {
+  "en": "Hard disk",
+  "ja": "ハードディスク"
+ },
+ "하드디스크 연결": {
+  "en": "Connect hard disk",
+  "ja": "ハードディスクを接続"
+ },
+ "한 달 뒤, 세븐 PC방 입간판에 새 전단이 붙었다.": {
+  "en": "A month later, a new flyer was pinned to Seven PC Bang's signboard.",
+  "ja": "一か月後、セブンPC房の立て看板に新しいチラシが貼られた。"
+ },
+ "한국어": {
+  "en": "Korean",
+  "ja": "韓国語"
+ },
+ "함께 사용할 수 없어요": {
+  "en": "Can't use these together",
+  "ja": "一緒に使えません"
+ },
+ "핫도그": {
+  "en": "Hot dog",
+  "ja": "ホットドッグ"
+ },
+ "핫도그 하나 더 시킬까…": {
+  "en": "Should I order another hot dog…",
+  "ja": "ホットドッグもう一つ頼もうかな…"
+ },
+ "항상 표시": {
+  "en": "Always show",
+  "ja": "常に表示"
+ },
+ "행동 가이드 표시": {
+  "en": "Show action guide",
+  "ja": "行動ガイドの表示"
+ },
+ "행주": {
+  "en": "Rag",
+  "ja": "布巾"
+ },
+ "헤드셋": {
+  "en": "Headset",
+  "ja": "ヘッドセット"
+ },
+ "헤드셋 한쪽에서 소리가 안 나와요.": {
+  "en": "No sound from one side of my headset.",
+  "ja": "ヘッドセットの片方から音が出ません。"
+ },
+ "헤드폰 착용을 권장합니다 · 광과민성 주의 옵션은 설정에서": {
+  "en": "Headphones recommended · Photosensitivity options in Settings",
+  "ja": "ヘッドホンの着用を推奨します · 光過敏対策のオプションは設定で"
+ },
+ "현금 여기 있어요.": {
+  "en": "Here's the cash.",
+  "ja": "現金どうぞ。"
+ },
+ "현재 시각 ": {
+  "en": "Current time ",
+  "ja": "現在時刻 "
+ },
+ "호출·응답 대기": {
+  "en": "Waiting for call · reply",
+  "ja": "呼び出し・応答待ち"
+ },
+ "화장실": {
+  "en": "Restroom",
+  "ja": "トイレ"
+ },
+ "화장실 2시간마다 점검": {
+  "en": "Check restroom every 2 hours",
+  "ja": "トイレを2時間ごとに点検"
+ },
+ "화장실 {0}번 칸": {
+  "en": "Restroom stall {0}",
+  "ja": "トイレ {0}番の個室"
+ },
+ "화장실 문": {
+  "en": "Restroom door",
+  "ja": "トイレのドア"
+ },
+ "화장실 점검 (02:00)": {
+  "en": "Restroom check (02:00)",
+  "ja": "トイレ点検 (02:00)"
+ },
+ "화장실 점검 잊지 말고.": {
+  "en": "Don't forget to check the restroom.",
+  "ja": "トイレ点検を忘れるなよ。"
+ },
+ "화장실 휴지 보충": {
+  "en": "Refill restroom paper",
+  "ja": "トイレットペーパー補充"
+ },
+ "화장실 휴지걸이에 휴지를 채우세요.": {
+  "en": "Refill the toilet paper holder.",
+  "ja": "トイレットペーパーホルダーに紙を補充してください。"
+ },
+ "화장실로 가세요.": {
+  "en": "Go to the restroom.",
+  "ja": "トイレへ行ってください。"
+ },
+ "화장실에 휴지가 하나도 없어요.": {
+  "en": "There's no toilet paper at all in the restroom.",
+  "ja": "トイレにトイレットペーパーが一つもありません。"
+ },
+ "확인하기": {
+  "en": "Check",
+  "ja": "確認する"
+ },
+ "확인하러 갈게요.": {
+  "en": "I'll go check.",
+  "ja": "確認しに行きます。"
+ },
+ "회원": {
+  "en": "Member",
+  "ja": "会員"
+ },
+ "후면 복도": {
+  "en": "Back corridor",
+  "ja": "裏の廊下"
+ },
+ "휴지 채우기": {
+  "en": "Refill paper",
+  "ja": "紙を補充する"
+ },
+ "휴지 확인 완료": {
+  "en": "Paper checked",
+  "ja": "紙の確認完了"
+ },
+ "휴지걸이": {
+  "en": "Paper holder",
+  "ja": "ペーパーホルダー"
+ },
+ "흡연실": {
+  "en": "Smoking room",
+  "ja": "喫煙室"
+ },
+ "흡연실 문": {
+  "en": "Smoking room door",
+  "ja": "喫煙室のドア"
+ },
+ "흡연실 확인": {
+  "en": "Check smoking room",
+  "ja": "喫煙室の確認"
+ },
+ "흡연실에 가 보세요.": {
+  "en": "Go and look in the smoking room.",
+  "ja": "喫煙室に行ってみてください。"
+ },
+ "흡연실에서 누가 계속 유리를 두드려요. 좀 무서운데…": {
+  "en": "Someone keeps tapping on the glass in the smoking room. It's kind of scary…",
+  "ja": "喫煙室で誰かがずっとガラスを叩いてるんです。ちょっと怖いんですけど…"
+ }
+}

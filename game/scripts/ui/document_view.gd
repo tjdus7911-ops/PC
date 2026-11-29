@@ -48,8 +48,8 @@ func _ready() -> void:
 
 
 func show_doc(title: String, body: String) -> void:
-	_title.text = title
-	_body.text = body
+	_title.text = Loc.t(title)
+	_body.text = Loc.t(body)
 	visible = true
 	GuideManager.push_suppress("document")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
