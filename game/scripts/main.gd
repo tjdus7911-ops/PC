@@ -48,6 +48,7 @@ func _ready() -> void:
 	level.cooking.player = player
 	level.cooking.hud = hud
 	level.cooking.orders = orders
+	orders.cooking = level.cooking
 	# counter: seats & clock, customer requests, hall-side jobs, management program
 	seats = SeatSystem.new()
 	seats.name = "Seats"

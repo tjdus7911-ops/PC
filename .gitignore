@@ -2,3 +2,4 @@ blender/build/
 __pycache__/
 *.blend1
 /tmp/
+export/

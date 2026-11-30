@@ -10,6 +10,15 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await _wait(1.0)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--looks="):
+			await _looks(a.trim_prefix("--looks="))
+			get_tree().quit()
+			return
+	if "--fixes" in OS.get_cmdline_user_args():
+		await _fixes()
+		get_tree().quit()
+		return
 	if "--phase9" in OS.get_cmdline_user_args():
 		await _phase9()
 		get_tree().quit()
@@ -342,3 +351,49 @@ func _phase9() -> void:
 	await _wait(9.0)
 	await _shot(out.path_join("godot_28_ending_a.png"))
 	GameState.delete_save()
+
+
+## Playtest fixes: kitchen corner (fridge / sink / manual), kitchen door, a desk with food + trash.
+func _fixes() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.seats.running = false
+	var p: Player = main.player
+	p.flashlight.visible = true
+	_place(p, Vector3(15.6, 0.0, -0.9), deg_to_rad(52.0), -6.0)
+	await _wait(1.0)
+	await _shot(out.path_join("godot_30_kitchen_corner.png"))
+	main.level.doors["door_kitchen"].set_open(true, true)
+	_place(p, Vector3(14.6, 0.0, -0.55), deg_to_rad(80.0), -8.0)
+	await _wait(1.0)
+	await _shot(out.path_join("godot_31_kitchen_door.png"))
+	# desk 12: a ramen set served, then the customer leaves trash
+	var dp: DeliveryPoint = main.level.cooking.deliveries[12]
+	for n in ["bowl_0", "bowl_1", "plate_0"]:
+		var pk: Pickable = null
+		for q in main.level.pickables:
+			if String(q.item.name) == n:
+				pk = q
+		if pk:
+			pk.item.global_position = dp.free_spot(pk.item, main.level.scene)
+	main.service._on_logout(12)
+	_place(p, Vector3(3.75, 0.0, -8.45), 0.0, -42.0)
+	await _wait(1.0)
+	await _shot(out.path_join("godot_32_desk_items.png"))
+
+
+## --looks=name:x,z,yaw,pitch;name2:… — quick screenshots from given spots (flashlight on).
+func _looks(spec: String) -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.seats.running = false
+	var p: Player = main.player
+	p.flashlight.visible = true
+	for item in spec.split(";"):
+		var nm := item.get_slice(":", 0)
+		var v := item.get_slice(":", 1).split(",")
+		_place(p, Vector3(float(v[0]), 0.0, float(v[1])), deg_to_rad(float(v[2])), float(v[3]))
+		await _wait(0.8)
+		await _shot(out.path_join("look_%s.png" % nm))

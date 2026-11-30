@@ -103,6 +103,17 @@ func open_for_seat(seat: int) -> Array:
 	return orders.filter(func(o): return o["seat"] == seat)
 
 
+var cooking: Node                      ## CookingSystem (desk free-spot lookup)
+
+
+## Where a served dish goes on the seat's desk: a free place, never on the keyboard.
+func _spot(seat: int, item: Node3D, fallback: Vector3) -> Vector3:
+	var dp: DeliveryPoint = cooking.deliveries.get(seat) if cooking else null
+	if dp == null:
+		return fallback
+	return dp.free_spot(item, cooking.level.scene)
+
+
 ## Serve whatever is on `tray` (a Vessel of type tray) to `seat`.
 ## Returns {ok, line, served: Array[order], delivered: Array[Pickable]}.
 func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
@@ -119,7 +130,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 		var p: Pickable = tray.tray_items[0]
 		tray.tray_items.erase(p)
 		p.item.reparent(p.home_parent, true)
-		p.item.global_position = desk_top + Vector3(0, 0.002, 0.05)
+		p.item.global_position = _spot(seat, p.item, desk_top)
 		p.set_enabled(false)
 		p.set_meta("served", seat)
 		for o in mine:
@@ -165,13 +176,17 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 	if res["served"].is_empty():
 		res["line"] = fail_line if fail_line != "" else RecipeBook.line("wrong_menu")
 		return _finish(seat, res)
-	# success: dishes leave the tray and sit on the desk
+	# success: dishes leave the tray and sit on the desk (biggest first, so they all fit)
+	used.sort_custom(func(a, b):
+		var ra := DeliveryPoint.xz_rect(a.item)
+		var rb := DeliveryPoint.xz_rect(b.item)
+		return ra.get_area() > rb.get_area())
 	var i := 0
 	for p in used:
 		tray.tray_items.erase(p)
 		var item: Node3D = p.item
 		item.reparent(p.home_parent, true)
-		item.global_position = desk_top + Vector3(-0.2 + 0.2 * i, 0.002, 0.05)
+		item.global_position = _spot(seat, item, desk_top + Vector3(-0.2 + 0.2 * i, 0.002, 0.05))
 		p.set_enabled(false)
 		p.set_meta("served", seat)
 		res["delivered"].append(p)

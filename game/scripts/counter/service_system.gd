@@ -220,8 +220,14 @@ func _on_logout(seat: int) -> void:
 		_n += 1
 		root.name = "mess_%02d_%d" % [seat, _n]
 		level.scene.add_child(root)
-		root.global_position = dp.desk_top + Vector3(_rng.randf_range(-0.35, 0.35), 0.004, _rng.randf_range(-0.12, 0.12))
 		root.rotation.y = _rng.randf() * TAU
+		root.global_position = dp.desk_top
+		var spot := dp.free_spot(root, level.scene, Vector2(_rng.randf_range(-0.4, 0.4), _rng.randf_range(-0.15, 0.1)))
+		if not dp.last_clean:
+			dp.placed.erase(root)          # the desk is full: leave no more trash than fits
+			root.queue_free()
+			break
+		root.global_position = spot + Vector3(0, 0.002, 0)
 		var p := Pickable.attach(root, "trash_" + m[0], m[1], "", "plastic_bag")
 		p.set_enabled(false)           # cleared with a tray, not one by one
 		level.pickables.append(p)

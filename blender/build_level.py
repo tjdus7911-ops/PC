@@ -285,7 +285,7 @@ class Level:
             self.place("keyboard", (cx - 0.03, front + 0.17, 0.74), R.uniform(-0.05, 0.05), coll=False, name=f"keyboard_{num:02d}")
             self.place("mousepad", (cx + 0.33, front + 0.2, 0.74), R.uniform(-0.1, 0.1), coll=False, name=f"mousepad_{num:02d}")
             self.place("mouse", (cx + 0.33 + R.uniform(-0.03, 0.03), front + 0.2, 0.743), R.uniform(-0.3, 0.3), coll=False, name=f"mouse_{num:02d}")
-            self.place("headset", (cx - 0.42, front + 0.35, 0.74), R.uniform(-0.6, 0.6), coll=False, name=f"headset_{num:02d}")
+            self.place("headset", (cx - 0.44, front + 0.535, 0.74), R.uniform(-0.15, 0.15), coll=False, name=f"headset_{num:02d}")   # back-left corner: room for food
             self.place("pc_tower", (cx + 0.38, front + 0.32, 0), math.pi * 0, name=f"pc_{num:02d}")
             self.place("multitap", (cx - 0.2, front + 0.55, 0), 0, coll=False, name=f"multitap_{num:02d}")
             # partitions: front panel (behind monitor) and side panels at seat boundaries
@@ -321,7 +321,7 @@ class Level:
         P("stand_aircon", (0.42, 6.2, 0), -math.pi / 2)
         P("stand_aircon", (17.58, 9.0, 0), math.pi / 2)
         P("wall_ac_indoor", (17.84, 5.2, 2.05), math.pi / 2, coll=False)
-        for i, (x, y) in enumerate([(0.3, 3.75), (17.7, 3.75), (7.75, 11.75), (17.7, 11.75)]):
+        for i, (x, y) in enumerate([(0.3, 3.75), (17.7, 3.75), (8.3, 11.8), (17.7, 11.75)]):
             P("trash_can", (x, y, 0), R.uniform(0, 6))
         for i in range(10):
             x, y = R.choice([(R.uniform(0.3, 1.7), R.uniform(4, 11)), (R.uniform(16.3, 17.7), R.uniform(4, 11)), (R.uniform(8.1, 8.4), R.uniform(4, 11))])
@@ -329,12 +329,11 @@ class Level:
         # posters on the brick west wall and east wall
         for i, y in enumerate([4.6, 6.0, 7.4, 8.8, 10.2]):
             pm = sign_mat(f"poster_{i % 6 + 1:02d}", f"signs/poster_{i % 6 + 1:02d}.png", rough=0.5)
-            pl = plane(f"poster_w{i}", 0.5, 0.7, (0.02, y, 1.55), pm, rot=(math.pi / 2, 0, -math.pi / 2), coll=self.c_props)
-            pl.rotation_euler = (math.pi / 2, 0, -math.pi / 2)
+            pl = plane(f"poster_w{i}", 0.5, 0.7, (0.02, y, 1.55), pm, rot=(math.pi / 2, 0, math.pi / 2), coll=self.c_props)
         for i, y in enumerate([4.4, 7.0, 10.4]):
             pm = sign_mat(f"poster_{(i + 3) % 6 + 1:02d}", f"signs/poster_{(i + 3) % 6 + 1:02d}.png", rough=0.5)
-            plane(f"poster_e{i}", 0.5, 0.7, (17.98, y, 1.55), pm, rot=(math.pi / 2, 0, math.pi / 2), coll=self.c_props)
-        plane("no_smoking_hall", 0.22, 0.22, (17.98, 8.2, 1.7), sign_mat("no_smoking", "signs/no_smoking.png"), rot=(math.pi / 2, 0, math.pi / 2), coll=self.c_props)
+            plane(f"poster_e{i}", 0.5, 0.7, (17.98, y, 1.55), pm, rot=(math.pi / 2, 0, -math.pi / 2), coll=self.c_props)
+        plane("no_smoking_hall", 0.22, 0.22, (17.98, 8.2, 1.7), sign_mat("no_smoking", "signs/no_smoking.png"), rot=(math.pi / 2, 0, -math.pi / 2), coll=self.c_props)
         # ceiling: fluorescent fixtures + vents, recorded as LIGHT markers
         li = 0
         for y in (4.7, 6.7, 8.7, 10.7):
@@ -345,14 +344,14 @@ class Level:
         # ---------------- vestibule (bottom of stairs)
         P("door_leaf_entrance", (X_VEST + 0.06, 1.12, 0), math.radians(-82), name="door_entrance")
         self.light_fixture((2.2, 1.8), "vestibule", rot=math.pi / 2)
-        for nm, (x, y, z), rz, w, h in [("rates", (0.02, 2.0, 1.45), -math.pi / 2, 0.42, 0.59),
-                                        ("recruit", (0.02, 2.75, 1.45), -math.pi / 2, 0.35, 0.49),
-                                        ("no_smoking", (X_VEST - 0.08, 2.6, 1.6), math.pi / 2, 0.22, 0.22),
-                                        ("shop_name", (2.2, Y_FRONT - 0.08, 2.15), math.pi, 1.2, 0.3)]:
+        for nm, (x, y, z), rz, w, h in [("rates", (0.02, 2.0, 1.45), math.pi / 2, 0.42, 0.59),
+                                        ("recruit", (0.02, 2.75, 1.45), math.pi / 2, 0.35, 0.49),
+                                        ("no_smoking", (X_VEST - 0.08, 2.6, 1.6), -math.pi / 2, 0.22, 0.22),
+                                        ("shop_name", (2.2, Y_FRONT - 0.08, 2.15), 0.0, 1.2, 0.3)]:
             plane(f"sign_{nm}_vest", w, h, (x, y, z), sign_mat(nm, f"signs/{nm}.png"), rot=(math.pi / 2, 0, rz), coll=self.c_props)
         pm = sign_mat("poster_05", "signs/poster_05.png")
-        plane("poster_vest", 0.5, 0.7, (1.2, Y_FRONT - 0.08, 1.5), pm, rot=(math.pi / 2, 0, math.pi), coll=self.c_props)
-        P("exit_sign", (X_VEST - 0.09, 1.62, 2.25), math.pi / 2, coll=False)
+        plane("poster_vest", 0.5, 0.7, (1.2, Y_FRONT - 0.08, 1.5), pm, rot=(math.pi / 2, 0, 0.0), coll=self.c_props)
+        P("exit_sign", (X_VEST - 0.09, 1.62, 2.25), -math.pi / 2, coll=False)
         P("trash_can", (3.9, 0.4, 0), 0.3)
         # ---------------- counter
         P("counter_desk", (9.7, 2.8, 0), 0)
@@ -388,17 +387,17 @@ class Level:
         kx0, kx1 = X_KIT + WT / 2, 18.0
         ky1 = Y_FRONT - WT / 2
         # north counters: sink | cooker base | induction base
-        P("sink_unit", (13.25, ky1 - 0.3, 0), 0)
-        self.base_counter((14.5, ky1 - 0.3), 1.3)
-        P("ramen_cooker", (14.5, ky1 - 0.26, 0.86), 0)
-        self.base_counter((15.8, ky1 - 0.3), 1.3)
-        P("induction", (15.55, ky1 - 0.33, 0.86), 0)
-        P("induction", (16.0, ky1 - 0.33, 0.86), 0, name="induction_b")
-        P("exhaust_hood", (15.2, ky1 - 0.3, 2.05), 0, coll=False)
-        P("cooking_manual", (13.3, ky1 - 0.005, 1.38), 0, coll=False)
+        P("sink_unit", (13.85, ky1 - 0.3, 0), 0)      # clear of the fridge in the corner
+        self.base_counter((15.1, ky1 - 0.3), 1.3)
+        P("ramen_cooker", (15.1, ky1 - 0.26, 0.86), 0)
+        self.base_counter((16.4, ky1 - 0.3), 1.3)
+        P("induction", (16.15, ky1 - 0.33, 0.86), 0)
+        P("induction", (16.6, ky1 - 0.33, 0.86), 0, name="induction_b")
+        P("exhaust_hood", (15.8, ky1 - 0.3, 2.05), 0, coll=False)
+        P("cooking_manual", (13.85, ky1 - 0.005, 1.4), 0, coll=False)   # above the sink, not behind the fridge
         P("kitchen_ticket_rail", (16.9, ky1 - 0.03, 2.2), 0, coll=False)
         P("cooking_manual_all", (17.1, ky1 - 0.005, 1.05), 0, coll=False)
-        P("drink_manual", (kx0 + 0.005, 1.6, 1.35), -math.pi / 2, coll=False)
+        P("drink_manual", (kx0 + 0.005, 1.66, 1.5), math.pi / 2, coll=False)   # sheet faces the kitchen (was turned to the wall)
         # east wall: microwave + fryer on counter, freezer
         self.base_counter((kx1 - 0.3, 2.3), 1.2, rot=True)
         P("microwave", (kx1 - 0.3, 2.6, 0.86), math.pi / 2)
@@ -406,9 +405,9 @@ class Level:
         P("freezer", (kx1 - 0.37, 0.95, 0), math.pi / 2)
         # west wall: ice maker + coffee machine + fridge
         P("fridge", (kx0 + 0.37, 2.85, 0), -math.pi / 2)
-        P("ice_maker", (kx0 + 0.3, 2.05, 0), -math.pi / 2)
+        P("ice_maker", (kx0 + 0.33, 2.13, 0), -math.pi / 2)
         self.base_counter((kx0 + 0.3, 1.6), 0.55, rot=True)
-        P("coffee_machine", (kx0 + 0.25, 1.6, 0.86), -math.pi / 2)
+        P("coffee_machine", (kx0 + 0.25, 1.72, 0.86), -math.pi / 2)
         # south wall: ingredient shelf + tray stack
         P("steel_shelf", (14.6, 0.3, 0), math.pi)
         P("steel_shelf", (15.55, 0.3, 0), math.pi, name="steel_shelf_b")
@@ -437,8 +436,8 @@ class Level:
         P("ingr_cheese", (15.25, 0.35, 0.62), 0, coll=False)
         P("ingr_fries_frozen", (15.4, 0.3, 1.52), math.pi, coll=False)
         P("ingr_nugget_frozen", (15.65, 0.3, 1.52), math.pi, coll=False)
-        P("ingr_coffee", (14.4, 0.3, 1.52), math.pi, coll=False)
-        P("ingr_icetea_powder", (14.65, 0.3, 1.52), math.pi, coll=False)
+        P("ingr_coffee", (14.82, 0.3, 1.52), math.pi, coll=False)
+        P("ingr_icetea_powder", (14.98, 0.3, 1.52), math.pi, coll=False)
         P("ingr_spam", (15.85, 0.3, 1.07), 0, coll=False)
         P("ingr_tteok", (15.5, 0.35, 0.17), 0, coll=False)
         P("ingr_fishcake", (15.75, 0.32, 0.17), 0, coll=False)
@@ -449,8 +448,8 @@ class Level:
         P("ingr_dumpling", (14.9, 1.8, 0.86), 0.5, coll=False)
         P("ingr_spam_slice", (14.65, 1.45, 0.88), 0, coll=False)
         P("ingr_hotdog_frozen", (15.25, 1.75, 0.86), 1.2, coll=False)
-        P("ingr_ice_scoop", (kx0 + 0.3, 2.05, 0.88), -math.pi / 2, coll=False)
-        P("ingr_soda_can", (kx0 + 0.35, 1.75, 0.86), 0, coll=False)
+        P("ingr_ice_scoop", (kx0 + 0.33, 2.13, 0.88), -math.pi / 2, coll=False)
+        P("ingr_soda_can", (kx0 + 0.5, 1.4, 0.86), 0, coll=False)
         for i in range(4):
             P("serving_tray", (15.95, 1.5, 0.86 + i * 0.012), R.uniform(-0.05, 0.05), coll=False, name=f"tray_{i}")
         for i in range(3):
@@ -464,7 +463,7 @@ class Level:
         P("ladle", (14.95, 1.3, 0.88), 0.5, coll=False)
         P("chopsticks", (15.6, 1.3, 0.86), 0.2, coll=False)
         P("trash_can", (17.6, 0.35, 0), 0)
-        P("door_leaf_kitchen", (X_KIT + 0.07, 1.3, 0), math.radians(86), name="door_kitchen")
+        P("door_leaf_kitchen", (X_KIT + 0.07, 1.3, 0), math.radians(-6), name="door_kitchen")   # open into the kitchen, clear of the coffee counter
         for x in (13.8, 16.4):
             self.light_fixture((x, 1.8), "kitchen", rot=math.pi / 2)
         # ---------------- smoking room
@@ -473,7 +472,7 @@ class Level:
         P("standing_ashtray", (1.6, 13.1, 0), 0)
         P("standing_ashtray", (3.3, 13.15, 0), 0)
         P("exhaust_fan", (0.0, 12.9, 1.95), -math.pi / 2, coll=False)
-        plane("sign_smk_in", 0.42, 0.13, (2.4, Y_COR1 - 0.02, 2.0), sign_mat("smoking_room", "signs/smoking_room.png"), rot=(math.pi / 2, 0, math.pi), coll=self.c_props)
+        plane("sign_smk_in", 0.42, 0.13, (2.4, Y_COR1 - 0.02, 2.0), sign_mat("smoking_room", "signs/smoking_room.png"), rot=(math.pi / 2, 0, 0.0), coll=self.c_props)
         self.light_fixture((2.2, 12.9), "smoking", rot=0)
         # ---------------- corridor
         for x in (5.6, 8.4, 11.2, 14.0, 16.8):
@@ -528,14 +527,14 @@ class Level:
         P("old_crt_monitor", (11.9, 15.72, 0.12), math.pi - 0.1, name="old_crt_monitor_b")
         P("old_pc_case", (10.2, 15.72, 0.62), math.pi)
         P("old_pc_case", (10.25, 15.72, 0.77), math.pi + 0.05, name="old_pc_case_b")
-        P("old_crt_monitor", (9.95, 14.3, 0), 2.6, name="old_crt_floor")
+        P("old_crt_monitor", (9.75, 14.55, 0), 2.6, name="old_crt_floor")
         for (x, y) in [(12.9, 14.15), (12.4, 14.3), (13.0, 14.65)]:
             P("cardboard_box", (x, y, 0), R.uniform(-0.5, 0.5))
         P("cardboard_box_small", (12.85, 14.15, 0.34), 0.3)
         for i, ty in enumerate((14.5, 14.78, 15.06)):      # jumbo toilet rolls on the steel shelf
             P("toilet_roll", (13.4, ty, 0.62), R.uniform(0, 3), coll=False, name=f"toilet_roll_{i + 1:02d}")
         # story clues (NOT guide targets: hidden-clue policy)
-        P("hard_disk", (11.7, 15.62, 1.12), 0.3, coll=False, name="CLUE_hard_disk")
+        P("hard_disk", (11.45, 15.62, 1.12), 0.3, coll=False, name="CLUE_hard_disk")
         P("old_notebook", (10.6, 15.62, 1.12), -0.2, coll=False, name="CLUE_old_notebook")
         P("old_photo", (11.95, 15.6, 1.62), math.pi, coll=False, name="CLUE_old_photo")
         P("document_stack", (10.9, 15.62, 0.62), 0.1, coll=False, name="CLUE_documents")
@@ -544,12 +543,12 @@ class Level:
         hx0, hx1 = 15.2, 16.2
         P("door_leaf_emergency", (hx0, 15.95, 0), 0, name="door_emergency")
         self.slab("hidden_exit_panel", hx0 - 0.1, ry - WT / 2 - 0.01, hx1 + 0.1, ry + WT / 2 + 0.01, 0, 2.2, m["corridor"])
-        P("exit_sign", (15.7, 15.98, 2.25), math.pi, coll=False, name="exit_sign_hidden")
+        P("exit_sign", (15.7, 15.98, 2.25), 0.0, coll=False, name="exit_sign_hidden")
         for i in range(4):
             P("cardboard_box", (14.3 + i * 0.7, 14.4 + (i % 2) * 0.6, 0), R.uniform(-0.6, 0.6), name=f"hidden_debris_{i}")
         # ---------------- street & stairwell
         P("pc_sign_lightbox", (2.9, -5.95, STREET + 2.8), 0, coll=False)
-        P("a_frame_sign", (3.3, -6.3, STREET), 0.25)
+        P("a_frame_sign", (3.3, -6.5, STREET), 0.25)
         for i, x in enumerate([-8.5, 5.5, 8.6, 11.7, 15.8, 19.5]):
             P("shop_shutter", (x, -5.95, STREET), 0, coll=False, name=f"shutter_n{i}")
         for i, x in enumerate([-7.0, -3.8, 0.0, 6.0, 10.0, 14.0, 18.0]):
@@ -558,8 +557,8 @@ class Level:
         self.street_lamp((-4.0, -7.0))
         self.street_lamp((10.0, -15.6), flip=True)
         self.light_fixture((1.5, -2.5), "stairwell", rot=math.pi / 2, z=STREET + 2.6)
-        plane("poster_stair_a", 0.5, 0.7, (sx_ := 0.62, -3.0, 2.6), sign_mat("poster_02", "signs/poster_02.png"), rot=(math.pi / 2, 0, -math.pi / 2), coll=self.c_props)
-        plane("poster_stair_b", 0.5, 0.7, (0.62, -1.4, 1.5), sign_mat("poster_04", "signs/poster_04.png"), rot=(math.pi / 2, 0, -math.pi / 2), coll=self.c_props)
+        plane("poster_stair_a", 0.5, 0.7, (sx_ := 0.62, -3.0, 2.6), sign_mat("poster_02", "signs/poster_02.png"), rot=(math.pi / 2, 0, math.pi / 2), coll=self.c_props)
+        plane("poster_stair_b", 0.5, 0.7, (0.62, -1.4, 1.5), sign_mat("poster_04", "signs/poster_04.png"), rot=(math.pi / 2, 0, math.pi / 2), coll=self.c_props)
         plane("rates_stair", 0.42, 0.59, (2.38, -2.2, 2.2), sign_mat("rates", "signs/rates.png"), rot=(math.pi / 2, 0, math.pi / 2), coll=self.c_props)
 
     # ------------------------------------------------------------ helpers
@@ -675,20 +674,20 @@ class Level:
         gt("toilet_paper", (0.87, 15.6, 0.85), "휴지걸이")
         gt("drink_fridge", (7.5, 0.6, 1.2), "음료 냉장고")
         gt("kitchen", (14.6, 1.6, 0.0), "주방", "destination")
-        gt("cooking_manual", (13.3, Y_FRONT - 0.1, 1.7), "조리 매뉴얼")
+        gt("cooking_manual", (13.85, Y_FRONT - 0.1, 1.7), "조리 매뉴얼")
         gt("pot_storage", (14.2, 0.3, 1.2), "냄비 보관대")
-        gt("sink", (13.25, Y_FRONT - 0.5, 0.95), "싱크대")
+        gt("sink", (13.85, Y_FRONT - 0.5, 0.95), "싱크대")
         gt("ramen_shelf", (14.4, 0.3, 0.7), "라면 선반")
         gt("soup", (14.9, 0.4, 0.65), "라면 스프")
         gt("egg_tray", (15.55, 0.3, 0.7), "계란 보관함")
-        gt("induction", (15.55, Y_FRONT - 0.45, 0.95), "인덕션")
-        gt("ramen_cooker", (14.5, Y_FRONT - 0.45, 1.0), "라면 조리기")
+        gt("induction", (16.15, Y_FRONT - 0.45, 0.95), "인덕션")
+        gt("ramen_cooker", (15.1, Y_FRONT - 0.45, 1.0), "라면 조리기")
         gt("tray", (15.95, 1.5, 0.92), "쟁반")
         gt("fridge", (12.9, 2.85, 1.2), "냉장고")
         gt("freezer", (17.6, 0.95, 1.2), "냉동고")
         gt("fryer", (17.7, 1.95, 1.1), "튀김기")
         gt("microwave", (17.7, 2.6, 1.0), "전자레인지")
-        gt("coffee_machine", (12.8, 1.6, 1.1), "커피머신")
+        gt("coffee_machine", (12.8, 1.72, 1.1), "커피머신")
         gt("pan", (15.25, 0.3, 1.12), "프라이팬")
         gt("bowl_shelf", (16.1, 0.3, 0.7), "그릇")
         gt("plate_shelf", (15.4, 0.3, 1.12), "접시")
@@ -697,7 +696,7 @@ class Level:
         gt("noodle_shelf", (14.4, 0.3, 1.1), "라면 선반")
         gt("sauce_shelf", (14.9, 0.42, 0.25), "소스 선반")
         gt("trash_kitchen", (17.6, 0.35, 0.6), "음식물 쓰레기통")
-        gt("ice_maker", (12.8, 2.05, 0.9), "제빙기")
+        gt("ice_maker", (12.83, 2.13, 0.9), "제빙기")
         gt("smoking_room", (1.0, cy := (Y_HALL_N + Y_COR0) / 2 - 0.5, 0.0), "흡연실", "destination")
         gt("corridor", (9.0, 12.9, 0.0), "후면 복도", "destination")
         gt("toilet", (4.9, 13.2, 0.0), "화장실", "destination")
@@ -743,7 +742,7 @@ class Level:
         se("street_traffic", (6.0, -12.0, STREET + 1.0), "traffic")
         se("stair_rain", (1.5, -4.8, STREET + 0.5), "rain_muffled")
         se("distribution_board", (7.4, 15.8, 1.2), "electric_hum")
-        se("kitchen_hood", (15.2, Y_FRONT - 0.4, 2.0), "hood_fan")
+        se("kitchen_hood", (15.8, Y_FRONT - 0.4, 2.0), "hood_fan")
 
     # ------------------------------------------------------------ finalize
     def finalize(self):

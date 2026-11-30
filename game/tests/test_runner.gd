@@ -45,6 +45,7 @@ func _ready() -> void:
 		return
 	if "--only-phase10" in OS.get_cmdline_user_args():
 		await _test_phase10()
+		await _test_layout_fixes()
 		var f4 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f4.size()])
 		get_tree().quit(1 if f4.size() > 0 else 0)
@@ -78,6 +79,7 @@ func _ready() -> void:
 	await _test_nights()
 	await _test_phase9()
 	await _test_phase10()
+	await _test_layout_fixes()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -596,7 +598,7 @@ func _test_cooking() -> void:
 	var want := ["counter_pc", "pot_storage", "sink", "ramen_shelf", "soup", "egg_tray", "induction", "bowl_shelf", "tray", "seat_12", "counter"]
 	check("guide: order pointer chain 주문→냄비→싱크대→라면→스프→계란→인덕션→그릇→쟁반→좌석→카운터", seq == want, ", ".join(seq))
 	check("deliver: correct dish accepted", r["ok"] and OM.open_for_seat(12).is_empty() and OM.revenue == 4000, r["line"])
-	check("deliver: dish left on the desk", bowl.item.get_parent() == bowl.home_parent and bowl.item.global_position.distance_to(CK.deliveries[12].desk_top) < 0.4)
+	check("deliver: dish left on the desk (a free spot, not on the keyboard)", bowl.item.get_parent() == bowl.home_parent and bowl.item.global_position.distance_to(CK.deliveries[12].desk_top) < 0.7 and absf(bowl.item.global_position.y - CK.deliveries[12].desk_top.y) < 0.02 and CK.deliveries[12].last_clean, str(bowl.item.global_position))
 	CK.empty_use(_st("induction"))
 	await _secs(8.5)
 	check("cook: sound stops when the burner is off and pot cools", not pv.is_sound_playing(), "heat %.2f" % pv.heat)
@@ -1598,3 +1600,104 @@ func _test_phase10() -> void:
 	var cf := ConfigFile.new()
 	cf.load(Settings.PATH)
 	check("settings: graphics / display options are saved", cf.has_section_key("game", "graphics_quality") and cf.has_section_key("game", "fullscreen") and cf.has_section_key("game", "vsync"))
+
+
+# ------------------------------------------------------------------ playtest fixes (overlaps, wheel)
+func _aabb_of(n: String) -> AABB:
+	var nd := level.scene.find_child(n, true, false) as Node3D
+	return DeliveryPoint.world_aabb(nd) if nd else AABB()
+
+
+func _test_layout_fixes() -> void:
+	# kitchen: nothing stands inside anything else, the cooking manual is in view
+	var names := ["fridge_01", "sink_unit_01", "ice_maker_01", "coffee_machine_01", "cooking_manual_01", "drink_manual_01",
+		"freezer_01", "microwave_01", "deep_fryer_01", "ramen_cooker_01", "induction_01", "steel_shelf_01", "steel_shelf_b", "prep_table_01"]
+	var bad: Array = []
+	for i in names.size():
+		for j in range(i + 1, names.size()):
+			var a := _aabb_of(names[i]).grow(-0.012)
+			var c := _aabb_of(names[j]).grow(-0.012)
+			if a.intersects(c):
+				bad.append("%s×%s" % [names[i], names[j]])
+	check("layout: kitchen fixtures don't overlap (fridge / sink / manual …)", bad.is_empty(), str(bad))
+	var man := _aabb_of("cooking_manual_01")
+	var fr := _aabb_of("fridge_01")
+	check("layout: the cooking manual is not behind the fridge", man.position.x > fr.end.x + 0.05)
+	var kd: Door = level.doors["door_kitchen"]
+	kd.set_open(true, true)
+	await _frames(2)
+	var leaf := DeliveryPoint.world_aabb(kd.leaf).grow(-0.01)
+	check("layout: the open kitchen door clears the coffee counter and ice maker",
+		not leaf.intersects(_aabb_of("coffee_machine_01")) and not leaf.intersects(_aabb_of("ice_maker_01")))
+	# seat desks: a ramen set (the real bowl / plate models, biggest first, as OrderManager does)
+	# and the leftover trash never land on the keyboard, mouse, headset or monitor
+	var overl := 0
+	var outside := 0
+	var trash_n := 0
+	var unclean := 0
+	var made: Array = []
+	var dishes: Array = []
+	for n in ["plate_0", "bowl_0", "bowl_1"]:
+		for q in level.pickables:
+			if String(q.item.name) == n:
+				dishes.append(q.item)
+	var homes: Array = dishes.map(func(d): return d.global_position)
+	for seat in [1, 5, 12, 19, 26, 27, 33, 40]:
+		var dp: DeliveryPoint = level.cooking.deliveries[seat]
+		dp.placed.clear()
+		for d in dishes:
+			d.global_position = dp.free_spot(d, level.scene)
+			if not dp.last_clean:
+				unclean += 1
+		for k in 5:
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.1, 0.06, 0.08)
+			mi.mesh = bm
+			level.scene.add_child(mi)
+			made.append(mi)
+			mi.global_position = dp.desk_top + Vector3(0, 0.04, 0)
+			var at := dp.free_spot(mi, level.scene)
+			if not dp.last_clean:
+				dp.placed.erase(mi)          # trash: only what fits (as ServiceSystem does)
+				mi.visible = false
+				continue
+			trash_n += 1
+			mi.global_position = at + Vector3(0, 0.04, 0)
+		for m in dp.placed:
+			var r := DeliveryPoint.xz_rect(m)
+			for bl in dp._blockers:
+				if r.grow(-0.004).intersects(bl):
+					overl += 1
+			if not dp._desk.grow(0.031).encloses(r):
+				outside += 1
+		for a in dp.placed.size():
+			for c in range(a + 1, dp.placed.size()):
+				if DeliveryPoint.xz_rect(dp.placed[a]).grow(-0.004).intersects(DeliveryPoint.xz_rect(dp.placed[c])):
+					overl += 1
+		dp.placed.clear()
+	for i in dishes.size():
+		dishes[i].global_position = homes[i]
+	for m in made:
+		m.queue_free()
+	check("desk: a ramen set (bowl·bowl·plate) + leftover trash on 8 desks — nothing on a device or on each other, all on the desk",
+		overl == 0 and outside == 0 and unclean == 0 and trash_n >= 8, "%d overlaps, %d off-desk, %d unclean dishes, %d trash" % [overl, outside, unclean, trash_n])
+	# counter program: one wheel notch = 32 px
+	var pg: CounterProgram = main.hud.program
+	for i in 14:
+		main.orders.create(1 + i % 7, "egg_ramen")
+	pg.open()
+	pg.show_tab("orders")
+	await _frames(3)
+	var sc: ScrollContainer = pg._order_list.get_parent()
+	sc.scroll_vertical = 0
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	ev.pressed = true
+	ev.factor = 1.0
+	sc._gui_input(ev)
+	await _frames(1)
+	check("program: mouse wheel scrolls the lists 32 px per notch (was 1/8 page)", sc is SlowScroll and sc.scroll_vertical == 32, str(sc.scroll_vertical))
+	pg.close()
+	main.orders.orders.clear()
+	GM.clear()

@@ -1,0 +1,346 @@
+{
+ "pairs": [
+  {
+   "a": "distribution_board_01",
+   "b": "wire_elec_b",
+   "depth_m": 0.096,
+   "at": [
+    7.49,
+    15.8,
+    0.87
+   ]
+  },
+  {
+   "a": "lamp_pole",
+   "b": "lamp_arm",
+   "depth_m": 0.04,
+   "at": [
+    -4.0,
+    -6.65,
+    7.9
+   ]
+  },
+  {
+   "a": "lamp_pole.001",
+   "b": "lamp_arm.001",
+   "depth_m": 0.04,
+   "at": [
+    10.0,
+    -15.95,
+    7.9
+   ]
+  },
+  {
+   "a": "cardboard_box_08",
+   "b": "cardboard_box_07",
+   "depth_m": 0.021,
+   "at": [
+    12.67,
+    14.15,
+    0.17
+   ]
+  },
+  {
+   "a": "cardboard_box_09",
+   "b": "steel_shelf_storage",
+   "depth_m": 0.017,
+   "at": [
+    13.2,
+    14.69,
+    0.54
+   ]
+  },
+  {
+   "a": "desk_26",
+   "b": "partition_27_w",
+   "depth_m": 0.016,
+   "at": [
+    10.95,
+    7.1,
+    0.62
+   ]
+  },
+  {
+   "a": "partition_front_36",
+   "b": "desk_36",
+   "depth_m": 0.015,
+   "at": [
+    10.65,
+    5.42,
+    0.62
+   ]
+  },
+  {
+   "a": "partition_front_37",
+   "b": "desk_37",
+   "depth_m": 0.015,
+   "at": [
+    11.85,
+    5.42,
+    0.62
+   ]
+  },
+  {
+   "a": "partition_front_38",
+   "b": "desk_38",
+   "depth_m": 0.015,
+   "at": [
+    13.05,
+    5.42,
+    0.62
+   ]
+  },
+  {
+   "a": "toilet_stall_0",
+   "b": "toilet_paper_holder_01",
+   "depth_m": 0.014,
+   "at": [
+    0.66,
+    15.34,
+    0.94
+   ]
+  },
+  {
+   "a": "toilet_stall_1",
+   "b": "toilet_paper_holder_02",
+   "depth_m": 0.014,
+   "at": [
+    1.62,
+    15.34,
+    0.94
+   ]
+  },
+  {
+   "a": "toilet_stall_2",
+   "b": "toilet_paper_holder_03",
+   "depth_m": 0.014,
+   "at": [
+    2.57,
+    15.34,
+    0.94
+   ]
+  },
+  {
+   "a": "cardboard_box_02",
+   "b": "cardboard_box_03",
+   "depth_m": 0.012,
+   "at": [
+    10.23,
+    15.65,
+    0.29
+   ]
+  }
+ ],
+ "walls": [
+  {
+   "prop": "shutter_n0",
+   "wall": "facade_0",
+   "depth_m": 0.16
+  },
+  {
+   "prop": "shutter_n1",
+   "wall": "facade_2",
+   "depth_m": 0.16
+  },
+  {
+   "prop": "shutter_n2",
+   "wall": "facade_2",
+   "depth_m": 0.16
+  },
+  {
+   "prop": "shutter_n3",
+   "wall": "facade_2",
+   "depth_m": 0.16
+  },
+  {
+   "prop": "shutter_n4",
+   "wall": "facade_2",
+   "depth_m": 0.16
+  },
+  {
+   "prop": "shutter_n5",
+   "wall": "facade_2",
+   "depth_m": 0.16
+  },
+  {
+   "prop": "shutter_s0",
+   "wall": "opp_facade_0",
+   "depth_m": 0.15
+  },
+  {
+   "prop": "shutter_s1",
+   "wall": "opp_facade_0",
+   "depth_m": 0.15
+  },
+  {
+   "prop": "shutter_s2",
+   "wall": "opp_facade_0",
+   "depth_m": 0.15
+  },
+  {
+   "prop": "shutter_s3",
+   "wall": "opp_facade_0",
+   "depth_m": 0.15
+  },
+  {
+   "prop": "shutter_s4",
+   "wall": "opp_facade_0",
+   "depth_m": 0.15
+  },
+  {
+   "prop": "shutter_s5",
+   "wall": "opp_facade_0",
+   "depth_m": 0.15
+  },
+  {
+   "prop": "shutter_s6",
+   "wall": "opp_facade_0",
+   "depth_m": 0.15
+  },
+  {
+   "prop": "lamp_arm.001",
+   "wall": "opp_facade_0",
+   "depth_m": 0.1
+  },
+  {
+   "prop": "wire_elec_b",
+   "wall": "floor_back",
+   "depth_m": 0.092
+  },
+  {
+   "prop": "exit_sign_corridor",
+   "wall": "cor_s_1",
+   "depth_m": 0.06
+  },
+  {
+   "prop": "toilet_01",
+   "wall": "ext_n_toilet_0",
+   "depth_m": 0.056
+  },
+  {
+   "prop": "toilet_02",
+   "wall": "ext_n_toilet_0",
+   "depth_m": 0.056
+  },
+  {
+   "prop": "toilet_03",
+   "wall": "ext_n_toilet_0",
+   "depth_m": 0.056
+  },
+  {
+   "prop": "pc_sign_lightbox_01",
+   "wall": "facade_2",
+   "depth_m": 0.05
+  },
+  {
+   "prop": "exit_sign_01",
+   "wall": "vest_e_1",
+   "depth_m": 0.045
+  },
+  {
+   "prop": "distribution_board_01",
+   "wall": "ext_n_back_0",
+   "depth_m": 0.042
+  },
+  {
+   "prop": "distribution_board_b",
+   "wall": "ext_n_back_0",
+   "depth_m": 0.042
+  },
+  {
+   "prop": "exit_sign_hidden",
+   "wall": "ext_n_back_0",
+   "depth_m": 0.04
+  },
+  {
+   "prop": "lamp_arm",
+   "wall": "lamp_pole",
+   "depth_m": 0.035
+  },
+  {
+   "prop": "lamp_arm.001",
+   "wall": "lamp_pole_1",
+   "depth_m": 0.035
+  },
+  {
+   "prop": "door_entrance",
+   "wall": "vest_e_0",
+   "depth_m": 0.031
+  },
+  {
+   "prop": "lamp_pole",
+   "wall": "lamp_pole",
+   "depth_m": 0.027
+  },
+  {
+   "prop": "lamp_pole.001",
+   "wall": "lamp_pole_1",
+   "depth_m": 0.027
+  },
+  {
+   "prop": "door_electric",
+   "wall": "rooms_s_2",
+   "depth_m": 0.026
+  },
+  {
+   "prop": "step_ladder_01",
+   "wall": "floor_back",
+   "depth_m": 0.026
+  },
+  {
+   "prop": "door_storage",
+   "wall": "rooms_s_4",
+   "depth_m": 0.026
+  },
+  {
+   "prop": "door_smoking",
+   "wall": "smk_mullion_0_45",
+   "depth_m": 0.025
+  },
+  {
+   "prop": "cooking_manual_01",
+   "wall": "kit_n_0",
+   "depth_m": 0.02
+  },
+  {
+   "prop": "cooking_manual_all_01",
+   "wall": "kit_n_0",
+   "depth_m": 0.02
+  },
+  {
+   "prop": "door_smoking",
+   "wall": "smk_s_low_0",
+   "depth_m": 0.02
+  },
+  {
+   "prop": "drink_manual_01",
+   "wall": "kit_w_2",
+   "depth_m": 0.015
+  },
+  {
+   "prop": "ice_maker_01",
+   "wall": "kit_w_2",
+   "depth_m": 0.015
+  },
+  {
+   "prop": "frying_pan_01",
+   "wall": "ext_s_1",
+   "depth_m": 0.014
+  },
+  {
+   "prop": "toilet_paper_holder_01",
+   "wall": "stall_side_0",
+   "depth_m": 0.014
+  },
+  {
+   "prop": "toilet_paper_holder_02",
+   "wall": "stall_side_1",
+   "depth_m": 0.014
+  },
+  {
+   "prop": "toilet_paper_holder_03",
+   "wall": "stall_side_2",
+   "depth_m": 0.014
+  }
+ ]
+}

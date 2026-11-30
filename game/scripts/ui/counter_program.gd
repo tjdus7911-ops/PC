@@ -305,7 +305,7 @@ func _build_list_page(title: String, which: String) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	v.add_child(_label(title, 20))
-	var sc := ScrollContainer.new()
+	var sc := SlowScroll.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -331,7 +331,7 @@ func _build_chat() -> Control:
 	h.add_child(left)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_chat_scroll = ScrollContainer.new()
+	_chat_scroll = SlowScroll.new()
 	_chat_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_chat_log = VBoxContainer.new()
 	_chat_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
