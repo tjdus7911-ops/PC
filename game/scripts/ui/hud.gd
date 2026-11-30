@@ -24,7 +24,7 @@ var _key_hint: Label
 var _dlg: PanelContainer
 var _dlg_name: Label
 var _dlg_text: Label
-var _dlg_choices: VBoxContainer
+var _dlg_choices: GridContainer
 var _toasts: VBoxContainer
 var _notebook: PanelContainer
 var _notebook_list: VBoxContainer
@@ -191,8 +191,14 @@ func flash_hint(text: String) -> void:
 func _build_dialogue(root: Control) -> void:
 	_dlg = PanelContainer.new()
 	_dlg.add_theme_stylebox_override("panel", _panel_style(0.78))
+	# bottom-centre, 40 px above the screen edge; a long list of choices grows the box UPWARD
 	_dlg.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_dlg.position = Vector2(-430, -210)
+	_dlg.offset_left = -430
+	_dlg.offset_right = 430
+	_dlg.offset_bottom = -40
+	_dlg.offset_top = -190
+	_dlg.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_dlg.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_dlg.custom_minimum_size = Vector2(860, 150)
 	var v := VBoxContainer.new()
 	_dlg.add_child(v)
@@ -202,7 +208,9 @@ func _build_dialogue(root: Control) -> void:
 	_dlg_text = Label.new()
 	_dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dlg_text.add_theme_font_size_override("font_size", 20)
-	_dlg_choices = VBoxContainer.new()
+	_dlg_choices = GridContainer.new()       # 1 column for a few answers, 2–3 for long lists
+	_dlg_choices.add_theme_constant_override("h_separation", 10)
+	_dlg_choices.add_theme_constant_override("v_separation", 6)
 	v.add_child(_dlg_name); v.add_child(_dlg_text); v.add_child(_dlg_choices)
 	_dlg.visible = false
 	root.add_child(_dlg)
@@ -223,15 +231,29 @@ func show_dialogue(speaker: String, text: String, choices: Array = [], cancellab
 	_dlg_name.text = Loc.t(speaker)
 	_dlg_text.text = Loc.t(text)
 	for c in _dlg_choices.get_children():
+		_dlg_choices.remove_child(c)
 		c.queue_free()
 	var labels: Array = choices if not choices.is_empty() else ["(계속)"]
+	_dlg_choices.columns = 1 if labels.size() <= 4 else (2 if labels.size() <= 8 else 3)
 	for i in labels.size():
 		var b := Button.new()
 		b.text = Loc.t(labels[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.pressed.connect(_on_choice.bind(i))
 		_dlg_choices.add_child(b)
+	_fit_dialogue()
+	_fit_dialogue.call_deferred()           # again once the new buttons know their size
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Keep the box's bottom 40 px above the screen edge and its height = what it holds (a long
+## list of choices grows it upward, a one-line answer shrinks it back).
+func _fit_dialogue() -> void:
+	var h := maxf(150.0, _dlg.get_combined_minimum_size().y)
+	_dlg.offset_bottom = -40.0
+	_dlg.offset_top = -40.0 - h
 
 
 func close_dialogue() -> void:

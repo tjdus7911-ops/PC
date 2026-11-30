@@ -52,6 +52,7 @@ func _ready() -> void:
 	if "--only-fix12" in OS.get_cmdline_user_args():
 		await _test_reboot_aim()
 		await _test_kimchi_rice_aim()
+		await _test_source_menu()
 		var f10 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f10.size()])
 		get_tree().quit(1 if f10.size() > 0 else 0)
@@ -133,6 +134,7 @@ func _ready() -> void:
 	await _test_oil()
 	await _test_reboot_aim()
 	await _test_kimchi_rice_aim()
+	await _test_source_menu()
 	await _test_day1_play()             # last: builds a fresh world with the real DAY 1 quest
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
@@ -2552,7 +2554,7 @@ func _guide_matches(expect: String) -> bool:
 
 
 func _click_choice(i := 0) -> void:
-	var box: VBoxContainer = main.hud._dlg_choices
+	var box: Container = main.hud._dlg_choices
 	var btns := box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
 	if i < btns.size():
 		(btns[i] as Button).pressed.emit()
@@ -2910,3 +2912,32 @@ func _aim_press(it: Interactable) -> String:
 	_key("interact")
 	await _frames(2)
 	return f
+
+
+# ------------------------------------------------------------------ v0.11.3: fridge / freezer lists fit on screen
+func _test_source_menu() -> void:
+	_empty_hands()
+	var hud: HUD = main.hud
+	var vr := hud.get_viewport().get_visible_rect()
+	var res := []
+	for gid in ["fridge", "freezer", "drink_fridge"]:
+		var st := _st(gid)
+		if st == null:
+			continue
+		CK.empty_use(st)
+		await _frames(4)
+		var btns: Array = hud._dlg_choices.get_children()
+		var inside := btns.all(func(bt): return vr.encloses((bt as Control).get_global_rect()))
+		var panel_ok := vr.encloses(hud._dlg.get_global_rect())
+		res.append([gid, btns.size(), inside and panel_ok, str(hud._dlg.get_global_rect())])
+		if hud.is_dialogue_open():
+			(btns[btns.size() - 1] as Button).pressed.emit()      # 닫기
+			await _frames(3)
+	check("source menus: 냉장고 (8) / 냉동고 / 음료 냉장고 — every choice fully on screen", res.all(func(r): return r[2]) and res.size() >= 2, str(res) + " view " + str(vr))
+	# a short dialogue afterwards is small again and sits at the bottom
+	hud.show_dialogue("테스트", "짧은 대사", ["네."])
+	await _frames(3)
+	var r := hud._dlg.get_global_rect()
+	check("dialogue: after a long list a 1-answer line shrinks back (bottom 40 px above the edge)", r.size.y < 220 and absf(r.end.y - (vr.end.y - 40)) < 2.0, str(r))
+	hud._on_choice(0)
+	await _frames(2)
