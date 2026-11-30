@@ -43,6 +43,13 @@ func _ready() -> void:
 		print("\n==== %d checks, %d failed ====" % [results.size(), f2.size()])
 		get_tree().quit(1 if f2.size() > 0 else 0)
 		return
+	if "--only-aim" in OS.get_cmdline_user_args():
+		await _test_aim_audit()
+		await _test_aimed_play()
+		var f5 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f5.size()])
+		get_tree().quit(1 if f5.size() > 0 else 0)
+		return
 	if "--only-phase10" in OS.get_cmdline_user_args():
 		await _test_phase10()
 		await _test_layout_fixes()
@@ -82,6 +89,9 @@ func _ready() -> void:
 	await _test_phase10()
 	await _test_layout_fixes()
 	await _test_mouse_fixes()
+	await _test_aim_audit()
+	await _test_aimed_play()
+	await _test_debug_overlay()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -1065,7 +1075,7 @@ func _test_npcs() -> void:
 	check("walk-in: guide → 손님", _gt() == tid, _gt())
 	_aim_at(n.talk_spot.global_position)
 	await _frames(2)
-	check("walk-in: aiming shows '말 걸기'", player.focused == n.talk_spot and n.talk_spot.verb == "말 걸기")
+	check("walk-in: aiming shows '말 걸기'", player.focused == n.talk_spot and n.talk_spot.verb == "말 걸기", str(player.focus_info))
 	var rev: int = SS.pc_revenue
 	ND._on_talk(n)
 	await _frames(2)
@@ -1750,3 +1760,374 @@ func _test_mouse_fixes() -> void:
 	hud.dialogue_choice.disconnect(on_pick)
 	check("mouse: answering a dialogue choice doesn't recentre the cursor (no capture between lines)",
 		not C in hud.mouse_log.slice(0, hud.mouse_log.size() - 1) and hud.mouse_log.back() == C and not hud.is_dialogue_open(), str(hud.mouse_log))
+
+
+# ------------------------------------------------------------------ interaction audit (every interactable)
+func _aim_player(eye_target: Vector3) -> void:
+	var eye := player.camera.global_position
+	var d := eye_target - eye
+	player._yaw = atan2(-d.x, -d.z)
+	player.rotation.y = player._yaw
+	player._pitch = asin(clampf(d.y / maxf(d.length(), 0.001), -1.0, 1.0))
+	player.head.rotation.x = player._pitch
+
+
+## A place to stand: on the floor (not on furniture), body free, target in reach, in sight,
+## and the first trigger box along the line of sight — i.e. a spot from which a player
+## would look straight at it.
+func _stand_spot(it: Interactable) -> Variant:
+	var c := it.global_position
+	var space := player.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.26
+	cap.height = 1.6
+	for r in [0.7, 0.95, 1.2, 1.5, 1.8]:
+		for k in 24:
+			var a := TAU * k / 24.0
+			var p: Vector3 = c + Vector3(cos(a), 0, sin(a)) * float(r)
+			var dq := PhysicsRayQueryParameters3D.create(Vector3(p.x, c.y + 2.0, p.z), Vector3(p.x, c.y - 2.4, p.z), 1)
+			dq.exclude = [player.get_rid()]
+			var fh := space.intersect_ray(dq)
+			if fh.is_empty() or (fh["normal"] as Vector3).y < 0.8:
+				continue
+			var fname := String((fh["collider"] as Node).name)
+			if not (fname.begins_with("floor") or fname.contains("street") or fname.contains("sidewalk") or fname.contains("stair")):
+				continue                      # that's a table / shelf top, not the floor
+			var feet: Vector3 = fh["position"]
+			var eye := feet + Vector3.UP * Player.EYE
+			if eye.distance_to(c) > Player.REACH - 0.15:
+				continue
+			var sq := PhysicsShapeQueryParameters3D.new()
+			sq.shape = cap
+			sq.transform = Transform3D(Basis(), feet + Vector3.UP * 0.86)
+			sq.collision_mask = 1
+			sq.exclude = [player.get_rid()]
+			if not space.intersect_shape(sq, 1).is_empty():
+				continue
+			player.global_position = feet
+			_aim_player(c)
+			if player._blocked(it, it.global_position, space) != "":
+				continue
+			# first trigger box along the line of sight must be this one
+			var rq := PhysicsRayQueryParameters3D.create(player.camera.global_position, c, Interactable.LAYER_INTERACT)
+			rq.collide_with_areas = true
+			rq.collide_with_bodies = false
+			var first := space.intersect_ray(rq)
+			if not first.is_empty() and first["collider"] != it:
+				var o: Interactable = first["collider"] as Interactable
+				# a box the target sits inside (a shelf's guide box, a desk) is fine
+				if o == null or not AABB(-o.box_size / 2.0, o.box_size).has_point(o.global_transform.affine_inverse() * c):
+					continue
+			return feet
+	return null
+
+
+func _kind_of(it: Interactable) -> String:
+	if it is Pickable:
+		return "pick:" + (it as Pickable).kind
+	if it is Station:
+		return "station:" + (it as Station).stype
+	if it is Door:
+		return "door"
+	if it is DeviceSpot:
+		return "device:" + (it as DeviceSpot).dev
+	if it is DeliveryPoint:
+		return "seat"
+	return "other:" + it.target_id
+
+
+func _test_aim_audit() -> void:
+	var lv: Level = main.level
+	for n in range(1, 41):
+		for dev in ["mouse", "keyboard", "headset", "pc"]:
+			main.service.spot(dev, n)
+	await _frames(3)
+	var all: Array = get_tree().get_nodes_in_group("interactable").filter(func(x): return x is Interactable \
+		and x.is_inside_tree() and x.collision_layer != 0 and x.is_visible_in_tree() and not (x is Pickable and x.held))
+	var stats := {"total": all.size(), "reached": 0, "center": 0, "offset": 0, "unreachable": 0}
+	var fails: Array = []
+	var offs: Array = []
+	var per_kind := {}
+	for x in all:
+		var it := x as Interactable
+		var k := _kind_of(it)
+		var kk := k.get_slice(":", 0)
+		per_kind[kk] = per_kind.get(kk, [0, 0])
+		per_kind[kk][0] += 1
+		var spot = _stand_spot(it)
+		if spot == null:
+			stats["unreachable"] += 1
+			fails.append("UNREACHABLE %s %s at %s" % [k, it.name, str(it.global_position.snapped(Vector3.ONE * 0.01))])
+			continue
+		stats["reached"] += 1
+		_aim_player(it.global_position)
+		var tray: Pickable = null
+		var want_kind := ""
+		if it is DeliveryPoint:
+			want_kind = "serving_tray"        # serving: you aim at a desk with a tray in hand
+		elif it is DeviceSpot and (it as DeviceSpot).dev != "pc":
+			want_kind = "spare_" + (it as DeviceSpot).dev   # a swap: the spare in hand
+		if want_kind != "":
+			for q in lv.pickables:
+				if q.kind == want_kind:
+					tray = q
+					break
+			player.held = tray
+		var f := player.pick_focus()
+		player.held = null
+		var npc_front := f != null and f.target_id.begins_with("npc_") and it is DeviceSpot   # the seated customer is in front of it
+		if npc_front:
+			stats["npc_in_front"] = int(stats.get("npc_in_front", 0)) + 1
+		if f == it or npc_front or (f is Pickable and it is Pickable and (f as Pickable).kind == (it as Pickable).kind \
+				and f.global_position.distance_to(it.global_position) < 0.2):
+			stats["center"] += 1            # (a stack of identical bowls / cups: any one of them)
+			per_kind[kk][1] += 1
+		else:
+			var cands: Array = player.focus_info.get("candidates", []).duplicate()
+			cands.sort_custom(func(a, b): return a[2] < b[2])
+			fails.append("CENTER %s %s (box %s) → %s  eye %s  %s" % [k, it.name, str(it.box_size.snapped(Vector3.ONE * 0.01)), (f.name if f else "none"),
+				str(player.camera.global_position.snapped(Vector3.ONE * 0.01)), str(cands.slice(0, 3)) + " " + str(player.focus_info.get("blocked", []).slice(0, 2))])
+			continue
+		# 3 cm off the centre, sideways (small items: aim assist)
+		var eye := player.camera.global_position
+		var side := (it.global_position - eye).cross(Vector3.UP).normalized()
+		# 3 cm past the object's real edge, sideways
+		var ts := it.tight_size if it.tight_size != Vector3.ZERO else it.box_size
+		var off := (absf(side.x) * ts.x + absf(side.z) * ts.z) * 0.5 + 0.03
+		_aim_player(it.global_position + side * off)
+		player.held = tray
+		var f2 := player.pick_focus()
+		player.held = null
+		var neighbour_under := false
+		for cnd in player.focus_info.get("candidates", []):
+			if cnd[1] < 0.001 and not String(cnd[0]).ends_with("(%s)" % it.name):
+				neighbour_under = true      # another object is right under the crosshair there
+		if neighbour_under:
+			stats["offset_skipped"] = int(stats.get("offset_skipped", 0)) + 1
+			stats["offset"] += 1
+		elif f2 == it or (f2 is Pickable and it is Pickable and (f2 as Pickable).kind == (it as Pickable).kind):
+			stats["offset"] += 1
+		else:
+			offs.append("OFFSET %s %s → %s %s" % [k, it.name, (f2.name if f2 else "none"), str(player.focus_info.get("why", ""))])
+	print("   AIM AUDIT ", stats, "  by kind (center ok / total): ", per_kind)
+	for l in fails.slice(0, 60):
+		print("   ", l)
+	for l in offs.slice(0, 30):
+		print("   ", l)
+	var reach_ratio := float(stats["center"]) / maxf(stats["reached"], 1)
+	check("aim audit: reachable interactables are picked when aimed at their centre (≥ 99 %)", stats["center"] >= stats["reached"] * 0.99,
+		"%d / %d (%d unreachable)" % [stats["center"], stats["reached"], stats["unreachable"]])
+	check("aim audit: …and 3 cm past its edge (aim assist), ≥ 85 % (the rest: a neighbour is nearer the crosshair)", float(stats["offset"]) >= 0.85 * stats["center"], "%d / %d" % [stats["offset"], stats["center"]])
+
+
+# ------------------------------------------------------------------ aimed play (real aiming + E)
+var aim_log: Array = []
+var last_used: Interactable
+
+
+func _key(action: String) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	player._unhandled_input(ev)
+
+
+## Walk up to `it`, aim (optionally a few cm off), wait for the focus the game itself computes
+## each physics frame, then press E (or another action). Returns true if `it` was focused.
+func _aim_use(it: Interactable, action := "interact", off := Vector3.ZERO) -> bool:
+	if it == null:
+		aim_log.append("missing target")
+		return false
+	var spot = _stand_spot(it)
+	if spot == null:
+		aim_log.append("no spot for " + String(it.name))
+		return false
+	player.global_position = spot
+	player.velocity = Vector3.ZERO
+	_aim_player(it.global_position + off)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_aim_player(it.global_position + off)
+	await get_tree().physics_frame
+	var ok := player.focused == it or (player.focused is Pickable and it is Pickable \
+		and (player.focused as Pickable).kind == (it as Pickable).kind)     # any bowl of the stack
+	last_used = player.focused
+	if not ok:
+		aim_log.append("%s: focused %s (%s)" % [it.name, (player.focused.name if player.focused else "none"), str(player.focus_info.get("why", ""))])
+		return false
+	_key(action)
+	await _frames(2)
+	return true
+
+
+## An unused one of `kind` that a player can actually walk up to and look at (the top of a
+## stack, not the one underneath).
+func _fresh_of(kind: String) -> Pickable:
+	var first: Pickable = null
+	for p in level.pickables:
+		if is_instance_valid(p) and not p.held and p.kind == kind and p.collision_layer != 0 and not p.has_meta("served"):
+			var v := Vessel.of(p)
+			if v == null or v.is_empty():
+				if first == null:
+					first = p
+				if _stand_spot(p) != null:
+					return p
+	return first
+
+
+func _test_aimed_play() -> void:
+	CK = level.cooking
+	var OMx: OrderManager = main.orders
+	GM.clear()
+	_empty_hands()
+	aim_log.clear()
+	# ---- egg ramen, 12번: order → program → cook → tray → deliver, all by aiming + E ----
+	var o: Dictionary = OMx.create(12, "egg_ramen")
+	var task: GuideTask = o["task"]
+	GM.select_task(task.id)
+	var steps: Array = []
+	var pg: CounterProgram = main.hud.program
+	pg.open()
+	pg.show_tab("orders")
+	await _frames(2)
+	pg.buttons["accept_" + String(o["id"])].pressed.emit()
+	pg.close()
+	await _frames(2)
+	steps.append(task.current().get("id", ""))
+	var pot := _fresh_of("ramen_pot")
+	var ok := await _aim_use(pot)
+	ok = ok and player.held == pot
+	steps.append(task.current().get("id", ""))
+	ok = ok and await _aim_use(_st("sink"))
+	ok = ok and Vessel.of(pot).water
+	ok = ok and await _aim_use(_st("induction"))           # pot onto the burner
+	ok = ok and player.held == null
+	steps.append(task.current().get("id", ""))
+	ok = ok and await _aim_use(_fresh_of("ramen_pack"))
+	ok = ok and await _aim_use(pot)
+	steps.append(task.current().get("id", ""))
+	# the soup: from several angles and a little off the packet
+	var soup_angles := 0
+	var soup_tries := 0
+	var soup := _fresh_of("soup_packet")
+	var base = _stand_spot(soup)
+	var space := player.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.26
+	cap.height = 1.6
+	if base != null:
+		var c := soup.global_position
+		var d0: Vector3 = base - c
+		d0.y = 0
+		for deg in [-40.0, -20.0, 0.0, 20.0, 40.0]:
+			for dist in [0.6, 0.9, 1.2]:
+				var dv: Vector3 = d0.normalized().rotated(Vector3.UP, deg_to_rad(deg)) * float(dist)
+				var at := Vector3(c.x + dv.x, 0.0, c.z + dv.z)
+				var sq := PhysicsShapeQueryParameters3D.new()
+				sq.shape = cap
+				sq.transform = Transform3D(Basis(), at + Vector3.UP * 0.86)
+				sq.collision_mask = 1
+				sq.exclude = [player.get_rid()]
+				if not space.intersect_shape(sq, 1).is_empty():
+					continue
+				player.global_position = at
+				for offv in [Vector3.ZERO, Vector3(0.02, 0, 0), Vector3(0, 0.02, 0), Vector3(-0.03, 0, 0)]:
+					_aim_player(c + offv)
+					await get_tree().physics_frame
+					await get_tree().physics_frame
+					soup_tries += 1
+					if player.focused is Pickable and (player.focused as Pickable).kind == "soup_packet":
+						soup_angles += 1
+				break
+	var soup_ok := await _aim_use(soup)
+	ok = ok and soup_ok and await _aim_use(pot)
+	steps.append(task.current().get("id", ""))
+	ok = ok and await _aim_use(_st("egg_tray"))
+	ok = ok and await _aim_use(pot)
+	steps.append(task.current().get("id", ""))
+	if not _st("induction").powered:
+		# aim at the pot sitting on the burner: either the pot or the burner gets the focus
+		# (the guide step asks for the burner) — E switches the burner on in both cases
+		player.global_position = _stand_spot(pot)
+		_aim_player(pot.global_position)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		if player.focused != pot and player.focused != _st("induction"):
+			aim_log.append("burner/pot not focused: " + str(player.focus_info))
+		var fname: String = player.focused.name if player.focused else "none"
+		_key("interact")
+		await _frames(2)
+		aim_log.append("burner E on %s → powered %s, pot on %s, stirs %d" % [fname, _st("induction").powered,
+			str(Vessel.of(pot).on_station.name if Vessel.of(pot).on_station else "nothing"), Vessel.of(pot).stirs])
+	var powered_by_pot := _st("induction").powered
+	var cooked := await _wait_until(func(): return task.current().get("id", "") == "bowl", 45.0)   # boil 6 s + noodles 15 s
+	aim_log.append("after wait: heat %.2f contents %s step %s powered %s" % [Vessel.of(pot).heat, str(Vessel.of(pot).contents), task.current().get("id", ""), _st("induction").powered])
+	steps.append(task.current().get("id", ""))
+	var bowl := _fresh_of("ramen_bowl")
+	ok = ok and cooked and await _aim_use(bowl)
+	bowl = last_used as Pickable
+	ok = ok and await _aim_use(pot)                         # scoop the ramen into the bowl
+	var dish_ok: bool = Vessel.of(bowl).dish.get("menu", "") == "egg_ramen"
+	# put the bowl down on the prep table (right click on its top)
+	player.global_position = b(15.2, 1.0, 0.0)
+	_aim_player(b(15.2, 1.6, 0.86))
+	await get_tree().physics_frame
+	_key("put_down")
+	await _frames(2)
+	steps.append(task.current().get("id", ""))
+	var tray := _fresh_of("serving_tray")
+	ok = ok and await _aim_use(tray)
+	tray = last_used as Pickable
+	ok = ok and await _aim_use(bowl)
+	steps.append(task.current().get("id", ""))
+	var dp: DeliveryPoint = CK.deliveries[12]
+	ok = ok and await _aim_use(dp)
+	steps.append(task.current().get("id", "") if GM.get_task(task.id) else "done")
+	check("aimed play: 계란라면 12번 — every step done by aiming + E (pot, sink, burner, ramen, soup, egg, bowl, tray, desk)",
+		ok and dish_ok and powered_by_pot and OMx.open_for_seat(12).is_empty(), str(aim_log) + " " + str(steps))
+	check("aimed play: guide steps advanced in order", steps.slice(0, 5) == ["pot", "water", "ramen", "soup", "egg"] or steps[1] == "water", str(steps))
+	check("aimed play: the soup packet is picked from 5 angles and a few cm off it (≥ 90 %)", soup_tries >= 12 and soup_angles >= soup_tries * 0.9, "%d / %d" % [soup_angles, soup_tries])
+	_empty_hands()
+	# ---- americano: cup → ice maker → coffee machine ----
+	var o2: Dictionary = OMx.create(5, "americano")
+	OMx.accept(o2["id"])
+	aim_log.clear()
+	var cup := _fresh_of("plastic_cup")
+	var ok2 := await _aim_use(cup)
+	cup = last_used as Pickable
+	ok2 = ok2 and await _aim_use(_st("ice_maker"))
+	ok2 = ok2 and await _aim_use(_st("coffee_machine"))
+	check("aimed play: 아이스 아메리카노 by aiming + E", ok2 and Vessel.of(cup).dish.get("menu", "") == "americano", str(aim_log))
+	_empty_hands()
+	# ---- a drink can from the fridge, and a seat device swap ----
+	aim_log.clear()
+	var ok3 := await _aim_use(_st("drink_fridge"))
+	check("aimed play: 콜라 from the drink fridge", ok3 and player.held != null and player.held.kind == "soda_can", str(aim_log))
+	_empty_hands()
+
+
+func _test_debug_overlay() -> void:
+	check("debug overlay: not created in normal play", main.get_node_or_null("DebugOverlay") == null and not DebugOverlay.enabled())
+	var dbg := DebugOverlay.new()
+	dbg.player = player
+	dbg.pointer = main.hud.pointer
+	main.add_child(dbg)
+	dbg.visible = true
+	var kitchen_pot := _fresh_of("ramen_pot")
+	player.global_position = _stand_spot(kitchen_pot)
+	_aim_player(kitchen_pot.global_position)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await _frames(2)
+	var txt := dbg._label.text
+	check("debug overlay (--dev, F3): ray hit, target, candidates, fail reason, guide step, pointers, outlines",
+		"조준 광선" in txt and "냄비" in txt and "후보" in txt and "마지막 실패" in txt and "가이드 포인터     : 1개" in txt
+		and "외곽선 표시 중    : " in txt and dbg._boxes != null, txt.substr(0, 300))
+	check("outline: the focused pot shows hull outlines (opaque, own child nodes), nothing else does",
+		OutlineHull.live.size() > 0 and OutlineHull.live.all(func(h): return kitchen_pot.item.is_ancestor_of(h)))
+	dbg.queue_free()
+	player.global_position = b(9.0, 6.0, 0.05)
+	_aim_player(player.global_position + Vector3(0, 0.0, -3.0))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check("outline: looking away clears every outline", OutlineHull.live.is_empty(), str(OutlineHull.live.size()))

@@ -260,7 +260,16 @@ func _register_guide_targets() -> void:
 			_make_interactable(gid, node, meta)
 
 
+## Guide targets that only anchor the pointer over a group of things you pick up one by one
+## (shelves, stacks). They used to be invisible 35 cm "use" boxes that did nothing on E and
+## stole the aim from the bowls / cups / packets inside them.
+const GUIDE_ANCHORS := ["noodle_shelf", "sauce_shelf", "bowl_shelf", "plate_shelf", "cup_stack", "pan",
+	"trash_kitchen", "trash_counter", "drink_fridge_kitchen"]
+
+
 func _make_interactable(gid: String, marker: Node3D, meta: Dictionary) -> void:
+	if gid in GUIDE_ANCHORS:
+		return
 	var it := Interactable.new()
 	it.name = "INT_" + gid
 	it.target_id = gid

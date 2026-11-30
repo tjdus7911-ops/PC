@@ -172,6 +172,10 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 			return "기름 두르기"
 		if tv0 and tv0.wants_stir():
 			return "볶기" if tv0.vtype == "pan" else "젓기"
+		var burner := _burner_under(tv0)
+		if burner:
+			# a pot sitting on the burner covers it: E works the burner, left click lifts the pot
+			return "전원 끄기" if burner.powered else "전원 켜기"
 		return ""
 	if target is DeliveryPoint:
 		return "배달하기" if hv and hv.vtype == "tray" else ""
@@ -201,7 +205,7 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 		return ""
 	var tv := Vessel.of(target)
 	if tv == null:
-		if hv and hv.vtype == "cup" and (target as Pickable).kind == "icetea_powder":
+		if hv and hv.vtype == "cup" and target is Pickable and (target as Pickable).kind == "icetea_powder":
 			return "분말 넣기"
 		return ""
 	if tv.vtype == "tray" and hv and hv.vtype in ["bowl", "plate", "cup", "can"] and not hv.is_empty():
@@ -248,7 +252,21 @@ func empty_use(target: Interactable) -> bool:
 			return v.add_oil()
 		if v.wants_stir():
 			return v.stir()
+		var burner := _burner_under(v)
+		if burner:
+			burner.set_power(not burner.powered)
+			return true
 	return false
+
+
+## The burner / ramen cooker a pot or pan is standing on (if any).
+func _burner_under(v: Vessel) -> Station:
+	if v == null or not (v.vtype in ["pot", "pan"]) or v.pickable == null or v.pickable.held:
+		return null
+	var st = v.on_station
+	if st is Station and is_instance_valid(st) and (st as Station).stype in ["burner", "cooker"]:
+		return st
+	return null
 
 
 func _hint_for(st: Station) -> String:
@@ -355,7 +373,7 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 		return _use_station(held, hv, ing, tool, target as Station)
 	var tv := Vessel.of(target)
 	if tv == null:
-		if hv and hv.vtype == "cup" and (target as Pickable).kind == "icetea_powder":
+		if hv and hv.vtype == "cup" and target is Pickable and (target as Pickable).kind == "icetea_powder":
 			return hv.add("icetea_powder")
 		return false
 	if tv.vtype == "tray" and hv and hv.vtype in ["bowl", "plate", "cup", "can"] and not hv.is_empty():

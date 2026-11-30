@@ -6,12 +6,12 @@
       "ending": false,
       "events": "21/21",
       "game_minutes_equiv": 14.3,
-      "max_nodes": 3065,
+      "max_nodes": 3046,
       "orders_late": 4,
       "orders_open": 5,
-      "real_ms": 6705,
+      "real_ms": 7733,
       "stars": 1,
-      "static_mem_mb": 427.5,
+      "static_mem_mb": 428.6,
       "steps_simulated": 104
     },
     "2": {
@@ -19,12 +19,12 @@
       "ending": false,
       "events": "20/20",
       "game_minutes_equiv": 15.2,
-      "max_nodes": 3077,
+      "max_nodes": 3063,
       "orders_late": 6,
       "orders_open": 6,
-      "real_ms": 6841,
+      "real_ms": 8296,
       "stars": 1,
-      "static_mem_mb": 424.8,
+      "static_mem_mb": 426,
       "steps_simulated": 109
     },
     "3": {
@@ -32,12 +32,12 @@
       "ending": false,
       "events": "15/15",
       "game_minutes_equiv": 6.7,
-      "max_nodes": 3048,
+      "max_nodes": 3026,
       "orders_late": 3,
       "orders_open": 4,
-      "real_ms": 3121,
+      "real_ms": 3475,
       "stars": 2,
-      "static_mem_mb": 439.2,
+      "static_mem_mb": 440.4,
       "steps_simulated": 73
     },
     "4": {
@@ -45,12 +45,12 @@
       "ending": false,
       "events": "10/10",
       "game_minutes_equiv": 5.9,
-      "max_nodes": 3280,
+      "max_nodes": 3248,
       "orders_late": 2,
       "orders_open": 3,
-      "real_ms": 2568,
+      "real_ms": 2814,
       "stars": 3,
-      "static_mem_mb": 459.6,
+      "static_mem_mb": 460.8,
       "steps_simulated": 58
     },
     "5": {
@@ -58,11 +58,11 @@
       "ending": true,
       "events": "9/9",
       "game_minutes_equiv": 4.2,
-      "max_nodes": 2951,
+      "max_nodes": 2937,
       "orders_late": 1,
       "orders_open": 2,
-      "real_ms": 2675,
-      "static_mem_mb": 398.4,
+      "real_ms": 2592,
+      "static_mem_mb": 399.7,
       "steps_simulated": 38
     }
   },
@@ -76,5 +76,5 @@
   "errors": [],
   "ok": true,
   "save_cleared": true,
-  "wall_seconds": 31.662
+  "wall_seconds": 34.454
 }

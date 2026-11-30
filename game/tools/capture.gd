@@ -15,6 +15,10 @@ func _ready() -> void:
 			await _looks(a.trim_prefix("--looks="))
 			get_tree().quit()
 			return
+	if "--steam" in OS.get_cmdline_user_args():
+		await _steam()
+		get_tree().quit()
+		return
 	if "--fixes" in OS.get_cmdline_user_args():
 		await _fixes()
 		get_tree().quit()
@@ -397,3 +401,52 @@ func _looks(spec: String) -> void:
 		_place(p, Vector3(float(v[0]), 0.0, float(v[1])), deg_to_rad(float(v[2])), float(v[3]))
 		await _wait(0.8)
 		await _shot(out.path_join("look_%s.png" % nm))
+
+
+## Boiling pot on the ramen cooker, seen from the sink (the playtest's white smear report).
+func _steam() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.seats.running = false
+	var p: Player = main.player
+	var ck: CookingSystem = main.level.cooking
+	var cooker: Station = null
+	for st in ck.stations:
+		if st.stype == "ramen_cooker" or String(st.name).contains("ramen_cooker"):
+			cooker = st
+	var pot: Pickable = null
+	for q in main.level.pickables:
+		if q.kind == "ramen_pot":
+			pot = q
+			break
+	var v := Vessel.of(pot)
+	pot.item.global_position = cooker.snaps[0] if cooker and not cooker.snaps.is_empty() else Vector3(15.1, 0.95, -3.0)
+	v.water = true
+	v.heat = 1.0
+	if cooker:
+		cooker.set_power(true)                # keep it boiling (steam)
+	v._refresh()
+	v._update_fx()
+	print("steam: ", v._steam != null, " at ", pot.item.global_position)
+	var tag := "hi"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tag="):
+			tag = a.trim_prefix("--tag=")
+	if "--closeup" in OS.get_cmdline_user_args():
+		var pp: Vector3 = pot.item.global_position
+		for i in 3:
+			_place(p, Vector3(pp.x - 0.35, 0.0, pp.z + 0.75 - i * 0.2), deg_to_rad(20.0), -30.0 - i * 10.0)
+			await _wait(3.0 if i == 0 else 1.0)
+			await _shot(out.path_join("steam_%s_close%d.png" % [tag, i]))
+		return
+	var views := [[Vector3(14.2, 0.0, -2.35), -62.0, -22.0], [Vector3(13.7, 0.0, -2.25), -35.0, -30.0], [Vector3(14.0, 0.0, -2.2), -15.0, -38.0], [Vector3(14.4, 0.0, -2.3), -45.0, -10.0]]
+	for i in views.size():
+		_place(p, views[i][0], deg_to_rad(views[i][1]), views[i][2])
+		await _wait(2.0 if i == 0 else 0.8)
+		await _shot(out.path_join("steam_%s_%d.png" % [tag, i]))
+	# a fast turn: shots while the camera sweeps (after-images?)
+	for k in 3:
+		p.set_facing(deg_to_rad(-15.0 - 25.0 * k))
+		await RenderingServer.frame_post_draw
+	await _shot(out.path_join("steam_%s_turn.png" % tag))

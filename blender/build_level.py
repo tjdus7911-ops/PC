@@ -414,10 +414,10 @@ class Level:
         # centre prep table
         P("prep_table", (15.2, 1.55, 0), 0)
         # cookware & ingredients (each an independent interactable)
-        P("ramen_pot", (14.05, 0.22, 1.07), 0, coll=False, name="pot_01")
-        P("ramen_pot", (14.35, 0.22, 1.07), 0.4, coll=False, name="pot_02")
-        P("ramen_pot", (14.2, 0.25, 1.17), 0.1, coll=False, name="pot_03")
-        P("frying_pan", (15.25, 0.3, 1.07), 0.2, coll=False)
+        P("ramen_pot", (14.3, 0.25, 0.17), 0, coll=False, name="pot_01")      # bottom shelf (was overlapping the noodle packs)
+        P("ramen_pot", (14.6, 0.25, 0.17), math.pi / 2, coll=False, name="pot_02")
+        P("ramen_pot", (14.3, 0.25, 0.27), 0.1, coll=False, name="pot_03")
+        P("frying_pan", (15.22, 0.32, 1.07), 1.6, coll=False)
         for i in range(6):
             P("ingr_ramen_pack", (14.25 + (i % 3) * 0.18, 0.28 + (i // 3) * 0.1, 0.62 + (i // 3) * 0.045), R.uniform(-0.1, 0.1), coll=False, name=f"ramen_pack_{i}")
         for i in range(4):
@@ -457,7 +457,7 @@ class Level:
         for i in range(5):
             P("ramen_bowl", (16.1 + (i % 3) * 0.21 - 0.2, 0.3, 0.62 + (i // 3) * 0.075), 0, coll=False, name=f"bowl_{i}")
         for i in range(3):
-            P("plate", (15.4, 0.3, 1.075 + i * 0.012), 0, coll=False, name=f"plate_{i}")
+            P("plate", (15.63, 0.3, 1.075 + i * 0.012), 0, coll=False, name=f"plate_{i}")   # beside the pan, not on it
         for i in range(4):
             P("plastic_cup", (kx0 + 0.25 + (i % 2) * 0.1, 1.35 + (i // 2) * 0.1, 0.86), 0, coll=False, name=f"cup_{i}")
         P("ladle", (14.95, 1.3, 0.88), 0.5, coll=False)
@@ -675,7 +675,7 @@ class Level:
         gt("drink_fridge", (7.5, 0.6, 1.2), "음료 냉장고")
         gt("kitchen", (14.6, 1.6, 0.0), "주방", "destination")
         gt("cooking_manual", (13.85, Y_FRONT - 0.1, 1.7), "조리 매뉴얼")
-        gt("pot_storage", (14.2, 0.3, 1.2), "냄비 보관대")
+        gt("pot_storage", (14.45, 0.3, 0.35), "냄비 보관대")
         gt("sink", (13.85, Y_FRONT - 0.5, 0.95), "싱크대")
         gt("ramen_shelf", (14.4, 0.3, 0.7), "라면 선반")
         gt("soup", (14.9, 0.4, 0.65), "라면 스프")
@@ -688,9 +688,9 @@ class Level:
         gt("fryer", (17.7, 1.95, 1.1), "튀김기")
         gt("microwave", (17.7, 2.6, 1.0), "전자레인지")
         gt("coffee_machine", (12.8, 1.72, 1.1), "커피머신")
-        gt("pan", (15.25, 0.3, 1.12), "프라이팬")
+        gt("pan", (15.22, 0.3, 1.12), "프라이팬")
         gt("bowl_shelf", (16.1, 0.3, 0.7), "그릇")
-        gt("plate_shelf", (15.4, 0.3, 1.12), "접시")
+        gt("plate_shelf", (15.63, 0.3, 1.12), "접시")
         gt("cup_stack", (12.85, 1.4, 0.95), "플라스틱 컵")
         gt("drink_fridge_kitchen", (7.5, 0.6, 1.2), "음료 냉장고")
         gt("noodle_shelf", (14.4, 0.3, 1.1), "라면 선반")

@@ -350,7 +350,8 @@ func _update_fx() -> void:
 		_steam = _make_steam()
 		item.add_child(_steam)
 	if _steam:
-		_steam.emitting = boiling or sizzling
+		# carried pots don't steam: world-space puffs would be left behind as a trail
+		_steam.emitting = (boiling or sizzling) and not (pickable != null and pickable.held)
 	var want := ""
 	if vtype == "pot" and water and heat > 0.25:
 		want = "cook_boil"
@@ -377,37 +378,81 @@ func is_sound_playing() -> bool:
 	return _loop != null and _loop.playing
 
 
+## Steam: soft round puffs (not flat squares) that fade out against nearby surfaces and when
+## close to the camera — before, untextured square billboards stacked into big white slabs
+## when you stood next to the cooker.
 func _make_steam() -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.name = "Steam"
-	p.amount = 24
-	p.lifetime = 1.8
+	p.amount = 18
+	p.lifetime = 1.6
 	p.position.y = 0.09
+	p.local_coords = false
+	p.visibility_aabb = AABB(Vector3(-0.4, -0.1, -0.4), Vector3(0.8, 0.9, 0.8))
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pm := ParticleProcessMaterial.new()
 	pm.direction = Vector3.UP
 	pm.spread = 18.0
 	pm.initial_velocity_min = 0.08
-	pm.initial_velocity_max = 0.18
-	pm.gravity = Vector3(0, 0.05, 0)
-	pm.scale_min = 0.04
-	pm.scale_max = 0.09
+	pm.initial_velocity_max = 0.16
+	pm.gravity = Vector3(0, 0.04, 0)
+	pm.scale_min = 0.6
+	pm.scale_max = 1.1
+	var sc := Curve.new()
+	sc.add_point(Vector2(0.0, 0.5))
+	sc.add_point(Vector2(1.0, 1.0))
+	var sct := CurveTexture.new()
+	sct.curve = sc
+	pm.scale_curve = sct
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.06
+	pm.emission_sphere_radius = 0.05
 	var grad := Gradient.new()
-	grad.set_color(0, Color(1, 1, 1, 0.22))
-	grad.set_color(1, Color(1, 1, 1, 0.0))
+	grad.set_color(0, Color(1, 1, 1, 0.0))
+	grad.add_point(0.15, Color(1, 1, 1, 0.16))
+	grad.set_color(grad.get_point_count() - 1, Color(1, 1, 1, 0.0))
 	var gt := GradientTexture1D.new()
 	gt.gradient = grad
 	pm.color_ramp = gt
 	p.process_material = pm
+	# the puff's size lives in the quad itself (8 cm): before, a 1 m quad relied on the particle
+	# scale (0.04–0.09), which billboarded particle quads drop in Forward+ → metre-wide white
+	# squares stacked over the cooker ("white after-images")
 	var q := QuadMesh.new()
-	q.size = Vector2(1, 1)
+	q.size = Vector2(0.08, 0.08)
+	q.material = steam_material()
+	p.draw_pass_1 = q
+	return p
+
+
+static var _steam_mat: StandardMaterial3D
+
+
+static func steam_material() -> StandardMaterial3D:
+	if _steam_mat:
+		return _steam_mat
+	var puff := Gradient.new()
+	puff.set_color(0, Color(1, 1, 1, 1))
+	puff.set_color(1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = puff
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
 	m.vertex_color_use_as_albedo = true
-	m.albedo_color = Color(0.9, 0.92, 0.95, 0.6)
-	q.material = m
-	p.draw_pass_1 = q
-	return p
+	m.albedo_color = Color(0.9, 0.92, 0.95, 0.7)
+	m.albedo_texture = tex
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.proximity_fade_enabled = true          # soft where a puff meets the pot / wall
+	m.proximity_fade_distance = 0.06
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 0.3       # invisible right in front of the camera
+	m.distance_fade_max_distance = 0.8
+	_steam_mat = m
+	return m

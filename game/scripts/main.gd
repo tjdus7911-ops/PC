@@ -41,6 +41,12 @@ func _ready() -> void:
 	player.global_transform = level.spawn
 	player.set_facing(level.spawn.basis.get_euler().y)
 	hud.set_camera(player.camera)
+	if DebugOverlay.enabled():
+		var dbg := DebugOverlay.new()
+		dbg.name = "DebugOverlay"
+		dbg.player = player
+		dbg.pointer = hud.pointer
+		add_child(dbg)
 	orders = OrderManager.new()
 	orders.name = "Orders"
 	orders.hud = hud

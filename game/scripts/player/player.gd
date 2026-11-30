@@ -132,9 +132,14 @@ func use_focused() -> void:
 				hud.show_hold_hint(held.display_name)
 		elif focused and hud:
 			hud.flash_hint("함께 사용할 수 없어요")
+			last_fail = "들고 있는 %s(으)로 %s에서 할 수 있는 일이 없음" % [held.display_name, focused.display_name]
+		elif focused == null:
+			last_fail = String(focus_info.get("why", "대상 없음"))
 		return
 	if focused == null:
+		last_fail = String(focus_info.get("why", "대상 없음"))
 		return
+	last_fail = ""
 	if ck and (focused is Station or focused is Pickable) and ck.empty_use(focused):
 		interacted.emit(focused.target_id)
 		return
@@ -259,11 +264,7 @@ func _update_head(delta: float, running: bool) -> void:
 func _update_focus() -> void:
 	if not is_instance_valid(focused):
 		focused = null                 # e.g. a customer who just walked out (freed refs aren't == null)
-	var hit: Interactable = null
-	if ray.is_colliding():
-		var c := ray.get_collider()
-		if is_instance_valid(c) and c is Interactable:
-			hit = c
+	var hit: Interactable = pick_focus()
 	if hit != focused:
 		if focused:
 			focused.set_focused(false)
@@ -285,6 +286,245 @@ func _update_focus() -> void:
 			else:
 				verb = "좌클릭 · E  집기" if focused is Pickable else "E  " + focused.verb
 		hud.show_prompt(focused.display_name if focused else "", verb)
+
+
+# ------------------------------------------------------------------ aim → interaction target
+## Before: one thin ray against world colliders AND trigger boxes; the first thing hit won.
+## Small food on a shelf / counter sat inside the furniture's own box collider, so the ray
+## stopped on the shelf and the soup packet could never be focused unless its trigger box
+## happened to poke out; tiny items also needed pixel-exact aim.
+## Now: every trigger box near the aim line is a candidate (aim assist cone, a few cm around
+## the crosshair), visibility is checked separately (walls and other furniture block, but not
+## the shelf / counter the item stands in), and the best candidate wins:
+## on the crosshair > a little off it; small things over the big box they sit in;
+## what the current guide step asks for over its neighbours.
+
+const ASSIST_PER_M := 0.05      ## aim tolerance: metres per metre of distance …
+const ASSIST_MIN := 0.035       ## … at least 3.5 cm
+const ASSIST_MAX := 0.09        ## … at most 9 cm
+var focus_info := {}            ## last decision (debug overlay / tests)
+var last_fail := ""             ## why the last E / click did nothing (debug overlay)
+
+
+func pick_focus() -> Interactable:
+	var info := {"candidates": [], "blocked": [], "ray_hit": "", "why": ""}
+	focus_info = info
+	if camera == null or not is_inside_tree():
+		return null
+	var o := camera.global_position
+	var dir := -camera.global_transform.basis.z
+	var space := get_world_3d().direct_space_state
+	# what the plain crosshair ray touches first (debug only)
+	var rq := PhysicsRayQueryParameters3D.create(o, o + dir * REACH, 1 | Interactable.LAYER_INTERACT)
+	rq.collide_with_areas = true
+	rq.exclude = [get_rid()]
+	var rh := space.intersect_ray(rq)
+	if not rh.is_empty() and is_instance_valid(rh["collider"]):
+		info["ray_hit"] = _label_of(rh["collider"])
+	# every trigger box around the aim line
+	var sq := PhysicsShapeQueryParameters3D.new()
+	var sph := SphereShape3D.new()
+	sph.radius = REACH * 0.5 + ASSIST_MAX + 0.4
+	sq.shape = sph
+	sq.transform = Transform3D(Basis(), o + dir * REACH * 0.5)
+	sq.collision_mask = Interactable.LAYER_INTERACT
+	sq.collide_with_areas = true
+	sq.collide_with_bodies = false
+	var step_target := ""
+	var step_on := ""
+	var t := GuideManager.selected_task()
+	if t and not t.current().is_empty():
+		step_target = String(t.current().get("target", ""))
+		step_on = String(t.current().get("complete_on", ""))
+	var best: Interactable = null
+	var best_score := INF
+	var picks: Array = []             # [it, score, tight_lateral]
+	for r in space.intersect_shape(sq, 256):
+		var c = r["collider"]
+		if not (is_instance_valid(c) and c is Interactable) or c == held or (c is Pickable and (c as Pickable).held):
+			continue
+		var it := c as Interactable
+		if it is DeliveryPoint and not (is_instance_valid(held) and held.kind == "serving_tray"):
+			continue                      # a desk is a target only when you bring a tray
+		var near := _closest_on_box(it, o, dir, it.box_size)
+		var along: float = near[0]
+		var lateral: float = near[1]
+		var allowed := clampf(along * ASSIST_PER_M, ASSIST_MIN, ASSIST_MAX) + (0.02 if it == focused else 0.0)
+		if along < 0.0 or along > REACH + 0.2 or lateral > allowed:
+			continue
+		# rank by the object's real size, not the inflated trigger box: of two neighbours on a
+		# shelf, the one actually under the crosshair wins (and the nearer if both are)
+		var tsz := it.tight_size if it.tight_size != Vector3.ZERO else it.box_size
+		var tight := _closest_on_box(it, o, dir, tsz)
+		var t_lat: float = tight[1]
+		# visible if the camera sees the aimed part, the middle or the top of it
+		_through_container = false
+		var blocker := _blocked(it, near[2], space)
+		var side_view := false            # the crosshair's own line is blocked, another part shows
+		if blocker != "":
+			for pt in [it.global_position, it.global_transform * Vector3(0, it.box_size.y * 0.4, 0)]:
+				if _blocked(it, pt, space) == "":
+					blocker = ""
+					side_view = true
+					break
+		if blocker != "":
+			info["blocked"].append("%s ← %s" % [_label_of(it), blocker])
+			continue
+		var vol := tsz.x * tsz.y * tsz.z
+		var entry: float = tight[3]
+		var score := t_lat / ASSIST_MAX + 0.5 * lateral / allowed + 0.4 * entry / REACH + 0.03 * clampf(vol / 0.6, 0.0, 1.0)
+		var wanted := (step_target != "" and it.target_id == step_target) \
+			or (it is Pickable and step_on == "pickup:" + (it as Pickable).kind)
+		if wanted:
+			score -= 0.3
+		# holding something: what it can be used on comes first (a tray → the seat's desk,
+		# not the keyboard on it; a pot → the sink, not the cup beside it)
+		if is_instance_valid(held) and _cooking() and _cooking().verb_for(held, it) != "":
+			score -= 0.5
+		# inside a desk / counter: still reachable (spare parts shelf, PC under the desk) but
+		# never ahead of something lying openly on top
+		if _through_container:
+			score += 0.2
+		if side_view:
+			score += 0.3
+		picks.append([it, score, t_lat])
+	# a box that merely encloses another candidate (a desk around its keyboard, a seat's space
+	# around a customer) loses to the thing inside it
+	for a in picks:
+		for b in picks:
+			if a == b or a[2] > 0.001 or b[2] > 0.001:
+				continue
+			var A: Interactable = a[0]
+			var B: Interactable = b[0]
+			var la := A.global_transform.affine_inverse() * B.global_position
+			if AABB(-A.box_size / 2.0, A.box_size).has_point(la) and A.box_size.length() > B.box_size.length() * 1.3:
+				a[1] += 0.3
+	for c in picks:
+		info["candidates"].append([_label_of(c[0]), snappedf(c[2], 0.001), snappedf(c[1], 0.01)])
+		if c[1] < best_score:
+			best_score = c[1]
+			best = c[0]
+	if best == null:
+		info["why"] = ("가려짐: " + str(info["blocked"][0])) if not info["blocked"].is_empty() else "조준 범위 안에 상호작용 대상 없음"
+	info["focus"] = _label_of(best) if best else ""
+	return best
+
+
+## [distance along the aim ray, lateral distance to the trigger box, closest point on the box]
+func _closest_on_box(it: Interactable, o: Vector3, dir: Vector3, size: Vector3) -> Array:
+	var xf := it.global_transform
+	var inv := xf.affine_inverse()
+	var h := size * 0.5
+	var lo := 0.0
+	var hi := REACH + 0.3
+	for i in 28:                      # distance to a convex box along a line is convex in t
+		var m1 := lo + (hi - lo) / 3.0
+		var m2 := hi - (hi - lo) / 3.0
+		if _box_dist(xf, inv, h, o + dir * m1) <= _box_dist(xf, inv, h, o + dir * m2):
+			hi = m2
+		else:
+			lo = m1
+	var tt := (lo + hi) * 0.5
+	var p := o + dir * tt
+	var q := (inv * p).clamp(-h, h)
+	var d := (xf * q - p).length()
+	var entry := tt
+	if d < 0.001:                     # on the box: where the line enters it (what you see first)
+		var a := 0.0
+		var b := tt
+		if _box_dist(xf, inv, h, o) < 0.001:
+			b = 0.0
+		for i in 20:
+			var m := (a + b) * 0.5
+			if _box_dist(xf, inv, h, o + dir * m) < 0.001:
+				b = m
+			else:
+				a = m
+		entry = b
+	return [tt, d, xf * (q * 0.8), entry]
+
+
+static func _box_dist(xf: Transform3D, inv: Transform3D, h: Vector3, p: Vector3) -> float:
+	return (xf * (inv * p).clamp(-h, h) - p).length()
+
+
+## "" if the camera sees `target`, else the name of what is in the way. The item's own
+## colliders and open shelving don't count, nor the desk / counter whose (box) collider holds
+## the item — level colliders are box-shaped, so the PC under a desk or the spare parts on the
+## shelf under the counter sit "inside" them (flagged, and ranked after open things).
+func _blocked(it: Interactable, target: Vector3, space: PhysicsDirectSpaceState3D) -> String:
+	var o := camera.global_position
+	var owner_node: Node = it.visual if it.visual else it.get_parent()
+	var center := it.global_position
+	var ex: Array[RID] = [get_rid()]
+	for i in 6:
+		var q := PhysicsRayQueryParameters3D.create(o, target, 1)
+		q.exclude = ex
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return ""
+		var col = hit["collider"]
+		var own: bool = is_instance_valid(col) and owner_node != null and (col == owner_node or owner_node.is_ancestor_of(col) \
+			or (col as Node).is_ancestor_of(it))
+		var npc := _npc_of(it)
+		if npc and is_instance_valid(col) and npc.is_ancestor_of(col):
+			own = true                       # a customer's own body doesn't hide them
+		if own or _see_through(col):
+			ex.append(hit["rid"])
+			continue
+		if _contains(col, hit["shape"], center):
+			_through_container = true      # seen only "through" the furniture it stands in
+			ex.append(hit["rid"])
+			continue
+		return _label_of(col)
+	return ""
+
+
+var _through_container := false
+
+
+static func _npc_of(n: Node) -> Node:
+	var p := n.get_parent()
+	for i in 4:
+		if p == null:
+			return null
+		if p is NPC or p is Apparition:
+			return p
+		p = p.get_parent()
+	return null
+
+
+## Open shelving / racks have one box collider for the whole frame, but you see (and reach)
+## between the boards — they never hide what is on them or next to them.
+static func _see_through(col: Object) -> bool:
+	if not (col is Node):
+		return false
+	var n := String((col as Node).name)
+	return n.contains("shelf") or n.contains("rack")
+
+
+## Does the collider's shape (as a box) hold `p`? (the shelf / counter an item stands in or on)
+static func _contains(col: Object, shape_idx: int, p: Vector3) -> bool:
+	if not (col is CollisionObject3D):
+		return false
+	var co := col as CollisionObject3D
+	var owner_id := co.shape_find_owner(shape_idx)
+	if owner_id < 0:
+		return false
+	var sh := co.shape_owner_get_shape(owner_id, 0)
+	var xf := co.global_transform * co.shape_owner_get_transform(owner_id)
+	var bb := LevelOptimizer._shape_aabb(sh)
+	if bb.size == Vector3.ZERO:
+		return false
+	return bb.grow(0.03).has_point(xf.affine_inverse() * p)
+
+
+static func _label_of(n: Object) -> String:
+	if n == null or not is_instance_valid(n):
+		return ""
+	if n is Interactable and (n as Interactable).display_name != "":
+		return "%s (%s)" % [(n as Interactable).display_name, String((n as Node).name)]
+	return String((n as Node).name) if n is Node else str(n)
 
 
 func _update_zone() -> void:

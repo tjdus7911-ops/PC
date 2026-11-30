@@ -1,8 +1,8 @@
 class_name Interactable
 extends Area3D
 ## Anything the player can aim at and use with E.
-## Creates its own trigger box on the "interact" physics layer (layer 4) and can outline a
-## visual node with a thin ivory hull (material_overlay) when focused or guided.
+## Creates its own trigger box on the "interact" physics layer (layer 4) and outlines its
+## visual node (OutlineHull) while it is the current interaction target.
 
 signal used(target_id: String)
 
@@ -15,9 +15,11 @@ static var by_target: Dictionary = {}   ## guide target id -> Interactable
 @export var box_size := Vector3(0.35, 0.35, 0.35)
 @export var visual: Node3D            ## node whose meshes get the outline (optional)
 
+## The object's own size (local, centred on this node) — the trigger box above is inflated
+## (margin, 16 cm minimum) so small things are easy to hit; aiming ranks by the real size.
+var tight_size := Vector3.ZERO
 var _focus := false
 var _guide := false
-static var _outline_mat: ShaderMaterial
 
 
 func _ready() -> void:
@@ -53,6 +55,7 @@ func fit_to(node: Node3D, margin := 0.06) -> void:
 	if first:
 		bb = AABB(Vector3(-0.1, 0, -0.1), Vector3(0.2, 0.2, 0.2))
 	position = bb.get_center()
+	tight_size = bb.size.max(Vector3.ONE * 0.02)
 	box_size = (bb.size + Vector3.ONE * margin).max(Vector3.ONE * 0.16)
 	for c in get_children():
 		if c is CollisionShape3D and c.shape is BoxShape3D:
@@ -61,11 +64,6 @@ func fit_to(node: Node3D, margin := 0.06) -> void:
 
 func set_enabled(on: bool) -> void:
 	collision_layer = LAYER_INTERACT if on else 0
-
-
-func _exit_tree() -> void:
-	if by_target.get(target_id) == self:
-		by_target.erase(target_id)
 
 
 func use() -> void:
@@ -83,18 +81,21 @@ func set_guided(on: bool) -> void:
 	_apply()
 
 
+var _hulls: Array = []                ## outline hulls this interactable turned on
+
+
 func _apply() -> void:
-	if visual == null:
+	# always clear exactly what we lit before (the visual may have been swapped meanwhile)
+	OutlineHull.hide_nodes(_hulls)
+	_hulls.clear()
+	if visual == null or not is_instance_valid(visual):
 		return
-	var mat: Material = _get_outline() if (_focus or _guide) else null
-	for m in visual.find_children("*", "MeshInstance3D", true, false):
-		(m as MeshInstance3D).material_overlay = mat
-	if visual is MeshInstance3D:
-		(visual as MeshInstance3D).material_overlay = mat
+	if _focus or _guide:
+		_hulls = OutlineHull.show(visual, true)
 
 
-static func _get_outline() -> ShaderMaterial:
-	if _outline_mat == null:
-		_outline_mat = ShaderMaterial.new()
-		_outline_mat.shader = load("res://shaders/outline.gdshader")
-	return _outline_mat
+func _exit_tree() -> void:
+	OutlineHull.hide_nodes(_hulls)
+	_hulls.clear()
+	if by_target.get(target_id) == self:
+		by_target.erase(target_id)
