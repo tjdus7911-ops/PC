@@ -175,6 +175,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 			res["served"].append(o)
 	if res["served"].is_empty():
 		res["line"] = fail_line if fail_line != "" else RecipeBook.line("wrong_menu")
+		_redo(mine)
 		return _finish(seat, res)
 	# success: dishes leave the tray and sit on the desk (biggest first, so they all fit)
 	used.sort_custom(func(a, b):
@@ -214,3 +215,17 @@ func _finish(seat: int, res: Dictionary) -> Dictionary:
 		hud.toast("talk", "%02d번 손님" % seat, res["line"], 4.0)
 	delivery_result.emit(seat, res["ok"], res["line"])
 	return res
+
+
+## The customer refused the dish: the order's guide goes back to the first cooking step and
+## says so — before, the job just stayed on "배달하세요" and nothing told you to cook again.
+func _redo(mine: Array) -> void:
+	for o in mine:
+		var t: GuideTask = o.get("task")
+		if t == null or t.steps.size() < 2:
+			continue
+		t.restart_from(String(t.steps[1].get("id")))
+		GuideManager.select_task(t.id)
+		if hud:
+			hud.toast("order", "다시 만들어 주세요 · %02d번 %s" % [int(o["seat"]), RecipeBook.MENUS.get(o["menu"], {}).get("name", "")],
+				"쟁반의 음식은 쓰레기통에 버리고 처음부터 다시 조리하세요.", 6.0)

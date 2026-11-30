@@ -92,6 +92,7 @@ func _ready() -> void:
 	await _test_aim_audit()
 	await _test_aimed_play()
 	await _test_debug_overlay()
+	await _test_egg_redo()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -543,7 +544,13 @@ func _cook_egg_ramen(boil_secs: float, stir_after_egg := false) -> Pickable:
 		CK.empty_use(_st("induction"))
 	await _secs(6.5 + boil_secs)
 	if stir_after_egg:
-		CK.empty_use(pot)
+		var ladle := _fresh("ladle_")
+		var keep := player.held
+		player.held = ladle
+		ladle.take(player.hand)
+		CK.use_with(ladle, pot)               # stirring on purpose, with the ladle
+		_drop_held(b(15.6, 1.4, 0.86))
+		player.held = keep
 	return pot
 
 
@@ -2131,3 +2138,46 @@ func _test_debug_overlay() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	check("outline: looking away clears every outline", OutlineHull.live.is_empty(), str(OutlineHull.live.size()))
+
+
+func _test_egg_redo() -> void:
+	CK = level.cooking
+	_empty_hands()
+	GM.clear()
+	var OMx: OrderManager = main.orders
+	for vv in CK.vessels:                       # free the burners (earlier checks left pots on them)
+		if is_instance_valid(vv) and vv.on_station != null and not vv.pickable.held:
+			vv.pickable.drop_at(b(15.3, 1.6, 0.86), 0.0)
+	for st in CK.stations:
+		if st.stype in ["burner", "cooker"] and st.powered:
+			st.set_power(false)
+	await _frames(2)
+	var o: Dictionary = OMx.create(12, "egg_ramen", [], "no_break")
+	OMx.accept(o["id"])
+	var task: GuideTask = o["task"]
+	var pot := await _cook_egg_ramen(17.0)
+	var v := Vessel.of(pot)
+	var heating_before := _st("induction").powered
+	# pressing E on the boiling pot: never stirs an egg pot by accident
+	check("egg ramen: E on the boiling pot doesn't stir (no broken yolk); the prompt says burner, not 젓기",
+		not v.wants_stir() and CK.verb_for(null, pot) in ["전원 끄기", "전원 켜기"] and not v.yolk_broken,
+		"stir %s verb %s yolk %s on %s held %s contents %s" % [v.wants_stir(), CK.verb_for(null, pot), v.yolk_broken, str(v.on_station), pot.held, str(v.content_ids())])
+	CK.empty_use(pot)
+	check("egg ramen: …E switches the burner instead", _st("induction").powered != heating_before and not v.yolk_broken)
+	if not _st("induction").powered:
+		CK.empty_use(pot)
+	# stirring with the ladle on purpose breaks it — the customer refuses, the job goes back to cooking
+	var ladle := _fresh("ladle_")
+	_hold(ladle)
+	check("egg ramen: the ladle shows '국자로 젓기 (계란이 터져요)'", CK.verb_for(ladle, pot) == "국자로 젓기 (계란이 터져요)")
+	CK.use_with(ladle, pot)
+	_drop_held(b(15.6, 1.4, 0.86))
+	var tray := _plate_and_tray(pot, "bowl_")
+	var r: Dictionary = OMx.deliver(12, Vessel.of(tray), CK.deliveries[12].desk_top)
+	check("egg ramen: broken yolk → '계란 터뜨리지 말라니까요', the order stays open",
+		not r["ok"] and String(r["line"]).contains("계란") and not OMx.open_for_seat(12).is_empty())
+	check("egg ramen: …and the guide goes back to the first cooking step (냄비) with a '다시 만들어 주세요' notice",
+		task.current().get("id", "") == "pot" and GM.selected_task() == task)
+	OMx.orders.clear()
+	GM.clear()
+	_empty_hands()

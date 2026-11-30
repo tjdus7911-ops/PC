@@ -77,6 +77,17 @@ func complete_step(step_id: String) -> void:
 		finished.emit(self)
 
 
+## Go back to `step_id` (a dish was rejected: cook it again). Steps from there on are undone.
+func restart_from(step_id: String) -> void:
+	for i in steps.size():
+		if steps[i].get("id") == step_id:
+			index = i
+			for j in range(i, steps.size()):
+				completed.erase(steps[j].get("id"))
+			step_changed.emit(self)
+			return
+
+
 func _advance() -> void:
 	completed[current().get("id")] = true
 	index += 1

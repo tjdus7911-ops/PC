@@ -99,7 +99,9 @@ func is_dish() -> bool:
 func wants_stir() -> bool:
 	if vtype == "pan" and heating:
 		return true
-	if vtype == "pot" and heating and not contents.is_empty():
+	# a pot with an egg is never stirred by hand (it would break the yolk by accident when you
+	# only meant to press E on the pot / burner) — stir it on purpose with the ladle
+	if vtype == "pot" and heating and not contents.is_empty() and not has("egg"):
 		return true
 	if vtype == "cup" and has("icetea_powder") and liquid == "water":
 		return true
