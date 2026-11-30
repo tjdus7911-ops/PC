@@ -277,7 +277,18 @@ func _on_delivery(seat: int, ok: bool, line: String) -> void:
 		AudioDirector.play("npc_sigh", n.global_position + Vector3.UP, -4.0)
 
 
+## Story conversations come first: each hook gets the NPC and returns true if it handled the
+## talk (e.g. 김 사장's briefing before the night starts). Only then the walk-in check-in, and
+## only then the everyday lines.
+var talk_hooks: Array[Callable] = []
+
+
 func _on_talk(n: NPC) -> void:
+	if hud and hud.is_dialogue_open():
+		return
+	for h in talk_hooks:
+		if h.is_valid() and h.call(n):
+			return
 	if n.state == "at_counter":
 		_checkin_dialogue(n)
 		return

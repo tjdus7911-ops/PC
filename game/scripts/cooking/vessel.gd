@@ -25,7 +25,8 @@ var yolk_broken := false
 var dish: Dictionary = {}       ## RecipeBook.identify() result
 var on_station: Node = null     ## Station it is heating on
 var heating := false
-var tray_items: Array = []      ## tray: Pickables of dishes on it
+var tray_items: Array = []      ## tray: Pickables of dishes on it (each keeps its own slot)
+const TRAY_SLOTS := [Vector3(-0.12, 0.01, 0.0), Vector3(0.0, 0.01, -0.03), Vector3(0.12, 0.01, 0.0)]
 
 var _holder: Node3D
 var _base_mesh: Mesh
@@ -458,3 +459,22 @@ static func steam_material() -> StandardMaterial3D:
 	m.distance_fade_max_distance = 0.8
 	_steam_mat = m
 	return m
+
+
+## Tray: first free slot (0..2) or -1 when full.
+func tray_free_slot() -> int:
+	var used: Array = tray_items.map(func(p): return int(p.get_meta("tray_slot", -1)) if is_instance_valid(p) else -1)
+	for i in TRAY_SLOTS.size():
+		if not (i in used):
+			return i
+	return -1
+
+
+## Tray: a dish leaves it (picked off, served, thrown out). It stays where it is in the world.
+func tray_remove(p: Pickable) -> void:
+	tray_items.erase(p)
+	if is_instance_valid(p):
+		p.on_tray = null
+		p.remove_meta("tray_slot")
+		if p.item and p.home_parent and p.item.get_parent() != p.home_parent and not p.held:
+			p.item.reparent(p.home_parent, true)

@@ -210,7 +210,8 @@ static func steps_for(menu: String, seat: int, extras: Array) -> Array:
 			s += [_st("bowl", "그릇에 담으세요.", "bowl_shelf", "dish:" + menu)]
 		"kimchi_rice":
 			s += [_st("pan", "프라이팬을 집으세요.", "pan", "pickup:frying_pan"),
-				_st("stove", "인덕션에 올리고 기름을 두르세요. (E)", "induction", "oil:pan"),
+				_st("stove", "프라이팬을 인덕션에 올리세요.", "induction", "heat:pan"),
+				_st("oil", "인덕션 옆 노란 식용유를 들고 팬에 두르세요. (E)", "cooking_oil", "oil:pan"),
 				_st("kimchi", "냉장고에서 김치를 넣으세요.", "fridge", "add:kimchi"),
 				_st("rice", "밥을 넣으세요.", "fridge", "add:rice"),
 				_st("fry", "세 번 이상 볶으세요. (E)", "induction", "fried:pan"),

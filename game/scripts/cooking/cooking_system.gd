@@ -48,6 +48,7 @@ var _spawn_n := 0
 
 func setup(lvl: Node) -> void:
 	level = lvl
+	_spawn_oil()
 	for p in level.pickables:
 		_register_pickable(p)
 	for row in STATIONS:
@@ -90,6 +91,56 @@ func _make_snaps(st: Station, prop: Node3D) -> void:
 			st.snaps.append(Vector3(bb.get_center().x, bb.end.y, bb.get_center().z))
 
 
+## 식용유: a bottle beside the induction (Blender (15.88, 3.02) on the cooker counter, top 0.86).
+## Hold it and E on the pan to oil it (empty-handed E on a hot pan still works too). A tool: it
+## is not used up. Built here so the kitchen props / Blender scene stay as they are.
+const OIL_SPOT := Vector3(15.88, 0.86, -3.02)       # Godot coords
+
+
+func _spawn_oil() -> void:
+	if level == null or level.get_pickable("cooking_oil_01") != null:
+		return
+	var root := Node3D.new()
+	root.name = "cooking_oil_01"
+	var body := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.032; cyl.bottom_radius = 0.036; cyl.height = 0.22
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.93, 0.72, 0.18)
+	m.roughness = 0.25
+	m.metallic_specular = 0.8
+	cyl.material = m
+	body.mesh = cyl
+	body.position = Vector3(0, 0.11, 0)
+	body.name = "bottle"
+	root.add_child(body)
+	var band := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.0365; bm.bottom_radius = 0.0365; bm.height = 0.07
+	var lm := StandardMaterial3D.new()
+	lm.albedo_color = Color(0.95, 0.95, 0.9)
+	bm.material = lm
+	band.mesh = bm
+	band.position = Vector3(0, 0.1, 0)
+	band.name = "label"
+	root.add_child(band)
+	var cap := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.014; cm.bottom_radius = 0.02; cm.height = 0.04
+	var rm := StandardMaterial3D.new()
+	rm.albedo_color = Color(0.8, 0.12, 0.1)
+	cm.material = rm
+	cap.mesh = cm
+	cap.position = Vector3(0, 0.24, 0)
+	cap.name = "cap"
+	root.add_child(cap)
+	level.scene.add_child(root)
+	root.global_position = OIL_SPOT
+	var p := Pickable.attach(root, "cooking_oil", "식용유", "cooking_oil", "pickup")
+	level.pickables.append(p)
+	GuideManager.register_target("cooking_oil", p, {"label": "식용유"})
+
+
 func _register_pickable(p: Pickable) -> void:
 	if Vessel.TYPE_OF_KIND.has(p.kind) and not p.item.has_meta("vessel"):
 		vessels.append(Vessel.attach(p))
@@ -109,6 +160,8 @@ func _process(delta: float) -> void:
 		var on: Station = null
 		if not v.pickable.held and v.is_cookware():
 			on = _station_under(v.item.global_position)
+		if on != null and v.on_station == null:
+			GuideManager.notify("heat:" + v.vtype)   # set on a burner, by E or by right click
 		v.on_station = on
 		v.tick(delta, on != null and on.powered)
 	for r in _restock_q.duplicate():
@@ -129,6 +182,18 @@ func _station_under(pos: Vector3) -> Station:
 
 
 ## Snap a pot/pan put down near a burner onto the burner.
+## A resting tray whose top is under `point` (right-click put-down aims there), or null.
+func tray_at(point: Vector3, exclude: Pickable = null) -> Vessel:
+	for v in vessels:
+		if not is_instance_valid(v) or v.vtype != "tray" or v.pickable.held or v.pickable == exclude:
+			continue
+		var r := DeliveryPoint.xz_rect(v.item)
+		var dy := point.y - v.item.global_position.y      # level colliders are boxes: the hit can be above the real top
+		if r.grow(0.02).has_point(Vector2(point.x, point.z)) and dy > -0.06 and dy < 0.4:
+			return v
+	return null
+
+
 func adjust_drop(p: Pickable, point: Vector3) -> Vector3:
 	var v := Vessel.of(p)
 	if v == null or not v.is_cookware():
@@ -210,6 +275,8 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 		return ""
 	if held.kind == "ladle" and tv.vtype == "pot" and not tv.contents.is_empty():
 		return "국자로 젓기" + (" (계란이 터져요)" if tv.has("egg") else "")
+	if held.kind == "cooking_oil":
+		return "기름 두르기" if tv.vtype == "pan" and not tv.oil else ""
 	if tv.vtype == "tray" and hv and hv.vtype in ["bowl", "plate", "cup", "can"] and not hv.is_empty():
 		return "쟁반에 담기"
 	if hv and hv.vtype == "tray" and tv.vtype in ["bowl", "plate", "cup", "can"] and not tv.is_empty():
@@ -380,6 +447,8 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 		return false
 	if held.kind == "ladle" and tv.vtype == "pot":
 		return tv.stir()
+	if held.kind == "cooking_oil":
+		return tv.vtype == "pan" and tv.add_oil()
 	if tv.vtype == "tray" and hv and hv.vtype in ["bowl", "plate", "cup", "can"] and not hv.is_empty():
 		player.held = null
 		if hud:
@@ -473,16 +542,27 @@ func _use_station(held: Pickable, hv: Vessel, ing: String, tool: bool, st: Stati
 	return false
 
 
+## A dish / drink goes onto a tray: it becomes the tray's child (moves with it) but stays its
+## own pickable — on a tray that is set down it can be lifted off again, swapped, put back.
 func put_on_tray(dish: Pickable, tray: Vessel) -> bool:
-	if tray.tray_items.size() >= 3 or dish in tray.tray_items:
+	if dish in tray.tray_items or dish == tray.pickable:
 		return false
-	var slot := tray.tray_items.size()
+	var slot := tray.tray_free_slot()
+	if slot < 0:
+		if hud:
+			hud.flash_hint("쟁반이 꽉 찼어요 (3개까지)")
+		return false
+	if dish.on_tray and Vessel.of(dish.on_tray):
+		Vessel.of(dish.on_tray).tray_remove(dish)
 	tray.tray_items.append(dish)
 	dish.held = false
+	dish.on_tray = tray.pickable
+	dish.set_meta("tray_slot", slot)
 	dish._set_physics(false)
 	dish.item.reparent(tray.item, false)
-	dish.item.position = Vector3(-0.12 + 0.12 * slot, 0.01, 0.0 if slot != 1 else -0.03)
+	dish.item.position = Vessel.TRAY_SLOTS[slot]
 	dish.item.rotation = Vector3.ZERO
+	dish.set_enabled(not tray.pickable.held)     # resting tray: each dish can be picked off
 	AudioDirector.play("tray_set", tray.item.global_position)
 	var dv := Vessel.of(dish)
 	if dv and dv.dish.get("menu", "") != "":

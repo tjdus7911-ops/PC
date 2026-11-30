@@ -41,7 +41,17 @@ var fired: Array = []                ## event indices already run
 var log_lines: Array = []            ## what happened, in order (tests / debugging)
 var ghost: Dictionary = {}
 var _ghost_t := 0.0
-var _boss_spoken := false
+var briefing_done := false
+var _brief_i := 0                    ## next briefing line (resumes there if Esc closed it)
+var _brief_running := false
+var _brief_auto := false             ## walked up to him once: started without pressing E
+const BRIEF_AUTO_RADIUS := 2.3
+const BRIEFING := [
+	["오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.", "네. 알겠습니다."],
+	["주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.", "네."],
+	["벽에 붙은 야간 근무 수칙도 꼭 지키고. 화장실은 두 시간마다 한 번씩 보고.", "네."],
+	["아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", "…네."],
+]
 var _knocked := false
 var _stalls_checked: Dictionary = {}
 
@@ -50,7 +60,7 @@ static func task_commute() -> GuideTask:
 	return GuideTask.make("commute", "PC방으로 출근하세요.", [
 		{"id": "stairs", "text": "지하 계단으로 내려가세요.", "target": "stairs_top", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4},
 		{"id": "enter", "text": "출입문을 열고 PC방으로 들어가세요.", "target": "entrance_door", "kind": "destination", "complete_on": "zone:counter"},
-		{"id": "counter", "text": "카운터로 가서 사장님을 만나세요.", "target": "counter", "kind": "destination", "complete_on": "reach", "reach_radius": 1.2},
+		{"id": "boss", "text": "카운터 안쪽의 김 사장님에게 말을 거세요. (E)", "target": "boss", "complete_on": "event:briefing_done"},
 		{"id": "notebook", "text": "카운터 위 업무수첩을 집으세요.", "target": "work_notebook"},
 		{"id": "manual", "text": "주방 벽면 조리 매뉴얼을 확인하세요.", "target": "cooking_manual"},
 		{"id": "seats", "text": "관리 PC에서 좌석 현황을 확인하세요.", "target": "counter_pc"},
@@ -91,6 +101,9 @@ func start() -> void:
 	hud.set_clock("21:55")
 	if npcs:
 		npcs.spawn_boss()
+		GuideManager.register_target("boss", npcs.boss.talk_spot, {"label": "김 사장"})
+		npcs.boss.talk_spot.verb = "말 걸기 (인수인계)"
+		npcs.talk_hooks.append(_story_talk)
 	GuideManager.set_tutorial(true)
 	GuideManager.add_task(task_commute(), true)
 	GuideManager.objective_changed.connect(_on_objective)
@@ -113,31 +126,72 @@ func _autosave() -> void:
 
 
 func _on_objective() -> void:
+	pass
+
+
+## 김 사장's hand-over. Required story first: until it is done, talking to him (from any
+## distance the talk prompt shows) runs the briefing, never his everyday lines. Esc closes it;
+## talking to him again resumes at the line where it stopped.
+func _story_talk(n: NPC) -> bool:
+	if npcs == null or n != npcs.boss or briefing_done:
+		return false
+	if not _brief_running:
+		_run_briefing()
+	return true
+
+
+func _boss_step_current() -> bool:
 	var t := GuideManager.get_task("commute")
-	if t and not _boss_spoken and t.completed.has("counter"):
-		_boss_spoken = true
-		if fast_tutorial:
-			if npcs:
-				npcs.boss_leave()
+	return t != null and t.current().get("id", "") == "boss"
+
+
+func _run_briefing() -> void:
+	if briefing_done or _brief_running:
+		return
+	_brief_running = true
+	_note("briefing")
+	if fast_tutorial:
+		_brief_i = BRIEFING.size()
+	var boss: NPC = npcs.boss if npcs else null
+	while _brief_i < BRIEFING.size():
+		if boss and is_instance_valid(boss) and npcs.player:
+			boss.face(npcs.player.global_position - boss.global_position)
+			boss.play("talk")
+		var line: Array = BRIEFING[_brief_i]
+		hud.show_dialogue("김 사장", line[0], [line[1]], true)
+		var c: int = await hud.dialogue_choice
+		if c < 0:                       # Esc: stop here, resume later
+			_brief_running = false
+			if boss and is_instance_valid(boss):
+				boss.play("idle")
+			hud.toast("chat", "김 사장", "사장님에게 다시 말을 걸면 이어서 들을 수 있습니다.", 4.0)
+			_note("briefing_paused_%d" % _brief_i)
 			return
-		if npcs and npcs.boss:
-			npcs.boss.face(npcs.player.global_position - npcs.boss.global_position)
-			npcs.boss.play("talk")
-		hud.show_dialogue("김 사장", "오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.",
-			["네. 알겠습니다."])
-		await hud.dialogue_choice
-		hud.show_dialogue("김 사장", "주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.", ["네."])
-		await hud.dialogue_choice
-		hud.show_dialogue("김 사장", "벽에 붙은 야간 근무 수칙도 꼭 지키고. 화장실은 두 시간마다 한 번씩 보고.", ["네."])
-		await hud.dialogue_choice
-		hud.show_dialogue("김 사장", "아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", ["…네."])
-		await hud.dialogue_choice
-		if npcs:
-			npcs.boss_leave()
+		_brief_i += 1
+	_brief_running = false
+	briefing_done = true
+	_note("briefing_done")
+	_end_briefing()
+
+
+## Hand-over finished (or skipped by a test / an old save): the boss's ordinary talk again, no
+## guide target, he goes home.
+func _end_briefing() -> void:
+	briefing_done = true
+	if npcs and npcs.boss and is_instance_valid(npcs.boss):
+		npcs.boss.talk_spot.verb = "말 걸기"
+	GuideManager.unregister_target("boss")
+	GuideManager.notify("event:briefing_done")
+	if npcs:
+		npcs.boss_leave()
 
 
 func _on_finished(task: GuideTask) -> void:
 	if task.id == "commute":
+		if not briefing_done:
+			_end_briefing()
+			if npcs:
+				npcs.boss_leave()
 		phase = "tutorial"
 		hud.set_clock("22:00")
 		var first := orders.create(12, "egg_ramen", [], "no_break", true)
@@ -159,6 +213,13 @@ func _on_first_order_done(_t) -> void:
 
 # ------------------------------------------------------------------ the night
 func _process(delta: float) -> void:
+	if phase == "commute" and not briefing_done and not _brief_running and not _brief_auto and _boss_step_current() \
+			and npcs and npcs.boss and npcs.player and not hud.is_menu_open():
+		var d: Vector3 = npcs.player.global_position - npcs.boss.global_position
+		d.y = 0.0
+		if d.length() < BRIEF_AUTO_RADIUS:
+			_brief_auto = true            # walking up to him starts it once; after Esc, E resumes
+			_run_briefing()
 	if phase == "work":
 		var m := seats.shift_minutes()
 		hud.set_clock(seats.clock_text())

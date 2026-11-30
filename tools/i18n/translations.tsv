@@ -650,3 +650,30 @@ PC방으로 출근하세요.	Head to work at the PC bang.	PC房へ出勤して�
 높음	High	高
 전체 화면	Fullscreen	フルスクリーン
 수직 동기화 (VSync)	Vertical sync (VSync)	垂直同期 (VSync)
+   가려짐: 	   Hidden: 	   遮られている: 
+   대상 {0} · 완료 조건 {1}	   Target {0} · done when {1}	   対象 {0} · 完了条件 {1}
+ (계란이 터져요)	 (the egg will break)	（卵が割れます）
+가려짐: 	Hidden: 	遮られている: 
+가이드 포인터     : {0}개 · 표시 {1} · 화면 안 {2} · 거리 {3} m	Guide pointers    : {0} · shown {1} · on screen {2} · distance {3} m	ガイドポインター : {0}個 · 表示 {1} · 画面内 {2} · 距離 {3} m
+국자로 젓기	Stir with the ladle	おたまで混ぜる
+다시 만들어 주세요 · {0}번 {1}	Please make it again · Seat {0} {1}	作り直してください · {0}番 {1}
+대상 없음	No target	対象なし
+들고 있는 {0}(으)로 {1}에서 할 수 있는 일이 없음	Nothing to do at {1} with the {0} you're holding	持っている{0}で{1}にできることはありません
+들고 있음         : {0}	Holding           : {0}	所持             : {0}
+마지막 실패 사유   : {0}	Last failure      : {0}	最後の失敗理由   : {0}
+말 걸기 (인수인계)	Talk (hand-over)	話しかける（引き継ぎ）
+사장님에게 다시 말을 걸면 이어서 들을 수 있습니다.	Talk to the boss again to hear the rest.	店長にもう一度話しかけると続きを聞けます。
+상호작용 대상     : {0}	Interaction target: {0}	インタラクト対象 : {0}
+식용유	Cooking oil	サラダ油
+없음 — 	None — 	なし — 
+외곽선 표시 중    : {0}	Outlined          : {0}	輪郭表示中       : {0}
+이벤트:	Event:	イベント:
+인덕션 옆 노란 식용유를 들고 팬에 두르세요. (E)	Take the yellow cooking oil next to the induction and oil the pan. (E)	IHコンロの横の黄色いサラダ油を持って、フライパンに油をひいてください。(E)
+쟁반의 음식은 쓰레기통에 버리고 처음부터 다시 조리하세요.	Throw the food on the tray in the trash and cook it again from the start.	トレーの料理はゴミ箱に捨てて、最初から作り直してください。
+쟁반이 꽉 찼어요 (3개까지)	The tray is full (3 at most)	トレーがいっぱいです（3つまで）
+조준 광선 첫 충돌 : {0}	Aim ray first hit : {0}	照準レイ最初の衝突 : {0}
+조준 범위 안에 상호작용 대상 없음	Nothing to interact with in aim range	照準範囲内にインタラクト対象がありません
+카운터 안쪽의 김 사장님에게 말을 거세요. (E)	Talk to Mr. Kim behind the counter. (E)	カウンターの中のキム店長に話しかけてください。(E)
+현재 업무/조리 단계: -	Current job / cooking step: -	現在の業務/調理ステップ: -
+현재 업무/조리 단계: {0} · {1}  ({2})	Current job / cooking step: {0} · {1}  ({2})	現在の業務/調理ステップ: {0} · {1}  ({2})
+후보 {0}개 (실제크기 거리 m / 점수):	{0} candidates (true-size distance m / score):	候補 {0}個（実サイズ距離 m / スコア）:

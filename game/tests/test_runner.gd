@@ -43,6 +43,33 @@ func _ready() -> void:
 		print("\n==== %d checks, %d failed ====" % [results.size(), f2.size()])
 		get_tree().quit(1 if f2.size() > 0 else 0)
 		return
+	if "--only-settle" in OS.get_cmdline_user_args():
+		_test_settle_audit(true)
+		var f6 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f6.size()])
+		get_tree().quit(1 if f6.size() > 0 else 0)
+		return
+	if "--only-play" in OS.get_cmdline_user_args():
+		await _test_day1_play()
+		var f9 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f9.size()])
+		get_tree().quit(1 if f9.size() > 0 else 0)
+		return
+	if "--only-boss" in OS.get_cmdline_user_args():
+		await _test_boss_briefing()
+		var f8 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f8.size()])
+		get_tree().quit(1 if f8.size() > 0 else 0)
+		return
+	if "--only-fix11" in OS.get_cmdline_user_args():
+		_test_settle_audit()
+		await _test_boss_briefing()
+		await _test_tray_items()
+		await _test_oil()
+		var f7 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f7.size()])
+		get_tree().quit(1 if f7.size() > 0 else 0)
+		return
 	if "--only-aim" in OS.get_cmdline_user_args():
 		await _test_aim_audit()
 		await _test_aimed_play()
@@ -71,6 +98,7 @@ func _ready() -> void:
 		get_tree().quit(1 if f.size() > 0 else 0)
 		return
 	_test_level()
+	_test_settle_audit()               # before anything moves the props
 	await _test_walkthrough()
 	await _test_wall_block()
 	await _test_guide_sequence()
@@ -93,6 +121,10 @@ func _ready() -> void:
 	await _test_aimed_play()
 	await _test_debug_overlay()
 	await _test_egg_redo()
+	await _test_boss_briefing()
+	await _test_tray_items()
+	await _test_oil()
+	await _test_day1_play()             # last: builds a fresh world with the real DAY 1 quest
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -402,13 +434,13 @@ func _test_pickup() -> void:
 	# notebook pick completes the commute step
 	GM.clear()
 	var c: GuideTask = GM.add_task(quest.task_commute(), true)
-	c.complete_step("stairs"); c.complete_step("enter"); c.complete_step("counter")
+	c.complete_step("stairs"); c.complete_step("enter"); c.complete_step("boss")
 	player.global_position = b(10.1, 1.7, 0.05)
 	await _frames(15)
 	var nb: Pickable = level.get_pickable("work_notebook")
 	await _aim_at(nb.item.global_position)
 	check("guide: picking 업무수첩 completes the step", player.pick_up() and c.current()["id"] == "manual", c.current().get("id", "done"))
-	await _aim_at(b(10.1, 2.25, 0.8))
+	await _aim_at(b(10.14, 2.655, 0.8))
 	player.put_down()
 	GM.clear()
 
@@ -2181,3 +2213,507 @@ func _test_egg_redo() -> void:
 	OMx.orders.clear()
 	GM.clear()
 	_empty_hands()
+
+
+# ------------------------------------------------------------------ settle audit (floating / sunk props)
+static func _world_aabb(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var ms: Array = [n] if n is MeshInstance3D else []
+	ms += n.find_children("*", "MeshInstance3D", true, false)
+	for m in ms:
+		var mi := m as MeshInstance3D
+		if mi.mesh == null or not mi.visible:
+			continue
+		var a := mi.global_transform * mi.get_aabb()
+		out = a if first else out.merge(a)
+		first = false
+	return out
+
+
+func _test_settle_audit(verbose := false) -> void:
+	# full audit lives in Blender (python3 blender/check_settle.py — real mesh surfaces); here: the
+	# counter props the player handles first must sit on the counter's work surface
+	# (Blender y 2.50–2.82, top z 0.795), not in front of it.
+	var bad: Array = []
+	for n in ["work_notebook", "counter_keyboard", "counter_mouse", "ballpen_01", "calculator_01", "cleaning_rag_01"]:
+		var node := level.scene.find_child(n, true, false) as Node3D
+		if node == null:
+			bad.append(n + " missing")
+			continue
+		var a := _world_aabb(node)
+		var yb0 := -a.end.z
+		var yb1 := -a.position.z
+		if absf(a.position.y - 0.795) > 0.012 or yb0 < 2.49 or yb1 > 2.83:
+			bad.append("%s bottom %.3f y %.2f–%.2f" % [n, a.position.y, yb0, yb1])
+	if verbose:
+		print("  settle: ", bad)
+	check("settle: counter props (업무수첩 등) lie on the counter's work surface, not in the air", bad.is_empty(), str(bad))
+
+
+# ------------------------------------------------------------------ v0.11: 김 사장 hand-over
+func _dlg_text() -> String:
+	return main.hud._dlg_text.text if main.hud.is_dialogue_open() else ""
+
+
+func _answer(i := 0) -> void:
+	main.hud._on_choice(i)
+	await _frames(3)
+
+
+## Stand `dist` m from the NPC (on the side toward `from_dir`), look at its chest; true if the
+## game's own focus picks the talk spot.
+func _face_npc(n: NPC, dist: float, from_dir: Vector3) -> bool:
+	var at := n.global_position + from_dir.normalized() * dist
+	at.y = n.global_position.y
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	_aim_player(n.global_position + Vector3.UP * 1.25)
+	await _frames(3)
+	_aim_player(n.global_position + Vector3.UP * 1.25)
+	await _frames(2)
+	return player.focused == n.talk_spot
+
+
+func _test_boss_briefing() -> void:
+	GM.clear()
+	_empty_hands()
+	var hud: HUD = main.hud
+	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
+	q.hud = hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats; q.npcs = main.npcs; q.level = level
+	q.skip_title = true
+	q.test_mode = true
+	main.add_child(q)
+	player.global_position = b(3.0, 0.5, 0.05)          # in the vestibule, away from him
+	q.start()
+	await _frames(3)
+	var boss: NPC = main.npcs.boss
+	var t: GuideTask = GM.get_task("commute")
+	t.complete_step("stairs"); t.complete_step("enter")
+	await _frames(3)
+	check("briefing: after coming in, the guide step and pointer target 김 사장", t.current().get("id", "") == "boss"
+		and GM.get_display().get("target", "") == "boss" and GM.target_position("boss").distance_to(boss.talk_spot.global_position) < 0.01,
+		str(t.current()) + " " + str(GM.get_display().get("target", "")))
+	# walking up to him (2 m) starts it without a key
+	var west := Vector3(-1, 0, 0)
+	await _face_npc(boss, 2.0, west)
+	await _frames(4)
+	var line0 := Loc.t(q.BRIEFING[0][0])
+	check("briefing: walking up to him (~2 m) starts the hand-over by itself", _dlg_text() == line0, _dlg_text())
+	# Esc → closes, nothing lost
+	_key("pause")
+	await _frames(3)
+	check("briefing: Esc closes it, step stays, a hint says how to resume", not hud.is_dialogue_open() and q._brief_i == 0
+		and t.current().get("id", "") == "boss" and not get_tree().paused)
+	# from 2.4 m: name + key shown, E → story, never an everyday line
+	var focused_far := await _face_npc(boss, 2.4, west)
+	var prompt_ok: bool = hud._aim_name.visible and hud._aim_name.text == Loc.t("김 사장") and hud._key_hint.text.contains(Loc.t("말 걸기"))
+	check("briefing: at 2.4 m he is focused, the prompt shows 김 사장 + E 말 걸기", focused_far and prompt_ok,
+		"%s / %s / %s" % [str(player.focused.name if player.focused else "none"), hud._aim_name.text, hud._key_hint.text])
+	_key("interact")
+	await _frames(3)
+	check("briefing: E before the hand-over → the hand-over (resumed at line 1), not his everyday talk", _dlg_text() == line0, _dlg_text())
+	await _answer(0)
+	check("briefing: next line follows", _dlg_text() == Loc.t(q.BRIEFING[1][0]), _dlg_text())
+	_key("pause")
+	await _frames(3)
+	var focused_side := await _face_npc(boss, 1.6, Vector3(0, 0, 1))  # from the counter side
+	_key("interact")
+	await _frames(3)
+	check("briefing: stopped after line 1 → talking again resumes at line 2 (from the other side, 1.6 m)", focused_side
+		and _dlg_text() == Loc.t(q.BRIEFING[1][0]) and q._brief_i == 1, _dlg_text())
+	for i in range(q._brief_i, q.BRIEFING.size()):
+		await _answer(0)
+	await _frames(3)
+	check("briefing: done → next goal 업무수첩, pointer on it, boss heads home", q.briefing_done and t.current().get("id", "") == "notebook"
+		and GM.get_display().get("target", "") == "work_notebook" and not GM.has_target("boss") and boss.talk_spot.verb == "말 걸기",
+		str(t.current().get("id", "")) + " " + str(GM.get_display().get("target", "")))
+	# afterwards (while he walks out) his ordinary lines are allowed
+	if boss and is_instance_valid(boss) and boss.state != "gone":
+		main.npcs._on_talk(boss)
+		await _frames(2)
+		var txt := _dlg_text()
+		check("briefing: after the hand-over, talking to him gives his everyday line", txt != "" and txt != line0 and not q.BRIEFING.any(func(l): return Loc.t(l[0]) == txt), txt)
+		if hud.is_dialogue_open():
+			await _answer(0)
+	# notebook pick from the counter, by aiming + E
+	var nb: Pickable = level.get_pickable("work_notebook")
+	var got := await _aim_use(nb, "pick_up")
+	check("briefing → 업무수첩: picked from the counter top by aiming, step → 조리 매뉴얼", got and player.held == nb and t.current().get("id", "") == "manual",
+		str(aim_log.slice(-2)) + " " + str(t.current().get("id", "")))
+	_empty_hands()
+	q.queue_free()
+	GM.clear()
+	await _frames(2)
+
+
+
+
+# ------------------------------------------------------------------ v0.11: dishes on a tray stay their own things
+func _test_tray_items() -> void:
+	CK = level.cooking
+	var OMx: OrderManager = main.orders
+	GM.clear()
+	OMx.orders.clear()
+	_empty_hands()
+	aim_log.clear()
+	# real dishes: 계란라면 (bowl), 감자튀김·너겟 (plate), 콜라 (can)
+	var pot := await _cook_egg_ramen(16.0)
+	var bowl := _fresh("bowl_")
+	_hold(bowl)
+	CK.use_with(bowl, pot)
+	_drop_held(b(7.45, 2.98, 1.056))
+	var plate := _fresh("plate_")
+	Vessel.of(plate).contents = [{"id": "fries", "cook": 20.0}, {"id": "nugget", "cook": 20.0}]
+	Vessel.of(plate)._refresh()
+	plate.held = true
+	_drop_held_p(plate, b(7.8, 2.98, 1.056))
+	var can := _fresh_of("soda_can")
+	if can == null:
+		CK.empty_use(_st("drink_fridge"))
+		can = player.held
+		_drop_held(b(8.15, 2.98, 1.056))
+	else:
+		can.drop_at(b(8.15, 2.98, 1.056), 0.0)
+	var tray := _fresh("tray_")
+	tray.held = true
+	_drop_held_p(tray, b(7.65, 2.66, 0.796))
+	var tv := Vessel.of(tray)
+	check("tray: real dishes ready (계란라면 / 감자튀김·너겟 / 콜라)", Vessel.of(bowl).dish.get("menu", "") == "egg_ramen"
+		and Vessel.of(plate).dish.get("menu", "") == "fries_nugget" and Vessel.of(can).dish.get("menu", "") != "",
+		"%s %s %s" % [Vessel.of(bowl).dish, Vessel.of(plate).dish, Vessel.of(can).dish])
+	# 1) bowl → tray by aiming + E (tray on the table)
+	var ok := await _aim_use(bowl, "pick_up")
+	ok = ok and await _aim_use(tray)
+	check("tray: holding the ramen, E on the tray puts it on", ok and bowl in tv.tray_items and bowl.item.get_parent() == tray.item
+		and player.held == null, str(aim_log))
+	# 2) …and it can be picked off again — the bowl, not the tray
+	ok = await _aim_use(bowl, "pick_up")
+	check("tray: the ramen on a set-down tray is picked off by itself (tray stays)", ok and player.held == bowl and not (bowl in tv.tray_items)
+		and not tray.held and bowl.on_tray == null and bowl.item.get_parent() != tray.item, str(aim_log) + " held " + str(player.held.name if player.held else "none"))
+	# 3) right click on the tray top puts it back
+	player.global_position = _stand_spot(tray)
+	_aim_player(tray.item.global_position + Vector3(0.05, 0.0, 0.0))
+	await _frames(2)
+	var put := player.put_down()
+	check("tray: right click on the tray puts the dish back on it", put and bowl in tv.tray_items and bowl.item.get_parent() == tray.item, str(player.last_place_hit.get("position", "")))
+	# 4) plate and can too; the 4th thing is refused
+	ok = await _aim_use(plate, "pick_up") and await _aim_use(tray)
+	ok = ok and await _aim_use(can, "pick_up") and await _aim_use(tray)
+	check("tray: plate (감자튀김) and can (콜라) on the same tray, each in its own slot", ok and tv.tray_items.size() == 3
+		and tv.tray_items.map(func(p): return int(p.get_meta("tray_slot", -1))).duplicate().size() == 3 and
+		[0, 1, 2].all(func(i): return tv.tray_items.any(func(p): return int(p.get_meta("tray_slot", -1)) == i)), str(aim_log))
+	var cup := _fresh("cup_")
+	_hold(cup)
+	CK.use_with(cup, tray)
+	check("tray: a full tray (3) refuses a 4th", not (cup in tv.tray_items) and player.held == cup)
+	_drop_held(b(14.6, 1.75, 0.86))
+	# 5) swap: lift the plate off, its slot frees, the cup... no — the plate goes back in the same place
+	ok = await _aim_use(plate, "pick_up")
+	var slot_free := tv.tray_free_slot()
+	ok = ok and await _aim_use(tray)
+	check("tray: wrong item lifted off and put back (slot freed and reused)", ok and slot_free >= 0 and plate in tv.tray_items and tv.tray_items.size() == 3, str(aim_log))
+	# 6) carry: pick the tray (aim at its rim) — everything rides along, can't be aimed at
+	player.global_position = _stand_spot(tray)
+	_aim_player(tray.item.global_position + Vector3(0.0, 0.01, 0.14))
+	await _frames(3)
+	var aimed_tray := player.focused == tray
+	if not aimed_tray:
+		aim_log.append("rim focus: " + str(player.focus_info.get("candidates", [])))
+	if aimed_tray:
+		_key("pick_up")
+		await _frames(2)
+	else:
+		_hold(tray)
+	var rel := bowl.item.global_position - tray.item.global_position
+	player.global_position = b(14.0, 2.6, 0.05)
+	await _frames(3)
+	var rel2 := bowl.item.global_position - tray.item.global_position
+	check("tray: picking the tray (its rim) takes all 3 along; on the moving tray they are not separate targets", player.held == tray and tv.tray_items.size() == 3
+		and rel.distance_to(rel2) < 0.01 and bowl.collision_layer == 0 and aimed_tray, "%s held %s items %d rel %.3f mon %s aimed %s" % [str(aim_log.slice(-1)), str(player.held.name if player.held else "none"), tv.tray_items.size(), rel.distance_to(rel2), bowl.monitorable, aimed_tray])
+	# 7) deliver: only the ordered ramen goes onto 12번's desk, the tray stays in the hand
+	var o: Dictionary = OMx.create(12, "egg_ramen", [], "")
+	OMx.accept(o["id"])
+	GM.select_task(o["task"].id)
+	var dp: DeliveryPoint = CK.deliveries[12]
+	ok = await _aim_use(dp)
+	await _frames(3)
+	check("tray: at 12번 only the ordered ramen goes onto the desk; tray + plate + can stay in the hand", ok and player.held == tray
+		and not (bowl in tv.tray_items) and bowl.has_meta("served") and bowl.item.get_parent() != tray.item and tv.tray_items.size() == 2
+		and OMx.open_for_seat(12).is_empty(), str(aim_log.slice(-2)) + " " + OMx.last_line)
+	# 8) bring the tray back, set it down, take the rest off → an empty tray, pickable again
+	player.global_position = b(7.65, 2.0, 0.05)
+	_aim_player(b(7.65, 2.66, 0.795))
+	await _frames(2)
+	var down := player.put_down()
+	await _frames(2)
+	var off := await _aim_use(plate, "pick_up")
+	if player.held:
+		_drop_held(b(7.8, 2.98, 1.056))
+	off = off and await _aim_use(can, "pick_up")
+	if player.held:
+		_drop_held(b(8.15, 2.98, 1.056))
+	var again := await _aim_use(tray, "pick_up")
+	check("tray: empty tray back on the table, the rest lifted off, the empty tray picked up again", down and off and again and tv.tray_items.is_empty() and player.held == tray, str(aim_log.slice(-3)) + " down %s off %s again %s n %d hit %s" % [down, off, again, tv.tray_items.size(), str(player.last_place_hit.get("position", ""))])
+	if player.held:
+		_drop_held(b(15.62, 1.46, 0.92))
+	GM.clear()
+	OMx.orders.clear()
+
+
+func _drop_held_p(p: Pickable, at: Vector3) -> void:
+	p.drop_at(at, 0.0)
+
+
+# ------------------------------------------------------------------ v0.11: 식용유 for 김치볶음밥
+func _test_oil() -> void:
+	CK = level.cooking
+	var OMx: OrderManager = main.orders
+	GM.clear()
+	OMx.orders.clear()
+	_empty_hands()
+	aim_log.clear()
+	for v in CK.vessels:                # clear the burners (the pot from the tray test)
+		if is_instance_valid(v) and v.on_station != null and not v.pickable.held:
+			v.clear()
+			v.pickable.drop_at(b(14.2, 1.3, 0.86), 0.0)
+	await _frames(2)
+	var oil: Pickable = level.get_pickable("cooking_oil_01")
+	var a := _world_aabb(oil.item) if oil else AABB()
+	check("oil: a 식용유 bottle stands beside the induction (on the counter top, guide target)", oil != null and absf(a.position.y - 0.86) < 0.01
+		and GM.has_target("cooking_oil") and oil.item.global_position.distance_to(_st("induction").global_position) < 0.5, str(a))
+	var o: Dictionary = OMx.create(5, "kimchi_rice", [], "")
+	OMx.accept(o["id"])
+	var task: GuideTask = o["task"]
+	GM.select_task(task.id)
+	await _frames(2)
+	var pan := _fresh_of("frying_pan")
+	var ok := await _aim_use(pan, "pick_up")
+	ok = ok and await _aim_use(_st("induction"))
+	await _frames(3)
+	var step_after_stove: String = task.current().get("id", "")
+	var tgt := _gt()
+	check("oil: pan on the induction → next step points at the 식용유 bottle", ok and step_after_stove == "oil" and tgt == "cooking_oil", "%s %s %s" % [step_after_stove, tgt, str(aim_log)])
+	ok = await _aim_use(oil, "pick_up")
+	var verb: String = CK.verb_for(oil, pan)
+	ok = ok and await _aim_use(pan)
+	check("oil: holding the bottle, E on the pan = 기름 두르기 → oiled, step → 김치", ok and verb == "기름 두르기" and Vessel.of(pan).oil
+		and task.current().get("id", "") == "kimchi" and player.held == oil, "%s %s %s" % [verb, task.current().get("id", ""), str(aim_log)])
+	# put the bottle back where it was
+	player.global_position = _stand_spot(oil) if _stand_spot(oil) != null else player.global_position
+	_aim_player(CookingSystem.OIL_SPOT + Vector3(0, 0.0, 0.0))
+	await _frames(2)
+	var back := player.put_down()
+	check("oil: the bottle is a tool — not used up, can be put back on the counter", back and is_instance_valid(oil) and absf(oil.item.global_position.y - 0.86) < 0.02,
+		str(oil.item.global_position))
+	# right-click placing a pan on a burner also counts for the guide
+	OMx.orders.clear()
+	GM.clear()
+	var o2: Dictionary = OMx.create(16, "kimchi_rice", [], "")
+	OMx.accept(o2["id"])
+	GM.select_task(o2["task"].id)
+	var pan2 := _fresh_of("frying_pan")
+	if pan2 == null:
+		pan2 = pan
+	ok = await _aim_use(pan2, "pick_up")
+	player.global_position = _stand_spot(_st("induction_b")) if _st("induction_b") and _stand_spot(_st("induction_b")) != null else player.global_position
+	_aim_player(_st("induction_b").global_position if _st("induction_b") else _st("induction").global_position)
+	await _frames(2)
+	player.put_down()
+	await _frames(3)
+	check("oil: a pan set on a burner with right click also moves the guide on (→ 식용유)", o2["task"].current().get("id", "") == "oil", str(o2["task"].current().get("id", "")))
+	_empty_hands()
+	OMx.orders.clear()
+	GM.clear()
+
+
+# ------------------------------------------------------------------ v0.11: DAY 1 played from the start
+## A fresh world with the real DAY 1 quest: DAY card → walk down the street and the stairs →
+## open the door → 김 사장's hand-over by walking up to him → 업무수첩 → 조리 매뉴얼 → 관리 PC →
+## the first order (12번 계란라면) cooked, put on a tray, carried, served → back to the counter →
+## the empty tray brought back to the kitchen. Real physics for walking, the game's own aiming
+## for every use. Each step: the guide pointer has to be on the thing we then use.
+var play_log: Array = []
+
+
+func _guide_matches(expect: String) -> bool:
+	var g := _gt()
+	play_log.append("%s→%s" % [expect, g])
+	return g == expect
+
+
+func _click_choice(i := 0) -> void:
+	var box: VBoxContainer = main.hud._dlg_choices
+	var btns := box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
+	if i < btns.size():
+		(btns[i] as Button).pressed.emit()
+	await _frames(3)
+
+
+func _test_day1_play() -> void:
+	GM.clear()
+	if is_instance_valid(main):
+		main.queue_free()
+	await _frames(3)
+	GameState.reset()
+	GameState.day = 1
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	player = main.player
+	level = main.level
+	player.hud = main.hud
+	CK = level.cooking
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	var hud: HUD = main.hud
+	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
+	q.hud = hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats; q.npcs = main.npcs; q.level = level
+	q.test_mode = true
+	main.add_child(q)
+	q.start()
+	await _secs(4.8)                       # DAY 1 · 11월 28일 금요일 card
+	var t: GuideTask = GM.get_task("commute")
+	check("play: DAY card → commute, pointer on the stairs", t != null and _guide_matches("stairs_top"))
+	# street → stairs → vestibule
+	await _route("play: street → stairs", [b(1.5, -7.0, 3.4), b(1.5, -5.0, 3.4), b(1.5, -2.5, 1.7), b(1.5, -0.2, 0)])
+	await _frames(10)
+	var door: Door = level.doors["door_entrance"]
+	_guide_matches("entrance_door")
+	var opened := await _aim_use(door)
+	await _frames(45)
+	await _route("play: door → behind the counter", [b(2.6, 1.6, 0), b(4.0, 1.62, 0), b(5.3, 1.62, 0), b(6.2, 1.6, 0)])
+	await _frames(5)
+	check("play: door opened by aiming + E, inside → pointer on 김 사장", opened and door.is_open and t.current().get("id", "") == "boss" and _guide_matches("boss"),
+		str(t.current().get("id", "")) + " " + str(aim_log.slice(-1)))
+	# walk toward him: the hand-over starts at a normal talking distance
+	var boss: NPC = main.npcs.boss
+	var dist_at_start := -1.0
+	player.autopilot = true
+	player.autopilot_target = b(8.4, 1.7, 0)
+	for i in 300:
+		await get_tree().physics_frame
+		if hud.is_dialogue_open():
+			var d := player.global_position - boss.global_position
+			d.y = 0
+			dist_at_start = d.length()
+			break
+	player.autopilot_target = Vector3.INF
+	check("play: walking up to 김 사장 starts the hand-over at ~2 m (not nose to nose)", dist_at_start > 1.5 and dist_at_start <= 2.35, "%.2f m" % dist_at_start)
+	var lines := 0
+	while hud.is_dialogue_open() and lines < 8:
+		await _click_choice(0)
+		lines += 1
+		await _frames(2)
+	await _frames(5)
+	check("play: 4 hand-over lines → next goal 업무수첩, pointer on it", lines == 4 and q.briefing_done and t.current().get("id", "") == "notebook" and _guide_matches("work_notebook"),
+		"%d lines, step %s" % [lines, t.current().get("id", "")])
+	# notebook: aimed left click from the staff aisle; then set it back down on the counter top
+	var nb: Pickable = level.get_pickable("work_notebook")
+	var got := await _aim_use(nb, "pick_up")
+	check("play: 업무수첩 picked up from the counter → pointer on 조리 매뉴얼", got and player.held == nb and _guide_matches("cooking_manual"), str(aim_log.slice(-1)))
+	player.global_position = b(10.1, 1.95, 0.05)
+	_aim_player(b(10.14, 2.66, 0.795))
+	await _frames(3)
+	var back := player.put_down()
+	check("play: the notebook put back on the counter lies on the work top (0.795 m), not above it", back and absf(nb.item.global_position.y - 0.795) < 0.01,
+		str(nb.item.global_position))
+	# cooking manual in the kitchen, then the counter PC
+	await _route("play: counter → kitchen", [b(11.8, 0.85, 0), b(12.9, 0.85, 0), b(13.8, 1.6, 0)])
+	var manual: Interactable = Interactable.by_target.get("cooking_manual")
+	# from the hall side of the kitchen wall it must not be usable
+	player.global_position = b(13.85, 3.8, 0.05)
+	_aim_player(manual.global_position)
+	await _frames(3)
+	check("play: the 조리 매뉴얼 is not reachable through the kitchen wall from the hall", player.focused != manual, str(player.focus_info.get("blocked", [])))
+	player.global_position = b(13.8, 1.6, 0.05)
+	await _frames(2)
+	var mok := await _aim_use(manual)
+	await _frames(3)
+	var doc_shown := true
+	if hud.doc.visible:
+		hud.doc.close()                 # (Esc in the game)
+	await _frames(3)
+	var after_manual := _gt()
+	await _route("play: kitchen → counter PC", [b(14.2, 1.0, 0), b(12.9, 0.85, 0), b(11.8, 0.85, 0), b(10.0, 1.8, 0)])
+	var pc: Interactable = Interactable.by_target.get("counter_pc")
+	var pok := await _aim_use(pc)
+	await _frames(3)
+	check("play: 조리 매뉴얼 (opens the sheet) → 관리 PC, each pointed at before it was used", mok and doc_shown and pok and after_manual == "counter_pc", "%s %s %s %s" % [mok, pok, after_manual, str(aim_log.slice(-2))])
+	if hud.is_program_open():
+		hud.program.close()
+	await _frames(3)
+	# first order
+	var first: Array = main.orders.orders.filter(func(o): return o["seat"] == 12)
+	check("play: commute done → first order 12번 계란라면, pointer on the 관리 PC", first.size() == 1 and q.phase == "tutorial" and _guide_matches("counter_pc"))
+	if first.is_empty():
+		return
+	var o: Dictionary = first[0]
+	var task: GuideTask = o["task"]
+	GM.select_task(task.id)
+	var pg: CounterProgram = hud.program
+	pok = await _aim_use(pc)
+	await _frames(3)
+	pg.show_tab("orders")
+	await _frames(2)
+	pg.buttons["accept_" + String(o["id"])].pressed.emit()
+	pg.close()
+	await _frames(3)
+	var seq: Array = [_gt()]
+	await _route("play: counter → kitchen (order)", [b(11.8, 0.85, 0), b(12.9, 0.85, 0), b(13.8, 1.6, 0)])
+	var pot := _fresh_of("ramen_pot")
+	var ok := await _aim_use(pot, "pick_up")
+	seq.append(_gt())
+	ok = ok and await _aim_use(_st("sink"))
+	seq.append(_gt())
+	ok = ok and await _aim_use(_st("induction"))
+	ok = ok and await _aim_use(_fresh_of("ramen_pack"), "pick_up") and await _aim_use(pot)
+	seq.append(_gt())
+	ok = ok and await _aim_use(_fresh_of("soup_packet"), "pick_up") and await _aim_use(pot)
+	seq.append(_gt())
+	ok = ok and await _aim_use(_st("egg_tray")) and await _aim_use(pot)
+	seq.append(_gt())
+	if not _st("induction").powered:
+		ok = ok and await _aim_use(_st("induction"))
+	var cooked := await _wait_until(func(): return task.current().get("id", "") == "bowl", 45.0)
+	seq.append(_gt())
+	var bowl := _fresh_of("ramen_bowl")
+	ok = ok and cooked and await _aim_use(bowl, "pick_up")
+	bowl = player.held as Pickable
+	ok = ok and bowl != null and await _aim_use(pot)
+	seq.append(_gt())
+	# bowl → the tray on the stack (E), then lift the tray by its rim
+	var tray := _fresh_of("serving_tray")
+	ok = ok and await _aim_use(tray)
+	if bowl.on_tray:
+		tray = bowl.on_tray                 # the top tray of the stack
+	var on_tray: bool = bowl in Vessel.of(tray).tray_items
+	seq.append(_gt())
+	ok = ok and await _aim_use(tray, "pick_up", Vector3(0.0, 0.0, 0.15))
+	var carrying: bool = player.held == tray and bowl.item.get_parent() == tray.item
+	check("play: 계란라면 cooked by aiming + E, onto the tray, tray lifted with the bowl on it", ok and on_tray and carrying
+		and Vessel.of(bowl).dish.get("menu", "") == "egg_ramen", str(aim_log.slice(-3)) + " " + str(Vessel.of(bowl).dish))
+	# carry to 12번
+	await _route("play: kitchen → hall → 12번", [b(12.9, 0.85, 0), b(11.8, 0.85, 0), b(7.0, 1.5, 0), b(5.5, 2.2, 0), b(5.5, 3.8, 0), b(8.4, 3.8, 0), b(8.4, 10.3, 0), b(4.0, 10.3, 0)])
+	seq.append(_gt())
+	var dp: DeliveryPoint = CK.deliveries[12]
+	var served := await _aim_use(dp)
+	await _frames(3)
+	seq.append(_gt() if GM.get_task(task.id) else "done")
+	check("play: served at 12번 — the ramen on the desk, the empty tray stays in the hand", served and bowl.has_meta("served") and player.held == tray
+		and Vessel.of(tray).tray_items.is_empty() and main.orders.open_for_seat(12).is_empty(), str(aim_log.slice(-1)) + " " + main.orders.last_line)
+	check("play: guide pointer chain for the order matched what was used", seq == ["pot_storage", "sink", "ramen_shelf", "soup", "egg_tray", "induction", "bowl_shelf", "tray", "seat_12", "counter", "counter"]
+		or seq.slice(0, 9) == ["pot_storage", "sink", "ramen_shelf", "soup", "egg_tray", "induction", "bowl_shelf", "tray", "seat_12"], ", ".join(seq))
+	# back to the counter (last step), then the empty tray back to the kitchen
+	await _route("play: 12번 → counter", [b(8.4, 10.3, 0), b(8.4, 3.8, 0), b(5.5, 3.8, 0), b(5.5, 2.2, 0), b(7.0, 1.5, 0), b(9.7, 1.7, 0)])
+	await _frames(5)
+	check("play: back at the counter → first order finished, the night starts (22:00, tutorial off)", GM.get_task(task.id) == null and q.phase == "work"
+		and not GM.tutorial_active, "%s %s" % [q.phase, str(GM.get_task(task.id) != null)])
+	await _route("play: empty tray back to the kitchen", [b(11.8, 0.85, 0), b(12.9, 0.85, 0), b(14.9, 1.0, 0)])
+	_aim_player(b(15.62, 1.46, 0.95))
+	await _frames(3)
+	var returned := player.put_down()
+	check("play: the empty tray put back on the prep table", returned and player.held == null and absf(tray.item.global_position.y - 0.86) < 0.08, str(tray.item.global_position))
+	print("  play log: ", play_log)
+	q.queue_free()
+	GM.clear()

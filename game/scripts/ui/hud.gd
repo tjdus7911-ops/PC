@@ -209,7 +209,13 @@ func _build_dialogue(root: Control) -> void:
 
 
 ## Show a line of dialogue. Guide pointers are hidden while it is open.
-func show_dialogue(speaker: String, text: String, choices: Array = []) -> void:
+## cancellable: Esc closes it and dialogue_choice emits -1 (story conversations that can be
+## resumed later); other dialogue waits for an answer.
+var dialogue_cancellable := false
+
+
+func show_dialogue(speaker: String, text: String, choices: Array = [], cancellable := false) -> void:
+	dialogue_cancellable = cancellable
 	if not _dlg.visible:
 		GuideManager.push_suppress("dialogue")
 		AudioDirector.duck(true)
@@ -234,6 +240,15 @@ func close_dialogue() -> void:
 		GuideManager.pop_suppress("dialogue")
 		AudioDirector.duck(false)
 		release_mouse()
+
+
+## Esc on a cancellable conversation: close it, the waiting story code gets -1.
+func cancel_dialogue() -> bool:
+	if not (_dlg.visible and dialogue_cancellable):
+		return false
+	close_dialogue()
+	dialogue_choice.emit(-1)
+	return true
 
 
 func is_dialogue_open() -> bool:

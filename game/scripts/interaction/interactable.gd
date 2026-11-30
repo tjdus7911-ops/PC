@@ -17,6 +17,7 @@ static var by_target: Dictionary = {}   ## guide target id -> Interactable
 
 ## The object's own size (local, centred on this node) — the trigger box above is inflated
 ## (margin, 16 cm minimum) so small things are easy to hit; aiming ranks by the real size.
+var reach_bonus := 0.0                ## extra metres of reach (people: talk from a normal distance)
 var tight_size := Vector3.ZERO
 var _focus := false
 var _guide := false

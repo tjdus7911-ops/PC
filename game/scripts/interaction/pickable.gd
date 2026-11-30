@@ -13,6 +13,7 @@ signal placed(item: Pickable)
 var item: Node3D                       ## the prop node that moves
 var held := false
 var home_parent: Node
+var on_tray: Pickable = null           ## the serving tray this dish / drink sits on (rides along)
 
 
 static func attach(prop: Node3D, item_kind: String, label: String, guide_alias := "", snd := "pickup") -> Pickable:
@@ -54,6 +55,10 @@ func _set_physics(on: bool) -> void:
 
 
 func take(hand: Node3D) -> void:
+	if on_tray != null:                  # lifted off a tray: it is its own thing again
+		var tv := Vessel.of(on_tray)
+		if tv:
+			tv.tray_remove(self)
 	held = true
 	set_focused(false)
 	_set_physics(false)
@@ -62,6 +67,7 @@ func take(hand: Node3D) -> void:
 	item.position = Vector3(0, -0.06, 0)
 	item.rotation = Vector3.ZERO
 	AudioDirector.play(sound, hand.global_position)
+	_sync_tray(false)
 	if target_id != "":
 		GuideManager.notify("interact:" + target_id)
 	GuideManager.notify("pickup:" + kind)
@@ -75,6 +81,18 @@ func drop_at(point: Vector3, yaw: float) -> void:
 	item.global_position = point
 	item.global_rotation = Vector3(0, yaw, 0)
 	_set_physics(true)
+	_sync_tray(true)
 	AudioDirector.play("putdown", point)
 	GuideManager.notify("place:" + kind)
 	placed.emit(self)
+
+
+## A tray carries its dishes: while it is in the hand they ride along and can't be aimed at;
+## once it is put down each one can be picked off again (left click / E on the dish).
+func _sync_tray(enabled: bool) -> void:
+	var v := Vessel.of(self)
+	if v == null or v.vtype != "tray":
+		return
+	for p in v.tray_items:
+		if is_instance_valid(p):
+			p.set_enabled(enabled)

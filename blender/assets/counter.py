@@ -9,7 +9,7 @@ import hall
 R = random.Random(11)
 
 
-@asset("counter", col=[((4.8, 0.62, 1.05), (0, 0, 0.525))], interact={"name": "카운터"})
+@asset("counter", col=[((4.8, 0.62, 0.795), (0, 0, 0.3975)), ((4.84, 0.30, 0.26), (0, 0.18, 0.925))], interact={"name": "카운터"})   # staff work top 0.795 · customer ledge 1.055
 def counter_desk():
     """4.8m 카운터: 손님 쪽 높은 선반, 직원 쪽 작업대, 하부 수납."""
     m = M()

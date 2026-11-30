@@ -91,7 +91,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if hud and hud.is_menu_open():
 		if event.is_action_pressed("pause") and hud.is_program_open():
 			hud.program.close()
-		elif event.is_action_pressed("pause") and not hud.is_dialogue_open():
+		elif event.is_action_pressed("pause") and hud.is_dialogue_open():
+			hud.cancel_dialogue()
+		elif event.is_action_pressed("pause"):
 			hud.toggle_pause()
 		elif event.is_action_pressed("notebook"):
 			hud.toggle_notebook()
@@ -177,6 +179,24 @@ func put_down() -> bool:
 			hud.flash_hint("여기에는 놓을 수 없어요")
 		return false
 	var item := held
+	# right click on a tray that is set down: the dish / drink goes onto the tray
+	var ck := _cooking()
+	if ck:
+		var hv := Vessel.of(item)
+		var tv := ck.tray_at(hit["position"], item)
+		if tv == null and focused is Pickable and is_instance_valid(focused):
+			var fp := focused as Pickable
+			var host := fp if fp.kind == "serving_tray" else fp.on_tray
+			if host and not host.held:
+				tv = Vessel.of(host)          # aiming at the tray (or a dish on it)
+		if tv and hv and hv.vtype in ["bowl", "plate", "cup", "can"]:
+			held = null
+			if ck.put_on_tray(item, tv):
+				if hud:
+					hud.show_hold_hint("")
+				return true
+			held = item
+			return false
 	held = null
 	var flat := -camera.global_transform.basis.z
 	var yaw := atan2(flat.x, flat.z)   # front (+Z of the prop) faces the player
@@ -324,7 +344,7 @@ func pick_focus() -> Interactable:
 	# every trigger box around the aim line
 	var sq := PhysicsShapeQueryParameters3D.new()
 	var sph := SphereShape3D.new()
-	sph.radius = REACH * 0.5 + ASSIST_MAX + 0.4
+	sph.radius = REACH * 0.5 + ASSIST_MAX + 0.7      # NPCs are reachable a bit farther (reach_bonus)
 	sq.shape = sph
 	sq.transform = Transform3D(Basis(), o + dir * REACH * 0.5)
 	sq.collision_mask = Interactable.LAYER_INTERACT
@@ -350,7 +370,7 @@ func pick_focus() -> Interactable:
 		var along: float = near[0]
 		var lateral: float = near[1]
 		var allowed := clampf(along * ASSIST_PER_M, ASSIST_MIN, ASSIST_MAX) + (0.02 if it == focused else 0.0)
-		if along < 0.0 or along > REACH + 0.2 or lateral > allowed:
+		if along < 0.0 or along > REACH + 0.2 + it.reach_bonus or lateral > allowed:
 			continue
 		# rank by the object's real size, not the inflated trigger box: of two neighbours on a
 		# shelf, the one actually under the crosshair wins (and the nearer if both are)
@@ -416,7 +436,7 @@ func _closest_on_box(it: Interactable, o: Vector3, dir: Vector3, size: Vector3) 
 	var inv := xf.affine_inverse()
 	var h := size * 0.5
 	var lo := 0.0
-	var hi := REACH + 0.3
+	var hi := REACH + 0.9
 	for i in 28:                      # distance to a convex box along a line is convex in t
 		var m1 := lo + (hi - lo) / 3.0
 		var m2 := hi - (hi - lo) / 3.0
@@ -473,6 +493,10 @@ func _blocked(it: Interactable, target: Vector3, space: PhysicsDirectSpaceState3
 			ex.append(hit["rid"])
 			continue
 		if _contains(col, hit["shape"], center):
+			# a wall (structure, not a prop's collider) holds wall-mounted things: they are seen
+			# only from the side they stick out of — never through the wall from the next room
+			if not _is_prop_collider(col) and not _sticks_out(it, hit["position"], hit["normal"]):
+				return _label_of(col)
 			_through_container = true      # seen only "through" the furniture it stands in
 			ex.append(hit["rid"])
 			continue
@@ -504,6 +528,26 @@ static func _see_through(col: Object) -> bool:
 
 
 ## Does the collider's shape (as a box) hold `p`? (the shelf / counter an item stands in or on)
+## Level colliders of props are named "<prop>_c<n>"; walls / floors are not.
+static func _is_prop_collider(col: Object) -> bool:
+	if not (col is Node):
+		return false
+	var n := String((col as Node).name)
+	var i := n.rfind("_c")
+	return i > 0 and n.substr(i + 2).is_valid_int()
+
+
+## Does the item reach out of the surface that was hit (toward the camera)?
+static func _sticks_out(it: Interactable, at: Vector3, normal: Vector3) -> bool:
+	var sz := it.tight_size if it.tight_size != Vector3.ZERO else it.box_size
+	var h := sz * 0.5
+	var best := -INF
+	for c in [Vector3(-1, -1, -1), Vector3(1, -1, -1), Vector3(-1, 1, -1), Vector3(1, 1, -1),
+			Vector3(-1, -1, 1), Vector3(1, -1, 1), Vector3(-1, 1, 1), Vector3(1, 1, 1)]:
+		best = maxf(best, (it.global_transform * (h * c)).dot(normal))
+	return best > at.dot(normal) + 0.002
+
+
 static func _contains(col: Object, shape_idx: int, p: Vector3) -> bool:
 	if not (col is CollisionObject3D):
 		return false

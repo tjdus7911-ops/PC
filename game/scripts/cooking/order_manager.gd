@@ -128,8 +128,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 	if mine.any(func(o): return o.get("ghost", false)):
 		# nobody answers at 27: the food just stays on the desk
 		var p: Pickable = tray.tray_items[0]
-		tray.tray_items.erase(p)
-		p.item.reparent(p.home_parent, true)
+		tray.tray_remove(p)
 		p.item.global_position = _spot(seat, p.item, desk_top)
 		p.set_enabled(false)
 		p.set_meta("served", seat)
@@ -184,9 +183,8 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 		return ra.get_area() > rb.get_area())
 	var i := 0
 	for p in used:
-		tray.tray_items.erase(p)
+		tray.tray_remove(p)
 		var item: Node3D = p.item
-		item.reparent(p.home_parent, true)
 		item.global_position = _spot(seat, item, desk_top + Vector3(-0.2 + 0.2 * i, 0.002, 0.05))
 		p.set_enabled(false)
 		p.set_meta("served", seat)

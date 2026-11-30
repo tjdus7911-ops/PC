@@ -71,6 +71,7 @@ func _ready() -> void:
 	talk_spot.verb = "말 걸기"
 	talk_spot.target_id = "npc_" + char_id
 	talk_spot.box_size = Vector3(0.5, 1.5, 0.5)
+	talk_spot.reach_bonus = 0.5          # talk from 1.5–2.5 m, not nose to nose
 	talk_spot.visual = model
 	add_child(talk_spot)
 	talk_spot.used.connect(func(_id): talked.emit(self))

@@ -19,9 +19,21 @@
   "en": "   ·   Left-click  Pick up",
   "ja": "   ·   左クリック  拾う"
  },
+ "   가려짐: ": {
+  "en": "   Hidden: ",
+  "ja": "   遮られている: "
+ },
+ "   대상 {0} · 완료 조건 {1}": {
+  "en": "   Target {0} · done when {1}",
+  "ja": "   対象 {0} · 完了条件 {1}"
+ },
  "  · PC 응답 없음": {
   "en": "  · PC not responding",
   "ja": "  · PC応答なし"
+ },
+ " (계란이 터져요)": {
+  "en": " (the egg will break)",
+  "ja": "（卵が割れます）"
  },
  " · 요청: ": {
   "en": " · Request: ",
@@ -603,9 +615,17 @@
   "en": "k",
   "ja": "うん"
  },
+ "가려짐: ": {
+  "en": "Hidden: ",
+  "ja": "遮られている: "
+ },
  "가방 속에는 그날 창고에서 주운 것이 아직 들어 있다.": {
   "en": "In your bag is still the thing you picked up in the storage room that night.",
   "ja": "カバンの中には、あの夜倉庫で拾ったものがまだ入っている。"
+ },
+ "가이드 포인터     : {0}개 · 표시 {1} · 화면 안 {2} · 거리 {3} m": {
+  "en": "Guide pointers    : {0} · shown {1} · on screen {2} · distance {3} m",
+  "ja": "ガイドポインター : {0}個 · 表示 {1} · 画面内 {2} · 距離 {3} m"
  },
  "감사합니다!": {
   "en": "Thank you!",
@@ -766,6 +786,10 @@
  "국자": {
   "en": "Ladle",
   "ja": "おたま"
+ },
+ "국자로 젓기": {
+  "en": "Stir with the ladle",
+  "ja": "おたまで混ぜる"
  },
  "그냥 가지 마.": {
   "en": "Don't just leave.",
@@ -1011,6 +1035,10 @@
   "en": "This isn't everything I ordered?",
   "ja": "全部来てないんですけど？"
  },
+ "다시 만들어 주세요 · {0}번 {1}": {
+  "en": "Please make it again · Seat {0} {1}",
+  "ja": "作り直してください · {0}番 {1}"
+ },
  "다음 날로": {
   "en": "Next day",
   "ja": "翌日へ"
@@ -1051,6 +1079,10 @@
   "en": "Tasks waiting: {0} · Tab Notebook",
   "ja": "待機中の業務 {0}件 · Tab 業務手帳"
  },
+ "대상 없음": {
+  "en": "No target",
+  "ja": "対象なし"
+ },
  "대파": {
   "en": "Green onion",
   "ja": "長ねぎ"
@@ -1070,6 +1102,14 @@
  "돌아선다.": {
   "en": "Turn back.",
   "ja": "引き返す。"
+ },
+ "들고 있는 {0}(으)로 {1}에서 할 수 있는 일이 없음": {
+  "en": "Nothing to do at {1} with the {0} you're holding",
+  "ja": "持っている{0}で{1}にできることはありません"
+ },
+ "들고 있음         : {0}": {
+  "en": "Holding           : {0}",
+  "ja": "所持             : {0}"
  },
  "들고 있음: {0}   ·   우클릭  내려놓기": {
   "en": "Holding: {0}   ·   Right-click  Put down",
@@ -1175,6 +1215,10 @@
   "en": "Mouse sensitivity",
   "ja": "マウス感度"
  },
+ "마지막 실패 사유   : {0}": {
+  "en": "Last failure      : {0}",
+  "ja": "最後の失敗理由   : {0}"
+ },
  "막차 놓쳤어요… 첫차까지만 있을게요.": {
   "en": "I missed the last train… I'll stay until the first one.",
   "ja": "終電逃しちゃって…始発までいます。"
@@ -1190,6 +1234,10 @@
  "말 걸기": {
   "en": "Talk",
   "ja": "話しかける"
+ },
+ "말 걸기 (인수인계)": {
+  "en": "Talk (hand-over)",
+  "ja": "話しかける（引き継ぎ）"
  },
  "메시지": {
   "en": "Messages",
@@ -1375,6 +1423,10 @@
   "en": "Boss?",
   "ja": "店長？"
  },
+ "사장님에게 다시 말을 걸면 이어서 들을 수 있습니다.": {
+  "en": "Talk to the boss again to hear the rest.",
+  "ja": "店長にもう一度話しかけると続きを聞けます。"
+ },
  "사진": {
   "en": "Photo",
   "ja": "写真"
@@ -1390,6 +1442,10 @@
  "상호작용": {
   "en": "Interact",
   "ja": "インタラクト"
+ },
+ "상호작용 대상     : {0}": {
+  "en": "Interaction target: {0}",
+  "ja": "インタラクト対象 : {0}"
  },
  "새 근무 시작": {
   "en": "Start new shift",
@@ -1535,6 +1591,10 @@
   "en": "Start  {0}:{1}",
   "ja": "開始  {0}:{1}"
  },
+ "식용유": {
+  "en": "Cooking oil",
+  "ja": "サラダ油"
+ },
  "신규 주문 · {0}번 좌석": {
   "en": "New order · Seat {0}",
   "ja": "新規注文 · {0}番席"
@@ -1678,6 +1738,10 @@
  "업무수첩": {
   "en": "Work notebook",
   "ja": "業務手帳"
+ },
+ "없음 — ": {
+  "en": "None — ",
+  "ja": "なし — "
  },
  "엔딩 A": {
   "en": "Ending A",
@@ -1823,6 +1887,10 @@
   "en": "Why?",
   "ja": "なんでですか？"
  },
+ "외곽선 표시 중    : {0}": {
+  "en": "Outlined          : {0}",
+  "ja": "輪郭表示中       : {0}"
+ },
  "요청": {
   "en": "Requests",
   "ja": "要望"
@@ -1875,6 +1943,10 @@
   "en": "Cancel move",
   "ja": "移動キャンセル"
  },
+ "이벤트:": {
+  "en": "Event:",
+  "ja": "イベント:"
+ },
  "이어하기": {
   "en": "Continue",
   "ja": "続きから"
@@ -1899,13 +1971,13 @@
   "en": "Induction cooker",
   "ja": "IH調理器"
  },
+ "인덕션 옆 노란 식용유를 들고 팬에 두르세요. (E)": {
+  "en": "Take the yellow cooking oil next to the induction and oil the pan. (E)",
+  "ja": "IHコンロの横の黄色いサラダ油を持って、フライパンに油をひいてください。(E)"
+ },
  "인덕션에 올려 끓이세요. (익을 때까지)": {
   "en": "Put it on the induction cooker and boil. (until cooked)",
   "ja": "IH調理器に載せて煮てください。（火が通るまで）"
- },
- "인덕션에 올리고 기름을 두르세요. (E)": {
-  "en": "Put it on the induction cooker and add oil. (E)",
-  "ja": "IH調理器に載せて油をひいてください。(E)"
  },
  "인덕션에서 끓이세요.": {
   "en": "Boil it on the induction cooker.",
@@ -1962,6 +2034,14 @@
  "쟁반을 챙기세요.": {
   "en": "Grab a tray.",
   "ja": "トレーを持ってください。"
+ },
+ "쟁반의 음식은 쓰레기통에 버리고 처음부터 다시 조리하세요.": {
+  "en": "Throw the food on the tray in the trash and cook it again from the start.",
+  "ja": "トレーの料理はゴミ箱に捨てて、最初から作り直してください。"
+ },
+ "쟁반이 꽉 찼어요 (3개까지)": {
+  "en": "The tray is full (3 at most)",
+  "ja": "トレーがいっぱいです（3つまで）"
  },
  "저 27번 옆자리 앉아도 돼요? 거기 누가 기다리는 것 같아서.": {
   "en": "Can I sit next to 27? It feels like someone's waiting there.",
@@ -2138,6 +2218,14 @@
  "조리 중": {
   "en": "Cooking",
   "ja": "調理中"
+ },
+ "조준 광선 첫 충돌 : {0}": {
+  "en": "Aim ray first hit : {0}",
+  "ja": "照準レイ最初の衝突 : {0}"
+ },
+ "조준 범위 안에 상호작용 대상 없음": {
+  "en": "Nothing to interact with in aim range",
+  "ja": "照準範囲内にインタラクト対象がありません"
  },
  "종료": {
   "en": "End",
@@ -2343,6 +2431,10 @@
   "en": "Take a spare mouse from under the counter.",
   "ja": "カウンターの下から予備のマウスを取り出してください。"
  },
+ "카운터 안쪽의 김 사장님에게 말을 거세요. (E)": {
+  "en": "Talk to Mr. Kim behind the counter. (E)",
+  "ja": "カウンターの中のキム店長に話しかけてください。(E)"
+ },
  "카운터 앞 손님에게 말을 걸어 결제하고 자리를 안내하세요.": {
   "en": "Talk to the customer at the counter, take payment, and show them to a seat.",
   "ja": "カウンター前の客に話しかけて、会計をして席に案内してください。"
@@ -2354,10 +2446,6 @@
  "카운터 전화를 받으세요.": {
   "en": "Answer the counter phone.",
   "ja": "カウンターの電話に出てください。"
- },
- "카운터로 가서 사장님을 만나세요.": {
-  "en": "Go to the counter and meet the boss.",
-  "ja": "カウンターへ行って店長に会ってください。"
  },
  "카운터로 가세요.": {
   "en": "Go to the counter.",
@@ -2515,6 +2603,14 @@
   "en": "Current time ",
   "ja": "現在時刻 "
  },
+ "현재 업무/조리 단계: -": {
+  "en": "Current job / cooking step: -",
+  "ja": "現在の業務/調理ステップ: -"
+ },
+ "현재 업무/조리 단계: {0} · {1}  ({2})": {
+  "en": "Current job / cooking step: {0} · {1}  ({2})",
+  "ja": "現在の業務/調理ステップ: {0} · {1}  ({2})"
+ },
  "호출·응답 대기": {
   "en": "Waiting for call · reply",
   "ja": "呼び出し・応答待ち"
@@ -2574,6 +2670,10 @@
  "후면 복도": {
   "en": "Back corridor",
   "ja": "裏の廊下"
+ },
+ "후보 {0}개 (실제크기 거리 m / 점수):": {
+  "en": "{0} candidates (true-size distance m / score):",
+  "ja": "候補 {0}個（実サイズ距離 m / スコア）:"
  },
  "휴지 채우기": {
   "en": "Refill paper",
