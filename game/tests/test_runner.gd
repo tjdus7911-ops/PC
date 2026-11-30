@@ -46,6 +46,7 @@ func _ready() -> void:
 	if "--only-phase10" in OS.get_cmdline_user_args():
 		await _test_phase10()
 		await _test_layout_fixes()
+		await _test_mouse_fixes()
 		var f4 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f4.size()])
 		get_tree().quit(1 if f4.size() > 0 else 0)
@@ -80,6 +81,7 @@ func _ready() -> void:
 	await _test_phase9()
 	await _test_phase10()
 	await _test_layout_fixes()
+	await _test_mouse_fixes()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -1701,3 +1703,50 @@ func _test_layout_fixes() -> void:
 	pg.close()
 	main.orders.orders.clear()
 	GM.clear()
+
+
+func _test_mouse_fixes() -> void:
+	var hud: HUD = main.hud
+	var V := Input.MOUSE_MODE_VISIBLE
+	var C := Input.MOUSE_MODE_CAPTURED
+	# start from plain play (earlier checks leave the DAY 5 ending screen up)
+	for w in [hud.screens._ending, hud.screens._summary, hud.screens._gallery]:
+		w.visible = false
+	hud.close_dialogue()
+	if hud.program.visible: hud.program.close()
+	if hud.doc.visible: hud.doc.close()
+	if hud.cctv.visible: hud.cctv.close()
+	# settings opened from the title and closed again: the cursor stays visible for the title
+	hud.screens.show_title({})
+	hud.mouse_log.clear()
+	hud.screens.buttons["settings"].pressed.emit()
+	await _frames(2)
+	hud.toggle_pause()
+	await _frames(2)
+	check("mouse: closing the settings over the title keeps the cursor visible", not hud.mouse_log.is_empty() and hud.mouse_log.all(func(m): return m == V) and get_tree().paused == false, str(hud.mouse_log))
+	hud.screens.buttons["start"].pressed.emit()
+	await _frames(2)
+	# in play: Esc settings → close → cursor captured again
+	hud.mouse_log.clear()
+	hud.toggle_pause()
+	await _frames(1)
+	hud.toggle_pause()
+	await _frames(2)
+	check("mouse: closing the settings in play captures the cursor again", hud.mouse_log.back() == C, str(hud.mouse_log))
+	# a conversation: answer → the next line / choice opens at once → the cursor is never captured
+	# (that warped it to the screen centre); captured only when the talk is over
+	hud.mouse_log.clear()
+	var step := [0]
+	var on_pick := func(_i):
+		step[0] += 1
+		if step[0] < 3:
+			hud.show_dialogue("손님", "다음 말 %d" % step[0], ["네.", "아니요."])
+	hud.dialogue_choice.connect(on_pick)
+	hud.show_dialogue("손님", "첫 말", ["네.", "아니요."])
+	for i in 3:
+		await _frames(1)
+		(hud._dlg_choices.get_child(hud._dlg_choices.get_child_count() - 1) as Button).pressed.emit()
+		await _frames(2)
+	hud.dialogue_choice.disconnect(on_pick)
+	check("mouse: answering a dialogue choice doesn't recentre the cursor (no capture between lines)",
+		not C in hud.mouse_log.slice(0, hud.mouse_log.size() - 1) and hud.mouse_log.back() == C and not hud.is_dialogue_open(), str(hud.mouse_log))

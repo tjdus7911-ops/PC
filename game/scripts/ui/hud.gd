@@ -40,6 +40,7 @@ var _clock: Label
 
 
 func _ready() -> void:
+	add_to_group("hud")
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var root := Control.new()
@@ -232,7 +233,7 @@ func close_dialogue() -> void:
 		_dlg.visible = false
 		GuideManager.pop_suppress("dialogue")
 		AudioDirector.duck(false)
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		release_mouse()
 
 
 func is_dialogue_open() -> bool:
@@ -313,7 +314,7 @@ func toggle_notebook() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
 		GuideManager.pop_suppress("notebook")
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		release_mouse()
 
 
 func _fill_notebook() -> void:
@@ -407,7 +408,30 @@ func toggle_pause() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
 		GuideManager.pop_suppress("menu")
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		release_mouse()
+
+
+var _mouse_pending := false
+var mouse_log: Array = []            ## cursor modes applied after a window closed (tests)
+
+
+## A window closed: hide & capture the cursor again — unless another window is (or, in the same
+## frame, becomes) open. Deferred, so going from one dialogue line / choice straight to the next
+## never captures the cursor in between (that snapped it back to the screen centre), and closing
+## the settings over the title or a summary keeps the cursor visible.
+func release_mouse() -> void:
+	if _mouse_pending:
+		return
+	_mouse_pending = true
+	_apply_mouse.call_deferred()
+
+
+func _apply_mouse() -> void:
+	_mouse_pending = false
+	var want := Input.MOUSE_MODE_VISIBLE if is_menu_open() else Input.MOUSE_MODE_CAPTURED
+	mouse_log.append(want)
+	if Input.mouse_mode != want:
+		Input.mouse_mode = want
 
 
 func is_menu_open() -> bool:

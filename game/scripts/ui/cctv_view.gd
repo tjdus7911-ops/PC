@@ -105,7 +105,7 @@ func close() -> void:
 	for vp in viewports:
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	GuideManager.pop_suppress("cctv")
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_tree().call_group("hud", "release_mouse")
 	closed.emit()
 
 

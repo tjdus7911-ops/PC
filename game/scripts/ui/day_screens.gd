@@ -147,7 +147,7 @@ func _leave_title(mode: String) -> void:
 	AudioDirector.play("ui_click")
 	_title.visible = false
 	GuideManager.pop_suppress("title")
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_tree().call_group("hud", "release_mouse")
 	started.emit(mode)
 
 

@@ -90,7 +90,7 @@ func close() -> void:
 	visible = false
 	move_from = 0
 	GuideManager.pop_suppress("program")
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_tree().call_group("hud", "release_mouse")
 	closed.emit()
 
 
