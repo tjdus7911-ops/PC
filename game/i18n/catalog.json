@@ -707,6 +707,10 @@
   "en": "Broken equipment bin",
   "ja": "故障機器回収箱"
  },
+ "곧 타요! 불을 끄거나 접시에 담으세요": {
+  "en": "About to burn! Turn off the heat or plate it",
+  "ja": "焦げそう！火を止めるか皿に盛ってください"
+ },
  "골목은 조용했다. 등 뒤에서 철문이 저절로 닫히는 소리가 났다.": {
   "en": "The alley was quiet. Behind you, the iron door swung shut on its own.",
   "ja": "路地は静かだった。背後で鉄の扉がひとりでに閉まる音がした。"
@@ -1254,6 +1258,10 @@
  "메시지가 없습니다.": {
   "en": "No messages.",
   "ja": "メッセージはありません。"
+ },
+ "면이 곧 불어요! 그릇에 담으세요": {
+  "en": "The noodles are about to go soggy! Put them in a bowl",
+  "ja": "麺がのびそう！器に盛ってください"
  },
  "면이 다 불었잖아요.": {
   "en": "The noodles are all soggy.",

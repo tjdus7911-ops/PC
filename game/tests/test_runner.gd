@@ -2852,16 +2852,49 @@ func _test_kimchi_rice_aim() -> void:
 	check("kimchi: E on the pan itself also stirs", ok and v.fry_stirs == before + 1, "%d → %d" % [before, v.fry_stirs])
 	ok = await _aim_use(_st("egg_tray"))
 	ok = ok and await _aim_use(pan)
-	await _secs(12.0)                     # let the kimchi / rice / egg cook through
+	await _secs(40.0)                     # a slow cook: fetching the egg and a plate takes a while
+	var warned: bool = main.hud._flash.text != ""
 	var plate := _fresh_of("plate")
 
 	ok = ok and await _aim_use(plate, "pick_up")
 	plate = player.held as Pickable              # the top plate of the stack
 	ok = ok and plate != null and await _aim_use(pan)
 	var d: Dictionary = Vessel.of(plate).dish if plate else {}
-	check("kimchi: 김치볶음밥 finished by aiming + E only (기름·김치·밥·볶기·계란 → 접시)", ok and d.get("menu", "") == "kimchi_rice" and d.get("problems", []).is_empty(),
+	check("kimchi: 김치볶음밥 finished by aiming + E only, ~50 s on the heat and still not burnt", ok and d.get("menu", "") == "kimchi_rice" and d.get("problems", []).is_empty(),
 		str(d) + " " + str(aim_log.slice(-3)))
 	_empty_hands()
+	# burning: a warning ~10 s before, then 탐 (pan left on the heat)
+	var pan2 := _fresh_of("frying_pan")
+	if pan2:
+		var v2 := Vessel.of(pan2)
+		v2.clear()
+		v2.oil = true
+		v2.contents = [{"id": "kimchi", "cook": 66.0}]
+		pan2.drop_at(_st("induction").snaps[0], 0.0)
+		_st("induction").set_power(true)
+		main.hud._flash.text = ""
+		await _secs(6.0)
+		var warn_txt: String = main.hud._flash.text
+		await _secs(6.0)
+		check("kimchi: left on the heat → '곧 타요' warning before it burns, then it burns (~75 s)", warn_txt == Loc.t("곧 타요! 불을 끄거나 접시에 담으세요")
+			and FoodDB.state_of("kimchi", v2.contents[0]["cook"]) == "over", "'%s' %.1f" % [warn_txt, v2.contents[0]["cook"]])
+		_st("induction").set_power(false)
+		v2.clear()
+	# the 즉석밥 on the prep table: used up → a new one appears in its place; fridge rice adds none
+	var rice: Pickable = level.get_pickable("ingr_rice_01")
+	var home: Vector3 = rice.item.global_position if rice else Vector3.ZERO
+	var got := rice != null and await _aim_use(rice, "pick_up")
+	if got:
+		CK._consume_held()
+	await _secs(3.0)
+	var back: Array = level.pickables.filter(func(p): return is_instance_valid(p) and p.kind == "rice" and not p.held and p.item.global_position.distance_to(home) < 0.03)
+	var n_before: int = level.pickables.filter(func(p): return is_instance_valid(p) and p.kind == "rice").size()
+	CK.take_from_source(_st("fridge"), "rice")
+	CK._consume_held()
+	await _secs(3.0)
+	var n_after: int = level.pickables.filter(func(p): return is_instance_valid(p) and p.kind == "rice").size()
+	check("rice: the table 즉석밥 comes back after use (fridge rice leaves no copy behind)", got and back.size() == 1 and n_after == n_before - 0,
+		"%s back %d before %d after %d" % [got, back.size(), n_before, n_after])
 	OMx.orders.clear()
 	GM.clear()
 

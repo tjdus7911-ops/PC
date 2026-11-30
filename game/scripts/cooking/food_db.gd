@@ -19,8 +19,8 @@ const TOOL_ADDS := {"icetea_powder": "icetea_powder", "sauce_mayo": "mayo", "ket
 const COOK_WINDOW := {
 	"noodle_ramen": [15.0, 35.0], "noodle_jjapa": [15.0, 35.0], "noodle_buldak": [15.0, 35.0],
 	"egg": [5.0, 60.0], "tteok": [15.0, 40.0], "fishcake": [5.0, 60.0], "dumpling": [10.0, 45.0],
-	"spam_slice": [6.0, 20.0], "fries": [12.0, 30.0], "nugget": [12.0, 30.0],
-	"hotdog": [8.0, 25.0], "rice": [6.0, 20.0], "kimchi": [10.0, 30.0],
+	"spam_slice": [6.0, 50.0], "fries": [12.0, 30.0], "nugget": [12.0, 30.0],
+	"hotdog": [8.0, 25.0], "rice": [6.0, 20.0], "kimchi": [10.0, 75.0],   # pan dishes: time to fetch rice / egg / a plate
 }
 
 const NAMES := {

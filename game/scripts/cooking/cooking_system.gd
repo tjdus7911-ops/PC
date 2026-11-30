@@ -9,7 +9,8 @@ extends Node
 ## Empty hands: E on a pot/pan on a hot burner → 젓기/볶기 (empty pan → 기름 두르기),
 ##              E on a burner → 전원, E on fridge/freezer → 꺼내기, E on microwave → 꺼내기.
 
-const RESTOCK := ["ramen_pack", "ramen_noodle", "jjapa_pack", "buldak_pack", "soup_packet", "jjapa_sauce",
+const RESTOCK := ["rice", "spam_slice", "dumpling", "hotdog_frozen",                # prep table: a fresh one comes back
+	"ramen_pack", "ramen_noodle", "jjapa_pack", "buldak_pack", "soup_packet", "jjapa_sauce",
 	"buldak_sauce", "tteok_sauce", "ramen_bowl", "plate", "plastic_cup",
 	"spare_mouse", "spare_keyboard", "spare_headset", "toilet_roll"]   # counter / storage stock
 const STATIONS := [
@@ -162,6 +163,8 @@ func _process(delta: float) -> void:
 			on = _station_under(v.item.global_position)
 		if on != null and v.on_station == null:
 			GuideManager.notify("heat:" + v.vtype)   # set on a burner, by E or by right click
+		if on != null and on.powered:
+			_warn_burning(v)
 		v.on_station = on
 		v.tick(delta, on != null and on.powered)
 	for r in _restock_q.duplicate():
@@ -391,6 +394,7 @@ func spawn(kind: String, at: Vector3) -> Pickable:
 	level.scene.add_child(root)
 	root.global_position = at
 	var p := Pickable.attach(root, kind, spec[1], "", spec[2])
+	p.set_meta("restock_hooked", true)    # taken from the fridge: nothing to put back in its place
 	level.pickables.append(p)
 	_register_pickable(p)
 	return p
@@ -427,6 +431,24 @@ func _any_cooked(v: Vessel) -> bool:
 		if FoodDB.state_of(c["id"], c["cook"]) != "raw":
 			return true
 	return false
+
+
+## About to burn / go soggy on the heat: one warning per item, ~10 s before it turns.
+func _warn_burning(v: Vessel) -> void:
+	if hud == null or not v.is_cookware():
+		return
+	for c in v.contents:
+		var id := String(c["id"])
+		if not FoodDB.COOK_WINDOW.has(id):
+			continue
+		var hi: float = FoodDB.COOK_WINDOW[id][1]
+		var t: float = c["cook"]
+		var key := "warned_" + id
+		if t > hi - 10.0 and t <= hi and not v.has_meta(key):
+			v.set_meta(key, true)
+			hud.flash_hint("곧 타요! 불을 끄거나 접시에 담으세요" if v.vtype == "pan" else "면이 곧 불어요! 그릇에 담으세요")
+		elif t <= hi - 10.0 and v.has_meta(key):
+			v.remove_meta(key)
 
 
 ## Plating something still raw is allowed (the customer judges it), but say so.
