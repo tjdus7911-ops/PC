@@ -49,6 +49,13 @@ func _ready() -> void:
 		print("\n==== %d checks, %d failed ====" % [results.size(), f6.size()])
 		get_tree().quit(1 if f6.size() > 0 else 0)
 		return
+	if "--only-fix12" in OS.get_cmdline_user_args():
+		await _test_reboot_aim()
+		await _test_kimchi_rice_aim()
+		var f10 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f10.size()])
+		get_tree().quit(1 if f10.size() > 0 else 0)
+		return
 	if "--only-play" in OS.get_cmdline_user_args():
 		await _test_day1_play()
 		var f9 := results.filter(func(r): return not r[1])
@@ -124,6 +131,8 @@ func _ready() -> void:
 	await _test_boss_briefing()
 	await _test_tray_items()
 	await _test_oil()
+	await _test_reboot_aim()
+	await _test_kimchi_rice_aim()
 	await _test_day1_play()             # last: builds a fresh world with the real DAY 1 quest
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
@@ -2717,3 +2726,154 @@ func _test_day1_play() -> void:
 	print("  play log: ", play_log)
 	q.queue_free()
 	GM.clear()
+
+
+
+
+# ------------------------------------------------------------------ v0.11.1: frozen PC by aiming, 김치볶음밥 by aiming
+func _test_reboot_aim() -> void:
+	GM.clear()
+	_empty_hands()
+	PG = main.hud.program
+	var SSx: SeatSystem = main.seats
+	var seat := 19
+	if main.npcs.npc_at(seat) == null:
+		main.npcs.spawn_seated(seat, "cust_jacket")
+	var r: Dictionary = main.requests.create("reboot", seat, true)
+	_reply_latest(r)
+	await _frames(5)
+	var sp: DeviceSpot = level.cooking.service.spots["pc_%02d" % seat]
+	var c := sp.global_position
+	var chair_side: float = signf(main.npcs.seat_point(seat).z - c.z)
+	# every free standing spot on the customer's side (behind / beside the chair), 0.5–1.6 m
+	var space := player.get_world_3d().direct_space_state
+	var tries := 0
+	var hits := 0
+	var miss := []
+	for dx in [-0.8, -0.4, 0.0, 0.4, 0.8]:
+		for dz in [0.6, 0.9, 1.2, 1.5]:
+			var at := Vector3(c.x + dx, 0.05, c.z + chair_side * dz)
+			var sq := PhysicsShapeQueryParameters3D.new()
+			var cap := CapsuleShape3D.new(); cap.radius = 0.26; cap.height = 1.6
+			sq.shape = cap; sq.transform = Transform3D(Basis(), at + Vector3.UP * 0.86); sq.collision_mask = 1
+			sq.exclude = [player.get_rid()]
+			if not space.intersect_shape(sq, 1).is_empty():
+				continue
+			player.global_position = at
+			_aim_player(c)
+			await _frames(3)
+			tries += 1
+			if player.focused == sp:
+				hits += 1
+			else:
+				miss.append(str(player.focus_info.get("blocked", []).slice(0, 1)))
+	check("reboot: the frozen PC under the desk is aimable from the aisle behind the seated customer (chair/customer don't hide it)",
+		tries >= 4 and hits == tries, "%d / %d %s" % [hits, tries, str(miss.slice(0, 3))])
+	var verb: String = main.hud._key_hint.text
+	_key("interact")
+	await _secs(4.0)
+	check("reboot: one E press (no hold) → screen off, boots, request done; prompt says 전원 버튼 누르기", not SSx.seats[seat]["frozen"] and r["status"] == "done"
+		and verb.contains(Loc.t("전원 버튼 누르기 (재부팅)")), "%s %s" % [verb, r["status"]])
+	GM.clear()
+
+
+func _test_kimchi_rice_aim() -> void:
+	CK = level.cooking
+	var OMx: OrderManager = main.orders
+	GM.clear()
+	OMx.orders.clear()
+	_empty_hands()
+	aim_log.clear()
+	for v in CK.vessels:                # free burners
+		if is_instance_valid(v) and v.on_station != null and not v.pickable.held:
+			v.clear()
+			v.pickable.drop_at(b(14.2, 1.3, 0.86), 0.0)
+	for st in CK.stations:
+		if st.stype == "burner" and st.powered:
+			st.set_power(false)
+	await _frames(2)
+	var o: Dictionary = OMx.create(5, "kimchi_rice", [], "")
+	OMx.accept(o["id"])
+	var task: GuideTask = o["task"]
+	GM.select_task(task.id)
+	var hud: HUD = main.hud
+	var pan := _fresh_of("frying_pan")
+	var ok := await _aim_use(pan, "pick_up")
+	ok = ok and await _aim_use(_st("induction"))             # pan onto the burner
+	await _frames(2)
+	var ind := _st("induction")
+	if not ind.powered:
+		await _aim_press(ind)                                 # E there (pan or burner focused): power on
+	var powered := ind.powered
+	var oil: Pickable = level.get_pickable("cooking_oil_01")
+	ok = ok and await _aim_use(oil, "pick_up") and await _aim_use(pan)
+	player.global_position = _stand_spot(oil)
+	_aim_player(CookingSystem.OIL_SPOT)
+	await _frames(2)
+	player.put_down()
+	var src := func(st: Station, idx: int) -> bool:
+		var used: bool = await _aim_use(st)
+		await _frames(2)
+		if hud.is_dialogue_open():
+			await _click_choice(idx)
+		return used and player.held != null
+	ok = ok and await src.call(_st("fridge"), 0) and await _aim_use(pan)       # 김치
+	# still holding the kimchi (a tub, not used up): E on the pan now stirs instead of adding more
+	var kim_n: int = Vessel.of(pan).contents.size()
+	var kverb: String = CK.verb_for(player.held, pan) if player.held else ""
+	await _aim_press(pan)
+	var k_ok: bool = Vessel.of(pan).contents.size() == kim_n and Vessel.of(pan).stirs >= 1
+	# full hands at the fridge: a hint, then put the tub down
+	await _aim_press(_st("fridge"))
+	var hint_ok: bool = main.hud._flash.text == Loc.t("손에 든 것을 먼저 내려놓으세요 (우클릭)")
+	check("kimchi: holding the kimchi tub, E on the pan = 볶기 (no second helping); fridge with full hands says to put it down",
+		kverb == "볶기" and k_ok and hint_ok, "%s %s %s '%s'" % [kverb, k_ok, hint_ok, main.hud._flash.text])
+	if player.held:
+		_drop_held(b(14.6, 1.25, 0.86))
+	ok = ok and await src.call(_st("fridge"), 4) and await _aim_use(pan)       # 즉석밥
+	var step_fry: String = task.current().get("id", "")
+	var g_fry := _gt()
+	# fry: E three times on what the guide points at (the induction) — must stir the pan, not
+	# switch the burner off and on
+	var v := Vessel.of(pan)
+	await _wait_until(func(): return v.heat >= 0.95, 6.0)
+	var presses := 0
+	var focused_on: Array = []
+	for i in 3:
+		focused_on.append(await _aim_press(ind))
+		presses += 1
+		await _secs(0.4)
+	check("kimchi: E ×3 on the induction the guide points at stirs the hot pan (burner stays on) → 볶기 3/3, step → 계란", ok and powered
+		and step_fry == "fry" and g_fry == "induction" and ind.powered and v.fry_stirs >= 3 and task.current().get("id", "") == "egg",
+		"step %s guide %s stirs %d powered %s now %s %s focus %s" % [step_fry, g_fry, v.fry_stirs, ind.powered, task.current().get("id", ""), str(aim_log.slice(-2)), str(focused_on)])
+	# E straight on the pan also counts
+	var before := v.fry_stirs
+	ok = await _aim_use(pan)
+	check("kimchi: E on the pan itself also stirs", ok and v.fry_stirs == before + 1, "%d → %d" % [before, v.fry_stirs])
+	ok = await _aim_use(_st("egg_tray"))
+	ok = ok and await _aim_use(pan)
+	await _secs(12.0)                     # let the kimchi / rice / egg cook through
+	var plate := _fresh_of("plate")
+
+	ok = ok and await _aim_use(plate, "pick_up")
+	plate = player.held as Pickable              # the top plate of the stack
+	ok = ok and plate != null and await _aim_use(pan)
+	var d: Dictionary = Vessel.of(plate).dish if plate else {}
+	check("kimchi: 김치볶음밥 finished by aiming + E only (기름·김치·밥·볶기·계란 → 접시)", ok and d.get("menu", "") == "kimchi_rice" and d.get("problems", []).is_empty(),
+		str(d) + " " + str(aim_log.slice(-3)))
+	_empty_hands()
+	OMx.orders.clear()
+	GM.clear()
+
+
+## Aim at `it` from a stand spot and press E on whatever the game focuses (as a player would).
+func _aim_press(it: Interactable) -> String:
+	var spot = _stand_spot(it)
+	if spot != null:
+		player.global_position = spot
+	_aim_player(it.global_position)
+	await _frames(3)
+	var f: String = String(player.focused.name) if player.focused else "none"
+	_key("interact")
+	await _frames(2)
+	return f

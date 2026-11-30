@@ -214,10 +214,10 @@ static func steps_for(menu: String, seat: int, extras: Array) -> Array:
 				_st("oil", "인덕션 옆 노란 식용유를 들고 팬에 두르세요. (E)", "cooking_oil", "oil:pan"),
 				_st("kimchi", "냉장고에서 김치를 넣으세요.", "fridge", "add:kimchi"),
 				_st("rice", "밥을 넣으세요.", "fridge", "add:rice"),
-				_st("fry", "세 번 이상 볶으세요. (E)", "induction", "fried:pan"),
+				_st("fry", "팬이 달궈지면 E로 세 번 이상 볶으세요.", "induction", "fried:pan"),
 				_st("egg", "계란을 올리세요.", "egg_tray", "add:egg")]
 			s += extra_steps
-			s += [_st("plate", "접시에 담으세요.", "plate_shelf", "dish:kimchi_rice")]
+			s += [_st("plate", "김치·밥이 익으면 접시에 담으세요.", "plate_shelf", "dish:kimchi_rice")]
 		"spam_mayo":
 			s += [_st("rice", "냉장고에서 즉석밥을 꺼내세요.", "fridge", "pickup:rice"),
 				_st("micro", "전자레인지에 데우세요.", "microwave", "heated:rice"),

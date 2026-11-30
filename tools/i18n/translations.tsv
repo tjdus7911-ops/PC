@@ -677,3 +677,11 @@ PC방으로 출근하세요.	Head to work at the PC bang.	PC房へ出勤して�
 현재 업무/조리 단계: -	Current job / cooking step: -	現在の業務/調理ステップ: -
 현재 업무/조리 단계: {0} · {1}  ({2})	Current job / cooking step: {0} · {1}  ({2})	現在の業務/調理ステップ: {0} · {1}  ({2})
 후보 {0}개 (실제크기 거리 m / 점수):	{0} candidates (true-size distance m / score):	候補 {0}個（実サイズ距離 m / スコア）:
+{0}번 좌석 책상 아래 본체의 전원 버튼을 누르세요. (E)	Press the power button on the PC under the desk at seat {0}. (E)	{0}番席の机の下の本体の電源ボタンを押してください。(E)
+김치·밥이 익으면 접시에 담으세요.	When the kimchi and rice are cooked, put it on a plate.	キムチとご飯に火が通ったら皿に盛ってください。
+볶기 {0} / 3	Stir-fry {0} / 3	炒め {0} / 3
+손에 든 것을 먼저 내려놓으세요 (우클릭)	Put down what you're holding first (right click)	まず持っている物を置いてください（右クリック）
+아직 덜 익었어요 — 손님이 돌려보낼 수 있어요	Not cooked yet — the customer may send it back	まだ火が通っていません — お客さんに返されるかもしれません
+전원 버튼 누르기 (재부팅)	Press the power button (restart)	電源ボタンを押す（再起動）
+팬이 달궈지면 E로 세 번 이상 볶으세요.	Once the pan is hot, stir-fry at least three times with E.	フライパンが熱くなったらEで3回以上炒めてください。
+팬이 아직 덜 달궈졌어요. 잠깐 뒤에 볶으세요	The pan isn't hot yet. Stir-fry in a moment	フライパンがまだ温まっていません。少し待ってから炒めてください

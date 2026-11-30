@@ -519,13 +519,13 @@
   "en": "Seat {0} · Replace headset",
   "ja": "{0}番席 · ヘッドセット交換"
  },
- "{0}번 좌석 본체 전원 버튼을 길게 누르세요.": {
-  "en": "Hold the power button on the PC at seat {0}.",
-  "ja": "{0}番席の本体の電源ボタンを長押ししてください。"
- },
  "{0}번 좌석 정리": {
   "en": "Clean seat {0}",
   "ja": "{0}番席の片付け"
+ },
+ "{0}번 좌석 책상 아래 본체의 전원 버튼을 누르세요. (E)": {
+  "en": "Press the power button on the PC under the desk at seat {0}. (E)",
+  "ja": "{0}番席の机の下の本体の電源ボタンを押してください。(E)"
  },
  "{0}번 좌석 책상을 닦으세요.": {
   "en": "Wipe the desk at seat {0}.",
@@ -846,6 +846,10 @@
  "김치": {
   "en": "Kimchi",
   "ja": "キムチ"
+ },
+ "김치·밥이 익으면 접시에 담으세요.": {
+  "en": "When the kimchi and rice are cooked, put it on a plate.",
+  "ja": "キムチとご飯に火が通ったら皿に盛ってください。"
  },
  "김치를 접시에 담으세요.": {
   "en": "Put kimchi on the plate.",
@@ -1343,6 +1347,10 @@
   "en": "Stir-fry",
   "ja": "炒める"
  },
+ "볶기 {0} / 3": {
+  "en": "Stir-fry {0} / 3",
+  "ja": "炒め {0} / 3"
+ },
  "볶음면 사리": {
   "en": "Stir-fry noodles",
   "ja": "炒め麺"
@@ -1495,10 +1503,6 @@
   "en": "Reduce flashing (photosensitivity)",
   "ja": "フラッシュ効果を減らす（光過敏）"
  },
- "세 번 이상 볶으세요. (E)": {
-  "en": "Stir-fry three or more times. (E)",
-  "ja": "3回以上炒めてください。(E)"
- },
  "세면대": {
   "en": "Washbasin",
   "ja": "洗面台"
@@ -1530,6 +1534,10 @@
  "손님이 기다리고 있어요.": {
   "en": "A customer is waiting.",
   "ja": "お客さんが待っています。"
+ },
+ "손에 든 것을 먼저 내려놓으세요 (우클릭)": {
+  "en": "Put down what you're holding first (right click)",
+  "ja": "まず持っている物を置いてください（右クリック）"
  },
  "손잡이를 잡는다": {
   "en": "Grab the handle",
@@ -1674,6 +1682,10 @@
  "아이스티 분말을 넣으세요.": {
   "en": "Add the iced tea powder.",
   "ja": "アイスティーの粉を入れてください。"
+ },
+ "아직 덜 익었어요 — 손님이 돌려보낼 수 있어요": {
+  "en": "Not cooked yet — the customer may send it back",
+  "ja": "まだ火が通っていません — お客さんに返されるかもしれません"
  },
  "아직이에요?": {
   "en": "Is it ready yet?",
@@ -2103,13 +2115,13 @@
   "en": "Power off",
   "ja": "電源を切る"
  },
- "전원 버튼 길게 누르기": {
-  "en": "Hold power button",
-  "ja": "電源ボタンを長押し"
- },
  "전원 버튼 누르기": {
   "en": "Press power button",
   "ja": "電源ボタンを押す"
+ },
+ "전원 버튼 누르기 (재부팅)": {
+  "en": "Press the power button (restart)",
+  "ja": "電源ボタンを押す（再起動）"
  },
  "전원 켜기": {
   "en": "Power on",
@@ -2522,6 +2534,14 @@
  "팬의 스팸·계란을 밥 위에 올리세요.": {
   "en": "Put the Spam and egg from the pan on the rice.",
   "ja": "フライパンのスパムと卵をご飯の上に載せてください。"
+ },
+ "팬이 달궈지면 E로 세 번 이상 볶으세요.": {
+  "en": "Once the pan is hot, stir-fry at least three times with E.",
+  "ja": "フライパンが熱くなったらEで3回以上炒めてください。"
+ },
+ "팬이 아직 덜 달궈졌어요. 잠깐 뒤에 볶으세요": {
+  "en": "The pan isn't hot yet. Stir-fry in a moment",
+  "ja": "フライパンがまだ温まっていません。少し待ってから炒めてください"
  },
  "프라이팬": {
   "en": "Frying pan",

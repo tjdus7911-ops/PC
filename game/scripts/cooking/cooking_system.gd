@@ -231,6 +231,12 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 	var ing := _ingredient_of(held) if held else ""
 	if held == null:
 		if target is Station:
+			var pv := _pan_on(target as Station)
+			if pv:                               # E on the burner under a hot pan works the pan
+				if not pv.oil:
+					return "기름 두르기"
+				if not pv.contents.is_empty():
+					return "볶기"
 			return (target as Station).verb
 		var tv0 := Vessel.of(target)
 		if tv0 and tv0.vtype == "pan" and tv0.heating and not tv0.oil:
@@ -254,7 +260,10 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 			"burner", "cooker":
 				if hv and hv.is_cookware():
 					return "올리기"
-				return "넣기" if ing != "" and _vessel_on(st) != null else ""
+				var uv := _vessel_on(st)
+				if ing != "" and uv and FoodDB.TOOL_ADDS.has(held.kind) and uv.has(ing) and uv.wants_stir():
+					return "볶기" if uv.vtype == "pan" else "젓기"
+				return "넣기" if ing != "" and uv != null else ""
 			"fryer":
 				if ing in ["fries", "nugget"]:
 					return "튀김기에 넣기"
@@ -285,6 +294,8 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 		return "담기"
 	if hv and hv.vtype in ["bowl", "plate"] and tv.is_cookware():
 		return "담기"
+	if ing != "" and FoodDB.TOOL_ADDS.has(held.kind) and tv.has(ing) and tv.wants_stir():
+		return "볶기" if tv.vtype == "pan" else "젓기"     # already in: E stirs, not a second helping
 	if ing != "" and tv.vtype != "tray" and tv.vtype != "can":
 		return "넣기"
 	return ""
@@ -299,6 +310,11 @@ func empty_use(target: Interactable) -> bool:
 		var st := target as Station
 		match st.stype:
 			"burner", "cooker":
+				var pv := _pan_on(st)
+				if pv and not pv.oil:
+					return pv.add_oil()
+				if pv and not pv.contents.is_empty():
+					return _stir(pv)
 				st.set_power(not st.powered)
 				return true
 			"source":
@@ -320,7 +336,7 @@ func empty_use(target: Interactable) -> bool:
 		if v.vtype == "pan" and v.heating and not v.oil:
 			return v.add_oil()
 		if v.wants_stir():
-			return v.stir()
+			return _stir(v)
 		var burner := _burner_under(v)
 		if burner:
 			burner.set_power(not burner.powered)
@@ -413,6 +429,36 @@ func _any_cooked(v: Vessel) -> bool:
 	return false
 
 
+## Plating something still raw is allowed (the customer judges it), but say so.
+func _warn_raw(v: Vessel) -> void:
+	if hud == null:
+		return
+	for c in v.contents:
+		if FoodDB.state_of(c["id"], c["cook"]) == "raw":
+			hud.flash_hint("아직 덜 익었어요 — 손님이 돌려보낼 수 있어요")
+			return
+
+
+## A frying pan heating on this burner (the burner is on), else null.
+func _pan_on(st: Station) -> Vessel:
+	if st.stype != "burner" or not st.powered:
+		return null
+	var v := _vessel_on(st)
+	return v if v and v.vtype == "pan" else null
+
+
+## Stir / fry with feedback: a pan only counts once it is hot, and says so.
+func _stir(v: Vessel) -> bool:
+	var before := v.fry_stirs
+	var ok := v.stir()
+	if ok and v.vtype == "pan" and hud:
+		if v.fry_stirs == before:
+			hud.flash_hint("팬이 아직 덜 달궈졌어요. 잠깐 뒤에 볶으세요")
+		elif v.fry_stirs <= 3:
+			hud.flash_hint("볶기 %d / 3" % v.fry_stirs)
+	return ok
+
+
 func _vessel_on(st: Station) -> Vessel:
 	for v in vessels:
 		if is_instance_valid(v) and v.on_station == st:
@@ -457,9 +503,13 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 	if hv and hv.vtype == "tray" and tv.vtype in ["bowl", "plate", "cup", "can"] and not tv.is_empty():
 		return put_on_tray(target as Pickable, hv)
 	if hv and hv.is_cookware() and tv.vtype in ["bowl", "plate"]:
+		_warn_raw(hv)
 		return hv.pour_into(tv)
 	if hv and hv.vtype in ["bowl", "plate"] and tv.is_cookware():
+		_warn_raw(tv)
 		return tv.pour_into(hv)
+	if ing != "" and tool and tv.has(ing) and tv.wants_stir():
+		return _stir(tv)                  # e.g. still holding the kimchi: E fries, no second helping
 	if ing != "" and tv.vtype != "tray" and tv.vtype != "can":
 		var cook: float = held.item.get_meta("cook", 0.0)
 		if tv.add(ing, cook):
@@ -488,6 +538,8 @@ func _use_station(held: Pickable, hv: Vessel, ing: String, tool: bool, st: Stati
 						return true
 				return false
 			var under := _vessel_on(st)
+			if ing != "" and under and tool and under.has(ing) and under.wants_stir():
+				return _stir(under)
 			if ing != "" and under:
 				var cook: float = held.item.get_meta("cook", 0.0)
 				if under.add(ing, cook):

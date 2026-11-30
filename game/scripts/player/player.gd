@@ -133,7 +133,10 @@ func use_focused() -> void:
 			if hud and held:
 				hud.show_hold_hint(held.display_name)
 		elif focused and hud:
-			hud.flash_hint("함께 사용할 수 없어요")
+			if focused is Station and (focused as Station).stype == "source":
+				hud.flash_hint("손에 든 것을 먼저 내려놓으세요 (우클릭)")
+			else:
+				hud.flash_hint("함께 사용할 수 없어요")
 			last_fail = "들고 있는 %s(으)로 %s에서 할 수 있는 일이 없음" % [held.display_name, focused.display_name]
 		elif focused == null:
 			last_fail = String(focus_info.get("why", "대상 없음"))
@@ -142,7 +145,8 @@ func use_focused() -> void:
 		last_fail = String(focus_info.get("why", "대상 없음"))
 		return
 	last_fail = ""
-	if ck and (focused is Station or focused is Pickable) and ck.empty_use(focused):
+	# kitchen stations, props and seat devices (frozen PC → 전원 버튼) go through the rules first
+	if ck and (focused is Station or focused is Pickable or focused is DeviceSpot) and ck.empty_use(focused):
 		interacted.emit(focused.target_id)
 		return
 	if focused is Pickable:
@@ -489,6 +493,8 @@ func _blocked(it: Interactable, target: Vector3, space: PhysicsDirectSpaceState3
 		var npc := _npc_of(it)
 		if npc and is_instance_valid(col) and npc.is_ancestor_of(col):
 			own = true                       # a customer's own body doesn't hide them
+		if it is DeviceSpot and is_instance_valid(col) and _npc_of_body(col) != null:
+			own = true                       # reaching past the seated customer to their PC / mouse
 		if own or _see_through(col):
 			ex.append(hit["rid"])
 			continue
@@ -505,6 +511,19 @@ func _blocked(it: Interactable, target: Vector3, space: PhysicsDirectSpaceState3
 
 
 var _through_container := false
+
+
+static func _npc_of_body(col: Object) -> Node:
+	if not (col is Node):
+		return null
+	var p := (col as Node)
+	for i in 5:
+		if p == null:
+			return null
+		if p is NPC or p is Apparition:
+			return p
+		p = p.get_parent()
+	return null
 
 
 static func _npc_of(n: Node) -> Node:
@@ -524,7 +543,8 @@ static func _see_through(col: Object) -> bool:
 	if not (col is Node):
 		return false
 	var n := String((col as Node).name)
-	return n.contains("shelf") or n.contains("rack")
+	# office chairs are a coarse box around an open frame: you see (and reach) past them
+	return n.contains("shelf") or n.contains("rack") or n.begins_with("chair_")
 
 
 ## Does the collider's shape (as a box) hold `p`? (the shelf / counter an item stands in or on)

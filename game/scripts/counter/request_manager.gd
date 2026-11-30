@@ -97,7 +97,7 @@ func steps_for(r: Dictionary) -> Array:
 				{"id": "bin", "text": "고장 난 %s를 카운터 수거함에 넣으세요." % name, "target": "broken_box",
 					"complete_on": "bin:" + dev}]
 		"reboot":
-			s += [{"id": "power", "text": "%02d번 좌석 본체 전원 버튼을 길게 누르세요." % seat, "target": "pc_%02d" % seat,
+			s += [{"id": "power", "text": "%02d번 좌석 책상 아래 본체의 전원 버튼을 누르세요. (E)" % seat, "target": "pc_%02d" % seat,
 				"complete_on": "reboot:%d" % seat}]
 		"topup":
 			s += [{"id": "topup", "text": "관리 프로그램에서 %02d번 좌석에 1시간을 추가하세요." % seat, "target": "counter_pc",

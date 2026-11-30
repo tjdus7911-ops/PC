@@ -78,7 +78,7 @@ func spot(dev: String, seat: int) -> DeviceSpot:
 func verb_for(held: Pickable, target: Interactable) -> String:
 	if held == null:
 		if target is DeviceSpot and (target as DeviceSpot).dev == "pc":
-			return "전원 버튼 길게 누르기" if seats.seats[(target as DeviceSpot).seat]["frozen"] else ""
+			return "전원 버튼 누르기 (재부팅)" if seats.seats[(target as DeviceSpot).seat]["frozen"] else ""
 		return ""
 	if target is DeviceSpot:
 		var d := target as DeviceSpot
