@@ -53,6 +53,7 @@ func _ready() -> void:
 		await _test_reboot_aim()
 		await _test_kimchi_rice_aim()
 		await _test_source_menu()
+		await _test_pacing()
 		var f10 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f10.size()])
 		get_tree().quit(1 if f10.size() > 0 else 0)
@@ -135,6 +136,7 @@ func _ready() -> void:
 	await _test_reboot_aim()
 	await _test_kimchi_rice_aim()
 	await _test_source_menu()
+	await _test_pacing()
 	await _test_day1_play()             # last: builds a fresh world with the real DAY 1 quest
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
@@ -1205,6 +1207,7 @@ func _test_day1_night() -> void:
 	q.hud = hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats; q.npcs = main.npcs; q.level = level
 	q.skip_title = true
 	q.fast_tutorial = true
+	q.pacing = false                 # this test drives the clock by hand, minute by minute
 	main.add_child(q)
 	q.start()
 	await _frames(2)
@@ -1312,6 +1315,7 @@ func _fresh_main(d: int) -> void:
 	NQ.hud = main.hud; NQ.orders = main.orders; NQ.requests = main.requests; NQ.seats = main.seats
 	NQ.npcs = main.npcs; NQ.level = level; NQ.horror = HD; NQ.phone = main.phone
 	NQ.test_mode = true
+	NQ.pacing = false
 	main.add_child(NQ)
 	NQ.start()
 	await _secs(4.6)               # the day card
@@ -2940,4 +2944,53 @@ func _test_source_menu() -> void:
 	var r := hud._dlg.get_global_rect()
 	check("dialogue: after a long list a 1-answer line shrinks back (bottom 40 px above the edge)", r.size.y < 220 and absf(r.end.y - (vr.end.y - 40)) < 2.0, str(r))
 	hud._on_choice(0)
+	await _frames(2)
+
+
+# ------------------------------------------------------------------ v0.11.4: one job at a time on DAY 1
+func _test_pacing() -> void:
+	GM.clear()
+	_empty_hands()
+	var OMx: OrderManager = main.orders
+	OMx.orders.clear()
+	var SSx: SeatSystem = main.seats
+	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
+	q.hud = main.hud; q.orders = OMx; q.requests = main.requests; q.seats = SSx; q.npcs = main.npcs; q.level = level
+	q.test_mode = true
+	main.add_child(q)
+	await _frames(2)
+	GM.clear()
+	q.phase = "work"
+	q.day = 1
+	SSx.clock = float(SeatSystem.SHIFT_START) + 3.5
+	SSx.running = true
+	for num in [5, 16]:
+		if SSx.seats[num]["status"] != "in_use":
+			SSx.login(num, "테스트%d" % num, 180.0)
+	var orders_now := func() -> int: return OMx.orders.filter(func(o): return not o.get("ghost", false)).size()
+	await _secs(3.0)
+	var first: int = orders_now.call()
+	# 22:10 짜파게티 is due, but the 김치볶음밥 is still open → held, the clock waits
+	await _secs(25.0)
+	var held: int = orders_now.call()
+	var clock_held: float = SSx.shift_minutes()
+	await _secs(5.0)
+	var clock_still := absf(SSx.shift_minutes() - clock_held) < 0.01
+	check("pacing (DAY 1): one job at a time — the 22:10 order waits while the 22:04 one is open, and the clock waits too",
+		first == 1 and held == 1 and clock_still and q.max_open() == 1, "first %d held %d clock %.2f → %.2f" % [first, held, clock_held, SSx.shift_minutes()])
+	# finish it → after a short breather the next one comes
+	for o in OMx.orders.duplicate():
+		_finish_task(o["task"])
+		OMx.orders.erase(o)
+	await _frames(3)
+	await _secs(10.0)
+	var too_soon: int = orders_now.call()
+	await _secs(30.0)
+	var next: int = orders_now.call()
+	check("pacing: done → a breather (~35 s) → the next order arrives", too_soon == 0 and next == 1, "%d then %d" % [too_soon, next])
+	SSx.running = false
+	q.phase = "done"
+	q.queue_free()
+	OMx.orders.clear()
+	GM.clear()
 	await _frames(2)

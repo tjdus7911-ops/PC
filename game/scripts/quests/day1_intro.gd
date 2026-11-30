@@ -35,6 +35,46 @@ const EVENTS := [
 var events: Array = EVENTS          ## nights 2~5 replace this table
 var day := 1
 const IDLE_SPEEDUP := 3.0
+## Pacing: new work (orders, requests, walk-ins, check-outs) only comes in when the player has
+## room — at most MAX_OPEN jobs open at once, and at least MIN_GAP real seconds after the last
+## new job. Story / horror beats are never held back except by a job waiting before them.
+const JOB_EVENTS := ["order", "request", "walkin", "order_walkin", "logout"]
+var pacing := true                   ## tests that drive the clock by hand turn it off
+var _job_gap := 999.0                ## real seconds since the last new job
+var _last_job: Array = []
+var _held_s := 0.0                   ## (debug) how long jobs were held back
+
+
+func max_open() -> int:
+	return 1 if day == 1 else 2
+
+
+func min_gap() -> float:
+	return 35.0 if day == 1 else 25.0
+
+
+func open_jobs() -> int:
+	var n := 0
+	for t in GuideManager.tasks:
+		if t.category in ["order", "request"] and not t.is_done():
+			n += 1
+	if npcs:
+		for w in npcs.walkers:             # a walk-in still on the way (its check-in task comes on arrival)
+			if is_instance_valid(w) and w.has_meta("hours") and not w.has_meta("task"):
+				n += 1
+	return n
+
+
+func _gated(ev: Array) -> bool:
+	if not (String(ev[1]) in JOB_EVENTS):
+		return false
+	# the second half of one customer's order (핫도그 + 아이스티) comes with the first
+	if not _last_job.is_empty() and String(_last_job[1]) == "order" and String(ev[1]) == "order" \
+			and ev[2] == _last_job[2] and float(ev[0]) - float(_last_job[0]) <= 2.0:
+		return false
+	if String(ev[1]) == "logout":
+		return open_jobs() >= max_open() + 1     # leaving is not a job yet; the mess it leaves is
+	return open_jobs() >= max_open() or _job_gap < min_gap()
 const GHOST_LIFETIME := 90.0
 var phase := "title"                 ## title | commute | tutorial | work | closing | done
 var fired: Array = []                ## event indices already run
@@ -226,10 +266,21 @@ func _process(delta: float) -> void:
 		# nothing to do → the night moves on faster
 		var busy := GuideManager.tasks.size() > 0 or (npcs and not npcs.walkers.is_empty())
 		seats.time_scale = 1.0 if busy else IDLE_SPEEDUP
+		# the breather counts from the moment the player is free again, not from the last job
+		_job_gap = 0.0 if open_jobs() >= max_open() else _job_gap + delta
 		for i in events.size():
 			if i in fired or m < float(events[i][0]):
 				continue
+			if pacing and _gated(events[i]):
+				# the player is still busy: hold this job (and the clock) until there is room —
+				# the night's order of events stays the same, it just waits for you
+				seats.time_scale = 0.0
+				_held_s += delta
+				break
 			fired.append(i)
+			if String(events[i][1]) in JOB_EVENTS:
+				_job_gap = 0.0
+				_last_job = events[i]
 			_run(events[i])
 		if not ghost.is_empty() and ghost["status"] == "pending":
 			_ghost_t += delta

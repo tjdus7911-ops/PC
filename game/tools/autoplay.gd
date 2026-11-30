@@ -121,6 +121,8 @@ func _decide(m: Node) -> void:
 	if _hb % 120 == 0:
 		print("[autoplay] … day %d phase %s clock %s tasks %s busy %s cctv %s" % [GameState.day, q.phase, m.seats.clock_text(),
 			str(GuideManager.tasks.map(func(t): return t.id)), _busy, hud.cctv.visible])
+		if q.get("pacing") != null:
+			print("    pacing: open %d gap %.1f walkers %s held %.1f s scale %.1f" % [q.open_jobs(), q._job_gap, str(m.npcs.walkers.map(func(w): return "%s:%s" % [w.char_id, w.state])), q._held_s, m.seats.time_scale])
 	if _cur_day != GameState.day:
 		_begin_day(m)
 	Engine.time_scale = speed if q.phase in ["work", "commute", "tutorial", "closing"] else 1.0
