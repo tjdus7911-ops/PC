@@ -289,7 +289,7 @@ func _build_ending() -> Control:
 
 
 ## Black screen, the ending's lines appear one after another, then [처음으로].
-func show_ending(heading: String, lines: Array, line_delay := 2.4) -> void:
+func show_ending(heading: String, lines: Array, line_delay := 2.4, button_text := "처음으로") -> void:
 	for c in _end_lines.get_children():
 		c.queue_free()
 	_end_title.text = Loc.t(heading)
@@ -297,6 +297,7 @@ func show_ending(heading: String, lines: Array, line_delay := 2.4) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GuideManager.push_suppress("ending")
 	var b: Button = buttons["ending_done"]
+	b.text = Loc.t(button_text)
 	b.modulate.a = 0.0
 	b.disabled = true
 	for l in lines:

@@ -62,6 +62,9 @@ func _ready() -> void:
 		return
 	if "--only-simple" in OS.get_cmdline_user_args():
 		await _test_day1_simple()
+		await _test_kick()
+		await _test_fired()
+		await _test_jump()
 		var f11 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f11.size()])
 		get_tree().quit(1 if f11.size() > 0 else 0)
@@ -147,6 +150,9 @@ func _ready() -> void:
 	await _test_pacing()
 	await _test_day1_play()             # builds a fresh world with the real DAY 1 quest
 	await _test_day1_simple()           # last: v0.12 간단 버전 DAY 1
+	await _test_kick()
+	await _test_fired()
+	await _test_jump()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -3067,6 +3073,7 @@ func _test_day1_simple() -> void:
 	var q: Node = await _new_world(true)
 	var hud: HUD = main.hud
 	var SSx: SeatSystem = main.seats
+	q.jump_ahead = false
 	check("simple: DAY 1 cast — 광부123 at 12, 윤서 at 26 (27번 옆), two others", SSx.seats[12]["nick"] == "광부123" and SSx.seats[26]["nick"] == "윤서"
 		and SSx.seats[8]["status"] == "in_use" and SSx.seats[16]["status"] == "in_use" and SSx.seats[5]["status"] == "empty")
 	q.skip_title = true
@@ -3181,3 +3188,96 @@ func _test_day1_simple() -> void:
 		"%s %s %s %s broken %d" % [b27 != null, still, put27, q.ghost.get("status", ""), GameState.rules_broken()])
 	q.queue_free()
 	GM.clear()
+
+
+## 카운터 프로그램에서 시간 남은 손님 PC를 꺼 버림 → 화난 손님이 카운터로 → 사과(다시 켜 줌) / 거짓말(나감 + 사장 문자)
+func _test_kick() -> void:
+	await _new_world(true)
+	var SSx: SeatSystem = main.seats
+	var D: NPCDirector = main.npcs
+	await _secs(1.0)
+	var n8: NPC = D.npc_at(8)
+	var remain8: float = SSx.seats[8]["remain"]
+	SSx.kick(8)
+	await _frames(3)
+	var up: bool = SSx.seats[8]["status"] == "empty" and n8.has_meta("kicked") and not main.requests.requests.any(func(r): return r["seat"] == 8)
+	var waited := 0.0
+	while n8.state != "complaining" and waited < 30.0:
+		await _secs(0.5); waited += 0.5
+	var ok: bool = await _face_npc(n8, 1.6, Vector3(0, 0, 1))
+	player.use_focused()
+	await _frames(4)
+	var asked: bool = main.hud.is_dialogue_open() and _dlg_text().contains(Loc.t("남았는데").substr(0, 2))
+	await _click_choice(0)
+	await _click_choice(0)
+	waited = 0.0
+	while n8.state != "seated" and waited < 40.0:
+		await _secs(0.5); waited += 0.5
+	check("kick: 시간 남은 손님 PC 끔 → 일어나 카운터로, 말 걸면 항의 → 사과하면 같은 자리 다시 켜고 돌아가 앉음 (요금 재결제 없음)",
+		up and ok and asked and n8.state == "seated" and SSx.seats[8]["status"] == "in_use" and absf(float(SSx.seats[8]["remain"]) - remain8) < 10.0,
+		"up=%s ok=%s asked=%s state=%s %s remain %.1f→%.1f" % [up, ok, asked, n8.state, SSx.seats[8]["status"], remain8, float(SSx.seats[8]["remain"])])
+	var n16: NPC = D.npc_at(16)
+	SSx.kick(16)
+	waited = 0.0
+	while n16.state != "complaining" and waited < 30.0:
+		await _secs(0.5); waited += 0.5
+	await _face_npc(n16, 1.6, Vector3(0, 0, 1))
+	player.use_focused()
+	await _frames(4)
+	await _click_choice(1)
+	await _click_choice(0)
+	await _secs(7.0)
+	check("kick: '시간 다 되셨는데요?' → 화내며 나가고 자리는 빈자리, 김 사장 문자, 불만 1회 기록",
+		SSx.seats[16]["status"] == "empty" and main.npcs.angry_left >= 1 and (not is_instance_valid(n16) or n16.state not in ["complaining", "arguing", "seated"]),
+		"%s %s" % [SSx.seats[16]["status"], main.npcs.angry_left])
+
+
+## 손님 PC를 줄줄이 꺼서 3명이 화나서 나가면 → 김 사장 전화 → 해고 (게임오버, 이 밤 다시 하기)
+func _test_fired() -> void:
+	await _new_world(true)
+	var SSx: SeatSystem = main.seats
+	var D: NPCDirector = main.npcs
+	D.kick_wait = 2.0
+	await _secs(1.0)
+	var on: Array = SSx.seats.keys().filter(func(k): return SSx.seats[k]["status"] == "in_use")
+	for k in on:
+		SSx.kick(k)
+	await _secs(4.0)
+	var lined: Array = []
+	for w in D.walkers:
+		if is_instance_valid(w):
+			lined.append(w.global_position)
+	var apart := true
+	for i in lined.size():
+		for j in range(i + 1, lined.size()):
+			apart = apart and (lined[i] as Vector3).distance_to(lined[j]) > 0.5
+	var waited := 0.0
+	while not main.hud.is_dialogue_open() and waited < 60.0:
+		await _secs(0.5); waited += 0.5
+	var call_txt := _dlg_text()
+	while main.hud.is_dialogue_open():
+		await _click_choice(0)
+	await _frames(5)
+	check("fired: 손님 %d명 PC 전부 끔 → 카운터 앞에 겹치지 않고 줄 섬 → 아무도 응대 안 하면 화나서 나감 → 3명째에 김 사장 전화, 해고 화면 ('이 밤 다시 하기')" % on.size(),
+		on.size() >= 3 and apart and D.angry_left >= 3 and D.fired and call_txt.contains(Loc.t("손님들이 줄줄이").substr(0, 3))
+		and main.hud.screens.is_ending_open() and main.hud.screens.buttons["ending_done"].text == Loc.t("이 밤 다시 하기"),
+		"on=%s apart=%s left=%d fired=%s %s" % [str(on), apart, D.angry_left, D.fired, call_txt])
+	main.hud.screens._ending.visible = false
+	GuideManager.pop_suppress("ending")
+
+
+## 간단 버전: 할 일을 다 끝내면 다음 시간표 일이 기다림 없이 바로 온다
+func _test_jump() -> void:
+	var q: Node = await _new_world(true)
+	q.skip_title = true
+	q.start()
+	await _frames(3)
+	GM.clear()
+	q.phase = "work"
+	q.fired = [0]                       # 첫 주문은 지난 것으로: 다음은 60분(01:00) 08번 퇴실
+	var before: float = main.seats.shift_minutes()
+	await _secs(4.0)
+	var after: float = main.seats.shift_minutes()
+	check("jump: 할 일이 없으면 2.5초 뒤 다음 일 시각(+60분)으로 바로 넘어가 그 일이 시작됨",
+		before < 20.0 and after >= 60.0 and 1 in q.fired and q.log_lines.any(func(l): return String(l).contains("jump")),
+		"%.1f → %.1f fired=%s" % [before, after, str(q.fired)])

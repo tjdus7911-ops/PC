@@ -41,6 +41,9 @@ const EVENTS_SIMPLE := [
 var events: Array = EVENTS          ## nights 2~5 replace this table
 var day := 1
 const IDLE_SPEEDUP := 3.0
+const IDLE_JUMP := 2.5               ## 간단 버전: 할 일을 다 끝내고 이만큼 지나면 다음 일이 바로 온다
+var _idle_t := 0.0
+var jump_ahead := true               ## tests that drive the night by hand turn it off
 ## Pacing: new work (orders, requests, walk-ins, check-outs) only comes in when the player has
 ## room — at most MAX_OPEN jobs open at once, and at least MIN_GAP real seconds after the last
 ## new job. Story / horror beats are never held back except by a job waiting before them.
@@ -319,6 +322,21 @@ func _process(delta: float) -> void:
 		# nothing to do → the night moves on faster
 		var busy := GuideManager.tasks.size() > 0 or (npcs and not npcs.walkers.is_empty())
 		seats.time_scale = 1.0 if busy else IDLE_SPEEDUP
+		# 간단 버전: 시간표대로 오되, 다 해 버렸으면 기다리지 않고 다음 일의 시각으로 바로 넘어간다
+		_idle_t = 0.0 if busy or not GameState.simple or (not ghost.is_empty() and ghost.get("status", "") == "pending") else _idle_t + delta
+		if _idle_t > IDLE_JUMP and jump_ahead:
+			_idle_t = 0.0
+			for i in events.size():
+				if i in fired:
+					continue
+				var jump := float(events[i][0]) - m
+				if jump > 0.5:
+					seats.clock += jump
+					seats.advance(jump)
+					m = seats.shift_minutes()
+					hud.set_clock(seats.clock_text())
+					_note("jump:%d" % int(jump))
+				break
 		# the breather counts from the moment the player is free again, not from the last job
 		_job_gap = 0.0 if open_jobs() >= max_open() else _job_gap + delta
 		for i in events.size():

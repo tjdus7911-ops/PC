@@ -231,6 +231,8 @@ func _swap(spare: Pickable, d: DeviceSpot) -> bool:
 
 # ------------------------------------------------------------------ seat mess
 func _on_logout(seat: int) -> void:
+	if seats.seats[seat]["status"] != "cleaning":     # logout(num, false): nothing left behind
+		return
 	var items: Array = []
 	for p in level.pickables:
 		if is_instance_valid(p) and p.get_meta("served", -1) is int and int(p.get_meta("served", -1)) == seat:

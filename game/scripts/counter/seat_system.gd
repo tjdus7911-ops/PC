@@ -10,6 +10,7 @@ signal changed(seat: int)
 signal clock_tick(minute: int)
 signal time_warning(seat: int)          ## 10 minutes left
 signal logged_out(seat: int)
+signal kicked(seat: int, was: Dictionary)   ## 알바가 시간 남은 손님 PC를 꺼 버림 (before logged_out)
 signal moved(from: int, to: int)
 
 const PRICE_PER_HOUR := 1200
@@ -170,6 +171,28 @@ func logout(num: int, leave_mess := true) -> void:
 	logged_out.emit(num)
 	GuideManager.notify("logout:%d" % num)
 	AudioDirector.set_crowd(in_use_count())
+
+
+## 카운터 프로그램 "사용 종료" — 시간이 남은 손님이면 화가 나서 카운터로 온다.
+func kick(num: int) -> void:
+	var s: Dictionary = seats[num]
+	if s["status"] != "in_use":
+		return
+	if float(s["remain"]) > 5.0 and String(s.get("char", "")) != "":
+		kicked.emit(num, s.duplicate())
+		logout(num, false)               # 쓰레기 치울 틈도 없이 일어난다
+	else:
+		logout(num)
+
+
+## 사과하고 다시 켜 줌: 남은 시간 그대로, 요금은 이미 냈으니 다시 받지 않는다.
+func restore(num: int, was: Dictionary) -> bool:
+	if not is_free(num):
+		return false
+	login(num, String(was["nick"]), float(was["remain"]), int(was.get("screen", 0)), bool(was.get("member", true)), true, String(was.get("char", "")))
+	seats[num]["start"] = was.get("start", clock)
+	changed.emit(num)
+	return true
 
 
 func mark_clean(num: int) -> void:

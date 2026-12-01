@@ -311,6 +311,10 @@
   "en": "Do not seat anyone at seat 27",
   "ja": "27番席に客を案内しないこと"
  },
+ "27번 자리의 비밀은 끝내 알지 못한 채.": {
+  "en": "Never learning the secret of seat 27.",
+  "ja": "27番席の秘密は、最後まで知らないまま。"
+ },
  "27번 좌석": {
   "en": "Seat 27",
   "ja": "27番席"
@@ -491,6 +495,10 @@
   "en": "Pick a free seat to move customer {0} to.",
   "ja": "{0}番の客の移動先の空席を選んでください。"
  },
+ "{0}번 손님이 화가 나서 카운터로 왔어요.": {
+  "en": "The customer at seat {0} came to the counter, angry.",
+  "ja": "{0}番のお客さんが怒ってカウンターに来ました。"
+ },
  "{0}번 자리로 안내한다.": {
   "en": "Show them to seat {0}.",
   "ja": "{0}番の席に案内する。"
@@ -571,6 +579,14 @@
   "en": "Put the trash and dishes from seat {0} on the tray.",
   "ja": "{0}番席のゴミと食器をトレーに載せてください。"
  },
+ "{0}분": {
+  "en": "{0} min",
+  "ja": "{0}分"
+ },
+ "{0}시간 {1}분": {
+  "en": "{0} h {1} min",
+  "ja": "{0}時間{1}分"
+ },
  "{0}시간 할게요. 현금이요.": {
   "en": "{0} hours, please. Cash.",
   "ja": "{0}時間でお願いします。現金で。"
@@ -603,9 +619,17 @@
   "en": "…Don't go poking around. And stay away from the end of the corridor.",
   "ja": "…ほかのところは見るなよ。廊下の奥には行くな。"
  },
+ "…됐어요. 여기 다신 안 와요.": {
+  "en": "…Forget it. I'm never coming back here.",
+  "ja": "…もういいです。二度と来ません。"
+ },
  "…새로 오셨어요? 수칙은… 읽어 보셨어요?": {
   "en": "…Are you new? Have you… read the rules?",
   "ja": "…新しい方ですか？規則は…読みました？"
+ },
+ "…아 진짜. 다음부턴 조심 좀 해 주세요.": {
+  "en": "…Seriously. Be more careful next time.",
+  "ja": "…まったく。次から気をつけてくださいね。"
  },
  "…아니요.": {
   "en": "…No.",
@@ -622,6 +646,10 @@
  "…여보세요?": {
   "en": "…Hello?",
   "ja": "…もしもし？"
+ },
+ "…죄송합니다.": {
+  "en": "…I'm sorry.",
+  "ja": "…申し訳ありません。"
  },
  "…특히 27번. 거긴 고장이야. 새벽 3시에 주문이 떠도 그냥 둬.": {
   "en": "…Especially 27. It's broken. If an order pops up at 3 a.m., just leave it.",
@@ -903,6 +931,14 @@
   "en": "Mr. Kim",
   "ja": "キム店長"
  },
+ "김 사장 (전화)": {
+  "en": "Mr. Kim (phone)",
+  "ja": "キム社長（電話）"
+ },
+ "김 사장은 다음 날 새 알바를 구했다.": {
+  "en": "Mr. Kim hired a new part-timer the next day.",
+  "ja": "キム社長は翌日、新しいバイトを雇った。"
+ },
  "김치": {
   "en": "Kimchi",
   "ja": "キムチ"
@@ -1063,6 +1099,10 @@
   "en": "Here you go.",
   "ja": "はい、どうぞ。"
  },
+ "네, 정말 죄송합니다.": {
+  "en": "Yes, I'm really sorry.",
+  "ja": "はい、本当に申し訳ありません。"
+ },
  "네, 차단기 올렸어요.": {
   "en": "Yes, I flipped the breaker.",
   "ja": "はい、ブレーカーを上げました。"
@@ -1174,6 +1214,10 @@
  "돌아선다.": {
   "en": "Turn back.",
   "ja": "引き返す。"
+ },
+ "됐고. 오늘까지만 해. 내일부터 안 나와도 된다.": {
+  "en": "Enough. Tonight's your last shift. Don't come in tomorrow.",
+  "ja": "もういい。今日で終わりだ。明日から来なくていい。"
  },
  "들고 있는 {0}(으)로 {1}에서 할 수 있는 일이 없음": {
   "en": "Nothing to do at {1} with the {0} you're holding",
@@ -1351,6 +1395,10 @@
   "en": "If you don't know something, check the work notebook.",
   "ja": "わからないことがあったら業務手帳を見ろ。"
  },
+ "무슨 소리예요, 방금까지 하고 있었는데? …됐어요, 사장님한테 얘기할 거예요.": {
+  "en": "What? I was playing just now! …Forget it, I'm telling your boss.",
+  "ja": "何言ってるんですか、今までやってたのに？…もういいです、店長に言いますから。"
+ },
  "무엇을 꺼낼까요?": {
   "en": "What do you want to take out?",
   "ja": "何を取り出しますか？"
@@ -1394,6 +1442,10 @@
  "밥을 넣으세요.": {
   "en": "Add the rice.",
   "ja": "ご飯を入れてください。"
+ },
+ "방금 나간 손님이 전화했다. 멀쩡히 게임하는 사람 컴퓨터를 왜 꺼? 정신 차려라.": {
+  "en": "That customer who just left called me. Why'd you shut off someone's PC mid-game? Get it together.",
+  "ja": "今出てったお客さんから電話があった。普通にゲームしてる人のPCをなんで切るんだ？しっかりしろ。"
  },
  "배달 완료": {
   "en": "Delivered",
@@ -1627,9 +1679,17 @@
   "en": "Customer",
   "ja": "客"
  },
+ "손님 {0}명이 화가 나서 가게를 나갔다.": {
+  "en": "{0} customers stormed out of the shop.",
+  "ja": "{0}人のお客さんが怒って店を出ていった。"
+ },
  "손님이 기다리고 있어요.": {
   "en": "A customer is waiting.",
   "ja": "お客さんが待っています。"
+ },
+ "손님이 또 전화했다. 손님 컴퓨터 함부로 끄지 마. 한 번만 더 이러면 그만둬.": {
+  "en": "Another customer called. Don't shut off customers' PCs. One more time and you're done.",
+  "ja": "また客から電話だ。客のPCを勝手に切るな。もう一回やったら辞めてもらう。"
  },
  "손에 든 것을 먼저 내려놓으세요 (우클릭)": {
   "en": "Put down what you're holding first (right click)",
@@ -1686,6 +1746,10 @@
  "슬라이스 치즈": {
   "en": "Cheese slice",
   "ja": "スライスチーズ"
+ },
+ "시간 다 되신 걸로 나오는데요?": {
+  "en": "It says your time's up?",
+  "ja": "お時間終了と出ていますが？"
  },
  "시간 추가  +1시간 (1,200원)": {
   "en": "Add time  +1 hour (₩1,200)",
@@ -1759,6 +1823,10 @@
   "en": "Ugh, what… it froze.",
   "ja": "うわ、なんだよ…固まった。"
  },
+ "아 잠깐만, 한 판 하던 중인데?!": {
+  "en": "Wait, I was in the middle of a match?!",
+  "ja": "ちょっと待って、試合中だったのに?!"
+ },
  "아 잠깐만요, 지금 한타 중이라…": {
   "en": "Hang on, I'm in a teamfight…",
   "ja": "ちょっと待って、今集団戦中で…"
@@ -1766,6 +1834,10 @@
  "아… 계란 터뜨리지 말라니까요.": {
   "en": "Ugh… I said don't break the egg.",
   "ja": "あー…卵崩さないでって言ったのに。"
+ },
+ "아니, 시간 아직 {0}이나 남았는데 컴퓨터가 갑자기 꺼졌어요. 한창 하고 있었는데!": {
+  "en": "I still had {0} left and my PC just shut off. I was right in the middle of it!",
+  "ja": "まだ{0}も残ってるのに、急にPCが切れたんですよ。いいところだったのに！"
  },
  "아무 데나 편한 곳에 앉으세요.": {
   "en": "Sit anywhere you like.",
@@ -1811,6 +1883,10 @@
   "en": "Someone in an apron walked past you and out the door. They didn't look back.",
   "ja": "エプロン姿の誰かがあなたの横を通り過ぎ、扉の外へ歩いていった。振り返らなかった。"
  },
+ "야. 손님들이 줄줄이 전화한다. 멀쩡히 게임하는 사람들 컴퓨터를 왜 다 꺼?": {
+  "en": "Hey. Customers keep calling me. Why are you shutting off everyone's PC mid-game?",
+  "ja": "おい。客から次々電話が来てるぞ。普通にゲームしてる人のPCをなんで全部切るんだ？"
+ },
  "야간 근무 수칙 3": {
   "en": "Night Shift Rule 3",
   "ja": "夜勤規則 3"
@@ -1826,6 +1902,10 @@
  "어, 나야. 오늘 토요일이라 손님 좀 있을 거야.": {
   "en": "Hey, it's me. It's Saturday, so there'll be a few customers.",
   "ja": "おう、俺だ。今日は土曜だから客が多少いるぞ。"
+ },
+ "어? 뭐야?! 왜 꺼져?": {
+  "en": "Huh? What?! Why'd it turn off?",
+  "ja": "え？何？！なんで消えた？"
  },
  "어묵": {
   "en": "Fish cake",
@@ -2055,6 +2135,10 @@
   "en": "Carry the food and put it on desk {0}. (E)",
   "ja": "料理を持って{0}番の机に置いてください。(E)"
  },
+ "이 밤 다시 하기": {
+  "en": "Retry this night",
+  "ja": "この夜をやり直す"
+ },
  "이거 그냥 생면인데요?": {
   "en": "These are just raw noodles?",
   "ja": "これ、ただの生麺じゃないですか？"
@@ -2202,6 +2286,14 @@
  "저기요 답장 좀 해주세요.": {
   "en": "Excuse me, could you reply?",
   "ja": "すみません、返信してもらえますか。"
+ },
+ "저기요!! 컴퓨터 꺼졌는데요?!": {
+  "en": "Excuse me!! My PC turned off?!",
+  "ja": "すみません!! PCが消えたんですけど?!"
+ },
+ "저기요, 알바생! 제 컴퓨터 왜 꺼요?": {
+  "en": "Hey, you! Why'd you turn off my PC?",
+  "ja": "ちょっと、バイトさん！なんで私のPC切るんですか？"
  },
  "저으세요. (E)": {
   "en": "Stir. (E)",
@@ -2407,6 +2499,10 @@
   "en": "Sorry, I'll refill it right away.",
   "ja": "申し訳ありません、すぐに補充します。"
  },
+ "죄송합니다, 제가 잘못 눌렀어요. 바로 다시 켜 드릴게요.": {
+  "en": "I'm so sorry, I pressed the wrong thing. I'll turn it back on right away.",
+  "ja": "申し訳ありません、押し間違えました。すぐにお付けします。"
+ },
  "주문": {
   "en": "Orders",
   "ja": "注文"
@@ -2599,6 +2695,10 @@
   "en": "Talk to the customer at the counter, take payment, and show them to a seat.",
   "ja": "カウンター前の客に話しかけて、会計をして席に案内してください。"
  },
+ "카운터 앞 화난 손님({0}번)에게 말을 거세요.": {
+  "en": "Talk to the angry customer (seat {0}) at the counter.",
+  "ja": "カウンター前の怒ったお客さん（{0}番）に話しかけてください。"
+ },
  "카운터 위 업무수첩을 집으세요.": {
   "en": "Pick up the work notebook on the counter.",
   "ja": "カウンターの上の業務手帳を手に取ってください。"
@@ -2743,6 +2843,10 @@
   "en": "Always show",
   "ja": "常に表示"
  },
+ "해고": {
+  "en": "Fired",
+  "ja": "クビ"
+ },
  "행동 가이드 표시": {
   "en": "Show action guide",
   "ja": "行動ガイドの表示"
@@ -2786,6 +2890,14 @@
  "호출·응답 대기": {
   "en": "Waiting for call · reply",
   "ja": "呼び出し・応答待ち"
+ },
+ "화난 손님": {
+  "en": "Angry customer",
+  "ja": "怒ったお客さん"
+ },
+ "화난 손님 응대": {
+  "en": "Angry customer",
+  "ja": "怒ったお客さんの対応"
  },
  "화장실": {
   "en": "Restroom",

@@ -729,3 +729,31 @@ PC방으로 출근하세요.	Head to work at the PC bang.	PC房へ出勤して�
 쟁반에 행주 올리기	Put rag on tray	トレーにふきんを載せる
 쟁반을 든 채 행주를 쟁반에 올리세요. (E)	Holding the tray, put the rag on it. (E)	トレーを持ったまま、ふきんをトレーに載せてください。(E)
 행주를 쟁반에 올려야 닦을 수 있어요	Put the rag on the tray to wipe	ふきんをトレーに載せると拭けます
+{0}번 손님이 화가 나서 카운터로 왔어요.	The customer at seat {0} came to the counter, angry.	{0}番のお客さんが怒ってカウンターに来ました。
+{0}분	{0} min	{0}分
+{0}시간 {1}분	{0} h {1} min	{0}時間{1}分
+…됐어요. 여기 다신 안 와요.	…Forget it. I'm never coming back here.	…もういいです。二度と来ません。
+…아 진짜. 다음부턴 조심 좀 해 주세요.	…Seriously. Be more careful next time.	…まったく。次から気をつけてくださいね。
+네, 정말 죄송합니다.	Yes, I'm really sorry.	はい、本当に申し訳ありません。
+무슨 소리예요, 방금까지 하고 있었는데? …됐어요, 사장님한테 얘기할 거예요.	What? I was playing just now! …Forget it, I'm telling your boss.	何言ってるんですか、今までやってたのに？…もういいです、店長に言いますから。
+방금 나간 손님이 전화했다. 멀쩡히 게임하는 사람 컴퓨터를 왜 꺼? 정신 차려라.	That customer who just left called me. Why'd you shut off someone's PC mid-game? Get it together.	今出てったお客さんから電話があった。普通にゲームしてる人のPCをなんで切るんだ？しっかりしろ。
+시간 다 되신 걸로 나오는데요?	It says your time's up?	お時間終了と出ていますが？
+아 잠깐만, 한 판 하던 중인데?!	Wait, I was in the middle of a match?!	ちょっと待って、試合中だったのに?!
+아니, 시간 아직 {0}이나 남았는데 컴퓨터가 갑자기 꺼졌어요. 한창 하고 있었는데!	I still had {0} left and my PC just shut off. I was right in the middle of it!	まだ{0}も残ってるのに、急にPCが切れたんですよ。いいところだったのに！
+어? 뭐야?! 왜 꺼져?	Huh? What?! Why'd it turn off?	え？何？！なんで消えた？
+저기요!! 컴퓨터 꺼졌는데요?!	Excuse me!! My PC turned off?!	すみません!! PCが消えたんですけど?!
+저기요, 알바생! 제 컴퓨터 왜 꺼요?	Hey, you! Why'd you turn off my PC?	ちょっと、バイトさん！なんで私のPC切るんですか？
+죄송합니다, 제가 잘못 눌렀어요. 바로 다시 켜 드릴게요.	I'm so sorry, I pressed the wrong thing. I'll turn it back on right away.	申し訳ありません、押し間違えました。すぐにお付けします。
+카운터 앞 화난 손님({0}번)에게 말을 거세요.	Talk to the angry customer (seat {0}) at the counter.	カウンター前の怒ったお客さん（{0}番）に話しかけてください。
+화난 손님	Angry customer	怒ったお客さん
+화난 손님 응대	Angry customer	怒ったお客さんの対応
+27번 자리의 비밀은 끝내 알지 못한 채.	Never learning the secret of seat 27.	27番席の秘密は、最後まで知らないまま。
+…죄송합니다.	…I'm sorry.	…申し訳ありません。
+김 사장 (전화)	Mr. Kim (phone)	キム社長（電話）
+김 사장은 다음 날 새 알바를 구했다.	Mr. Kim hired a new part-timer the next day.	キム社長は翌日、新しいバイトを雇った。
+됐고. 오늘까지만 해. 내일부터 안 나와도 된다.	Enough. Tonight's your last shift. Don't come in tomorrow.	もういい。今日で終わりだ。明日から来なくていい。
+손님 {0}명이 화가 나서 가게를 나갔다.	{0} customers stormed out of the shop.	{0}人のお客さんが怒って店を出ていった。
+손님이 또 전화했다. 손님 컴퓨터 함부로 끄지 마. 한 번만 더 이러면 그만둬.	Another customer called. Don't shut off customers' PCs. One more time and you're done.	また客から電話だ。客のPCを勝手に切るな。もう一回やったら辞めてもらう。
+야. 손님들이 줄줄이 전화한다. 멀쩡히 게임하는 사람들 컴퓨터를 왜 다 꺼?	Hey. Customers keep calling me. Why are you shutting off everyone's PC mid-game?	おい。客から次々電話が来てるぞ。普通にゲームしてる人のPCをなんで全部切るんだ？
+이 밤 다시 하기	Retry this night	この夜をやり直す
+해고	Fired	クビ

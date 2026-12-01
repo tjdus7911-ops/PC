@@ -461,7 +461,7 @@ func _refresh_seats() -> void:
 		_detail.add_child(_button("시간 추가  +1시간 (1,200원)", _on_topup, "topup"))
 		_detail.add_child(_button("좌석 이동", func(): move_from = selected_seat; _dirty = true, "move"))
 		_detail.add_child(_button("메시지 보내기", func(): chat_seat = selected_seat; show_tab("chat"), "msg"))
-		_detail.add_child(_button("사용 종료 (로그아웃)", func(): seats.logout(selected_seat), "logout"))
+		_detail.add_child(_button("사용 종료 (로그아웃)", func(): seats.kick(selected_seat), "logout"))
 
 
 func _on_tile(num: int) -> void:
