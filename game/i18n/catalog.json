@@ -167,30 +167,6 @@
   "en": "Seat 02",
   "ja": "02番席"
  },
- "03:02  27번 좌석 손님이 손을 든다. 카운터의 알바생이 고개를 끄덕인다.": {
-  "en": "03:02  The customer at seat 27 raises a hand. The clerk at the counter nods.",
-  "ja": "03:02  27番席の客が手を挙げる。カウンターのバイトがうなずく。"
- },
- "03:09  알바생이 쟁반에 라면을 담아 27번으로 간다.": {
-  "en": "03:09  The clerk puts ramyeon on a tray and walks to seat 27.",
-  "ja": "03:09  バイトがトレーにラーメンを載せて27番へ向かう。"
- },
- "03:11  화면 왼쪽, 전기실 문틈으로 연기.": {
-  "en": "03:11  Left of frame: smoke through the gap of the electrical room door.",
-  "ja": "03:11  画面左、電気室のドアの隙間から煙。"
- },
- "03:13  사람들이 출입문 쪽으로 몰린다. 알바생은 반대로 뛴다 — 복도 끝 비상구로.": {
-  "en": "03:13  People crowd toward the entrance. The clerk runs the other way — to the emergency exit at the end of the corridor.",
-  "ja": "03:13  人々が出入口に押し寄せる。バイトは逆方向へ走る——廊下の奥の非常口へ。"
- },
- "03:14  알바생이 철문을 두드린다. 문이 열리지 않는다.": {
-  "en": "03:14  The clerk pounds on the iron door. It won't open.",
-  "ja": "03:14  バイトが鉄の扉を叩く。扉は開かない。"
- },
- "03:15  화면이 검게 변한다.": {
-  "en": "03:15  The screen goes black.",
-  "ja": "03:15  画面が真っ暗になる。"
- },
  "03번 좌석": {
   "en": "Seat 03",
   "ja": "03番席"
@@ -358,6 +334,10 @@
  "27번 좌석": {
   "en": "Seat 27",
   "ja": "27番席"
+ },
+ "27번 좌석 손님이 손을 든다. 카운터의 알바생이 고개를 끄덕인다.": {
+  "en": "The customer at seat 27 raises a hand. The clerk at the counter nods.",
+  "ja": "27番席の客が手を挙げる。カウンターのバイトがうなずく。"
  },
  "27번 주문 알림 소리, 다른 거랑 다르지?\n항상 계란라면이야. 매번.\n\n민재 형이 제일 잘 끓이던 거래.\n민재 형이 누구냐고? 나도 몰라. 단골들이 그렇게 불러.\n\n— 준호": {
   "en": "The order chime from 27 sounds different, right?\nIt's always egg ramyeon. Every time.\n\nThey say it's what Minjae made best.\nWho's Minjae? I don't know either. That's what the regulars call him.\n\n— Junho",
@@ -530,10 +510,6 @@
  "PC방으로 출근하세요.": {
   "en": "Head to work at the PC bang.",
   "ja": "PC房へ出勤してください。"
- },
- "[녹화 2016-12-02  CAM1 홀]": {
-  "en": "[Recording 2016-12-02  CAM1 Hall]",
-  "ja": "[録画 2016-12-02  CAM1 ホール]"
  },
  "[세븐 PC방 개업 1주년 · 2015. 12.]\n카운터 앞에 김 사장, 앞치마를 두른 젊은 알바생, 단골 몇 명이 서 있다.\n알바생의 얼굴만 날카로운 것으로 긁혀 있다.\n\n뒷면: 「민재야 1년 동안 고생했다. — 사장」": {
   "en": "[Seven PC Bang · 1st anniversary · Dec 2015]\nMr. Kim at the counter, a young clerk in an apron, a few regulars.\nOnly the clerk's face has been scratched out with something sharp.\n\nOn the back: \"Minjae, thanks for a hard year. — Boss\"",
@@ -1731,6 +1707,10 @@
   "en": "That was fast lol",
   "ja": "早いですねw"
  },
+ "사람들이 출입문 쪽으로 몰린다. 알바생은 반대로 뛴다 — 복도 끝 비상구로.": {
+  "en": "People crowd toward the entrance. The clerk runs the other way — to the emergency exit at the end of the corridor.",
+  "ja": "人々が出入口に押し寄せる。バイトは逆方向へ走る——廊下の奥の非常口へ。"
+ },
  "사용": {
   "en": "Use",
   "ja": "使う"
@@ -2106,6 +2086,14 @@
  "알바님…?": {
   "en": "Hello…?",
   "ja": "バイトさん…？"
+ },
+ "알바생이 쟁반에 라면을 담아 27번으로 간다.": {
+  "en": "The clerk puts ramyeon on a tray and walks to seat 27.",
+  "ja": "バイトがトレーにラーメンを載せて27番へ向かう。"
+ },
+ "알바생이 철문을 두드린다. 문이 열리지 않는다.": {
+  "en": "The clerk pounds on the iron door. It won't open.",
+  "ja": "バイトが鉄の扉を叩く。扉は開かない。"
  },
  "앞치마 청년": {
   "en": "Young man in an apron",
@@ -3079,6 +3067,10 @@
   "en": "Cola",
   "ja": "コーラ"
  },
+ "클릭 / Esc  4분할로": {
+  "en": "Click / Esc  back to 4 cameras",
+  "ja": "クリック / Esc  4分割に戻る"
+ },
  "키보드": {
   "en": "Keyboard",
   "ja": "キーボード"
@@ -3226,6 +3218,18 @@
  "화난 손님 응대": {
   "en": "Angry customer",
   "ja": "怒ったお客さんの対応"
+ },
+ "화면 왼쪽, 전기실 문틈으로 연기.": {
+  "en": "Left of frame: smoke through the gap of the electrical room door.",
+  "ja": "画面左、電気室のドアの隙間から煙。"
+ },
+ "화면을 클릭하면 크게 · Esc  닫기": {
+  "en": "Click a camera to enlarge · Esc  close",
+  "ja": "画面をクリックで拡大 · Esc  閉じる"
+ },
+ "화면이 검게 변한다.": {
+  "en": "The screen goes black.",
+  "ja": "画面が真っ暗になる。"
  },
  "화장실": {
   "en": "Restroom",

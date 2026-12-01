@@ -7,13 +7,13 @@
       "ending": false,
       "events": "11/11",
       "game_minutes_equiv": 2.9,
-      "max_nodes": 3001,
+      "max_nodes": 3015,
       "orders_late": 0,
       "orders_open": 5,
-      "real_ms": 1642,
+      "real_ms": 1740,
       "rules_broken": 0,
       "stars": 3,
-      "static_mem_mb": 429.2,
+      "static_mem_mb": 429.8,
       "steps_simulated": 43
     },
     "2": {
@@ -22,13 +22,13 @@
       "ending": false,
       "events": "20/20",
       "game_minutes_equiv": 14.7,
-      "max_nodes": 3022,
+      "max_nodes": 3035,
       "orders_late": 7,
       "orders_open": 5,
-      "real_ms": 7737,
+      "real_ms": 7186,
       "rules_broken": 1,
       "stars": 1,
-      "static_mem_mb": 441.7,
+      "static_mem_mb": 442.3,
       "steps_simulated": 61
     },
     "3": {
@@ -37,13 +37,13 @@
       "ending": false,
       "events": "21/21",
       "game_minutes_equiv": 11.5,
-      "max_nodes": 3025,
+      "max_nodes": 3037,
       "orders_late": 7,
       "orders_open": 4,
-      "real_ms": 6163,
+      "real_ms": 6722,
       "rules_broken": 1,
       "stars": 1,
-      "static_mem_mb": 438.5,
+      "static_mem_mb": 439.1,
       "steps_simulated": 63
     },
     "4": {
@@ -52,13 +52,13 @@
       "ending": false,
       "events": "20/20",
       "game_minutes_equiv": 1.8,
-      "max_nodes": 3004,
+      "max_nodes": 3014,
       "orders_late": 0,
       "orders_open": 6,
-      "real_ms": 1099,
+      "real_ms": 1173,
       "rules_broken": 2,
       "stars": 2,
-      "static_mem_mb": 441.7,
+      "static_mem_mb": 442.3,
       "steps_simulated": 64
     },
     "5": {
@@ -67,12 +67,12 @@
       "ending": true,
       "events": "17/17",
       "game_minutes_equiv": 2,
-      "max_nodes": 2995,
+      "max_nodes": 3008,
       "orders_late": 0,
       "orders_open": 0,
-      "real_ms": 2808,
+      "real_ms": 2920,
       "rules_broken": 3,
-      "static_mem_mb": 401.1,
+      "static_mem_mb": 401.7,
       "steps_simulated": 52
     }
   },
@@ -86,5 +86,5 @@
   "errors": [],
   "ok": true,
   "save_cleared": true,
-  "wall_seconds": 28.904
+  "wall_seconds": 29.582
 }

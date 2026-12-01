@@ -3511,6 +3511,27 @@ func _test_simple_nights() -> void:
 	check("s-beats: 밤마다 준호의 메모·27번 채팅이 있음, 메모는 가이드가 가리키고 E로 읽으면 수첩처럼 열림, 27번에서 채팅이 옴",
 		beats_ok and m_ok and doc_ok and GameState.flag("memo_day5") and GM.get_task("memo") == null
 		and main.requests.chats.has(27), "beats=%s memo=%s doc=%s" % [beats_ok, m_ok, doc_ok])
+	# ---- CCTV: 화면 클릭 → 크게, Esc → 4분할 / 녹화본은 처음부터 크게 + 2016년 알바생(CCTV에만 보임), 지금 손님은 안 보임
+	var cv: CctvView = main.hud.cctv
+	cv.open(false)
+	await _frames(2)
+	cv.focus_cam(2)
+	await _frames(2)
+	var big_ok: bool = cv.big_cam == 2 and cv._big.visible and cv.viewports[2].size == Vector2i(1280, 720)
+	var ev := InputEventAction.new(); ev.action = "pause"; ev.pressed = true
+	cv._unhandled_key_input(ev)
+	await _frames(2)
+	var back_ok: bool = cv.visible and cv.big_cam == -1 and not cv._big.visible
+	cv.close()
+	cv.open(true)
+	await _secs(7.5)
+	var staged_ok: bool = cv.big_cam == 0 and cv._staged.size() == 1 and is_instance_valid(cv._staged[0]) \
+		and main.npcs.seated.values().all(func(n): return not n.visible)
+	cv.close()
+	await _frames(2)
+	check("s-cctv: 화면 클릭하면 크게·Esc로 4분할, 녹화본은 처음부터 크게 + 2016년 알바생이 CCTV에만 보이고 지금 손님은 숨김, 닫으면 원래대로",
+		big_ok and back_ok and staged_ok and cv._staged.is_empty() and main.npcs.seated.values().all(func(n): return n.visible),
+		"big=%s back=%s staged=%s" % [big_ok, back_ok, staged_ok])
 	var scr = main.hud.screens
 	var got := [""]
 	scr.started.connect(func(m): got[0] = m, CONNECT_ONE_SHOT)

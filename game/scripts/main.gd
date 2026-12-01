@@ -91,6 +91,8 @@ func _ready() -> void:
 	horror.name = "Horror"
 	add_child(horror)
 	horror.setup(level, player, hud, npcs, seats, orders, requests)
+	hud.cctv.horror = horror
+	hud.cctv.npcs = npcs
 	phone = CounterPhone.new()
 	phone.name = "Phone"
 	add_child(phone)

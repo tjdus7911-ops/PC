@@ -15,6 +15,28 @@ func _ready() -> void:
 			await _looks(a.trim_prefix("--looks="))
 			get_tree().quit()
 			return
+	if "--tape" in OS.get_cmdline_user_args():
+		while not main.npcs.ready_done:
+			await get_tree().process_frame
+		main.seats.running = false
+		var o := ProjectSettings.globalize_path("res://").path_join("../renders")
+		main.hud.cctv.open(false)
+		await _wait(1.0)
+		await _shot(o.path_join("v0133_cctv_grid.png"))
+		main.hud.cctv.close()
+		main.hud.cctv.open(true)
+		await _wait(8.0)
+		for a in main.hud.cctv._staged:
+			print("staged ", a.global_position, " layers ", a.model.find_children("*", "MeshInstance3D", true, false).map(func(m): return m.layers).slice(0, 2))
+		var cam0: Camera3D = main.hud.cctv.cameras[0]
+		for a in main.hud.cctv._staged:
+			print("proj ", cam0.unproject_position(a.global_position + Vector3.UP), " behind ", cam0.is_position_behind(a.global_position), " vis ", a.visible, " model ", a.model != null)
+		print("cam ", main.hud.cctv.cameras[0].global_position, " seat27 ", main.npcs.seat_point(27), " path ", main.npcs.graph.path("counter_front", "seat_27").size())
+		await _shot(o.path_join("v0133_cctv_tape1.png"))
+		await _wait(7.5)
+		await _shot(o.path_join("v0133_cctv_tape2.png"))
+		get_tree().quit()
+		return
 	if "--title" in OS.get_cmdline_user_args():
 		main.hud.screens.show_title({"day": 2})
 		await _wait(0.8)
