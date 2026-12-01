@@ -895,6 +895,10 @@
   "en": "Put rice in the bowl.",
   "ja": "器にご飯を盛ってください。"
  },
+ "그릇을 들고 E를 누르거나, 빈 그릇을 조리기 옆에 놓으세요": {
+  "en": "Hold a bowl and press E, or set an empty bowl next to the cooker",
+  "ja": "器を持ってEを押すか、空の器を調理器の横に置いてください"
+ },
  "그릇을 집으세요.": {
   "en": "Pick up a bowl.",
   "ja": "器を取ってください。"
@@ -1862,6 +1866,10 @@
  "아직 덜 익었어요 — 손님이 돌려보낼 수 있어요": {
   "en": "Not cooked yet — the customer may send it back",
   "ja": "まだ火が通っていません — お客さんに返されるかもしれません"
+ },
+ "아직 익는 중이에요 — 익으면 그대로 E를 누르세요": {
+  "en": "Still cooking — press E again once it's done",
+  "ja": "まだ茹でています — できたらそのままEを押してください"
  },
  "아직이에요?": {
   "en": "Is it ready yet?",

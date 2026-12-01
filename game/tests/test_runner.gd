@@ -65,6 +65,7 @@ func _ready() -> void:
 		await _test_kick()
 		await _test_fired()
 		await _test_jump()
+		await _test_bowl_first()
 		var f11 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f11.size()])
 		get_tree().quit(1 if f11.size() > 0 else 0)
@@ -153,6 +154,7 @@ func _ready() -> void:
 	await _test_kick()
 	await _test_fired()
 	await _test_jump()
+	await _test_bowl_first()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -3281,3 +3283,27 @@ func _test_jump() -> void:
 	check("jump: 할 일이 없으면 2.5초 뒤 다음 일 시각(+60분)으로 바로 넘어가 그 일이 시작됨",
 		before < 20.0 and after >= 60.0 and 1 in q.fired and q.log_lines.any(func(l): return String(l).contains("jump")),
 		"%.1f → %.1f fired=%s" % [before, after, str(q.fired)])
+
+
+## 그릇을 먼저 꺼내 둔 경우: 덜 익었을 때 그릇 들고 E → 담기지 않음 / 그릇을 조리기 옆에 내려놓고 빈손으로 조리기 E → 그 그릇에 담김
+func _test_bowl_first() -> void:
+	await _new_world(true)
+	var cooker := _st("ramen_cooker")
+	var ok := await _aim_use(_fresh_of("ramen_pack"), "pick_up") and await _aim_use(cooker)
+	await _frames(3)
+	var pot: Vessel = CK._vessel_on(cooker)
+	ok = ok and await _take_source("egg_tray", 0) and await _aim_use(cooker)
+	ok = ok and await _aim_use(_fresh_of("ramen_bowl"), "pick_up")
+	var bowl: Pickable = player.held
+	ok = ok and await _aim_use(cooker)
+	var raw_kept: bool = Vessel.of(bowl).is_empty() and pot.has("noodle_ramen") and player.held == bowl
+	_drop_held(b(15.45, 1.45, 0.92))
+	await _frames(3)
+	await _wait_until(func(): return FoodDB.state_of("noodle_ramen", pot.contents[0]["cook"]) == "ok", 45.0)
+	var power_before: bool = cooker.powered
+	ok = ok and player.held == null and await _aim_use(cooker)
+	await _frames(3)
+	var d: Dictionary = Vessel.of(bowl).dish
+	check("bowl first: 덜 익을 때 그릇 들고 E → 안 담김, 그릇을 옆에 내려놓고 빈손으로 조리기 E → 그 그릇에 계란라면 (조리기 꺼지지 않음)",
+		ok and raw_kept and d.get("menu", "") == "egg_ramen" and pot.contents.is_empty() and cooker.powered == power_before,
+		"ok=%s raw_kept=%s dish=%s pot=%s power %s→%s %s" % [ok, raw_kept, str(d), str(pot.content_ids()), power_before, cooker.powered, str(aim_log.slice(-2))])

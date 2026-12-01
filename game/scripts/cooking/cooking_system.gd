@@ -325,6 +325,17 @@ func empty_use(target: Interactable) -> bool:
 					return pv.add_oil()
 				if pv and not pv.contents.is_empty():
 					return _stir(pv)
+				var pot := _vessel_on(st)
+				if st.stype == "cooker" and pot and not pot.contents.is_empty() and pot.vtype == "pot":
+					# 그릇을 먼저 내려놓고 빈손으로 조리기에 E → 옆에 놓인 빈 그릇에 담는다 (불은 그대로)
+					if _raw_on_cooker(pot):      # 아직 익는 중 (힌트만, 불은 그대로)
+						return true
+					var bowl := _empty_dish_near(st.global_position)
+					if bowl and pot.pour_into(bowl):
+						return true
+					if hud:
+						hud.flash_hint("그릇을 들고 E를 누르거나, 빈 그릇을 조리기 옆에 놓으세요")
+					return true
 				st.set_power(not st.powered)
 				return true
 			"source":
@@ -348,6 +359,8 @@ func empty_use(target: Interactable) -> bool:
 		if v.wants_stir():
 			return _stir(v)
 		var burner := _burner_under(v)
+		if burner and burner.stype == "cooker":
+			return empty_use(burner)      # 조리기 위 냄비에 빈손 E = 조리기에 E (옆 그릇에 담기)
 		if burner:
 			burner.set_power(not burner.powered)
 			return true
@@ -431,6 +444,41 @@ func _ingredient_of(p: Pickable) -> String:
 	if FoodDB.TOOL_ADDS.has(p.kind):
 		return FoodDB.TOOL_ADDS[p.kind]
 	return FoodDB.INGREDIENT_OF_KIND.get(p.kind, "")
+
+
+## 간단 버전: 그릇을 미리 들고 와도 라면 조리기의 덜 익은 라면은 담지 않는다.
+func _raw_on_cooker(src: Vessel) -> bool:
+	var st := _burner_under(src)
+	if not (RecipeBook.QUICK and st and st.stype == "cooker"):
+		return false
+	var raw := false
+	for c in src.contents:
+		if String(c["id"]).begins_with("noodle") and FoodDB.state_of(c["id"], c["cook"]) == "raw":
+			raw = true
+	if not raw:
+		return false
+	if hud:
+		hud.flash_hint("아직 익는 중이에요 — 익으면 그대로 E를 누르세요")
+	return true
+
+
+## An empty bowl / plate set down near `at` (not in a hand, not on a tray, not on a shelf stack).
+func _empty_dish_near(at: Vector3, radius := 1.8) -> Vessel:
+	var best: Vessel = null
+	var bd := radius
+	for p in level.pickables:
+		if not is_instance_valid(p) or p.held or p.on_tray != null or p.has_meta("served"):
+			continue
+		if p.has_meta("home_xf") and p.item.global_position.distance_to((p.get_meta("home_xf") as Transform3D).origin) < 0.05:
+			continue                      # still in the stack on the shelf
+		var v := Vessel.of(p)
+		if v == null or not v.vtype in ["bowl", "plate"] or not v.contents.is_empty():
+			continue
+		var d: float = p.item.global_position.distance_to(at)
+		if d < bd:
+			bd = d
+			best = v
+	return best
 
 
 func _any_cooked(v: Vessel) -> bool:
@@ -581,6 +629,8 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 		_warn_raw(hv)
 		return hv.pour_into(tv)
 	if hv and hv.vtype in ["bowl", "plate"] and tv.is_cookware():
+		if _raw_on_cooker(tv):
+			return true
 		_warn_raw(tv)
 		return tv.pour_into(hv)
 	if ing != "" and tool and tv.has(ing) and tv.wants_stir():
@@ -600,6 +650,8 @@ func _use_station(held: Pickable, hv: Vessel, ing: String, tool: bool, st: Stati
 	if st.stype in ["burner", "cooker"] and hv and hv.vtype in ["bowl", "plate"]:
 		var src := _vessel_on(st)
 		if src and not src.contents.is_empty():
+			if _raw_on_cooker(src):
+				return true
 			_warn_raw(src)
 			return src.pour_into(hv)
 	match st.stype:
