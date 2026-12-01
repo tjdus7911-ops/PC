@@ -55,6 +55,8 @@ var _held_s := 0.0                   ## (debug) how long jobs were held back
 
 
 func max_open() -> int:
+	if GameState.simple:
+		return 1 if day <= 3 else 2     # 간단 버전: DAY 4~5는 한 번에 두 개까지 — 갈수록 바빠진다
 	return 1 if day == 1 else 2
 
 
@@ -289,13 +291,20 @@ func _on_delivered(seat: int, ok: bool, _line: String) -> void:
 	var n: NPC = npcs.npc_at(seat)
 	if n == null:
 		return
-	var lines: Array = Story.TALK.get(day, {}).get(n.char_id, [])
-	if lines.is_empty():
-		return
+	var line := ""
+	if day == 1:
+		var lines: Array = Story.TALK.get(day, {}).get(n.char_id, [])
+		if lines.is_empty():
+			return
+		line = lines[0] if n.char_id != "cust_hoodie_f" else "…고마워요."
+	else:
+		line = String(Story.TALK_SIMPLE.get(day, {}).get(n.char_id, ""))
+		if line == "":
+			return
 	_talked_first[seat] = true
 	await get_tree().create_timer(2.6).timeout
 	if is_instance_valid(n):
-		n.say(lines[0] if n.char_id != "cust_hoodie_f" else "…고마워요.", 4.5)
+		n.say(line, 5.0)
 		if n.char_id == "cust_hoodie_f":
 			n.face(npcs.seat_point(27) - n.global_position)
 
@@ -365,6 +374,7 @@ func _process(delta: float) -> void:
 		if not ghost.is_empty() and ghost.get("status", "") == "delivered_nobody" and not ghost.get("rule_noted", false):
 			ghost["rule_noted"] = true       # food left at 27 for the 03:00 order: 수칙 2 broken
 			GameState.break_rule(1)
+			_on_rule_broken(1)
 			_note("rule2_broken")
 		if not ghost.is_empty() and ghost["status"] == "pending":
 			_ghost_t += delta
@@ -405,7 +415,7 @@ func _run(ev: Array) -> void:
 		"toilet_check":
 			_start_toilet_check()
 		"ghost27":
-			_ghost_order()
+			_ghost_order(String(ev[2]) if ev.size() > 2 else "late")
 		"close":
 			_begin_closing()
 
@@ -463,8 +473,8 @@ func _knock() -> void:
 
 
 # ------------------------------------------------------------------ 03:00 27번 주문 알림
-func _ghost_order() -> void:
-	ghost = orders.create_ghost(27, "egg_ramen", "late")
+func _ghost_order(request := "late") -> void:
+	ghost = orders.create_ghost(27, "egg_ramen", request)
 	_ghost_t = 0.0
 	# every keyboard in the hall stops for a moment; the dead monitor at 27 lights up once
 	AudioDirector.set_snapshot("silence")
@@ -473,6 +483,11 @@ func _ghost_order() -> void:
 	seats.set_screen(27, "monitor_off")
 	await get_tree().create_timer(1.2).timeout
 	AudioDirector.set_snapshot("normal")
+
+
+## nights 2~5 answer a broken rule with a warning (night.gd)
+func _on_rule_broken(_idx: int) -> void:
+	pass
 
 
 func _vanish_ghost() -> void:
@@ -507,7 +522,9 @@ func day_stats() -> Dictionary:
 		_won(seats.pc_revenue), _won(orders.revenue), orders.served.size(), orders.failed,
 		requests.done_count, late, open_orders + open_req]
 	var msg := ""
-	if stars >= 4:
+	if day > 1 and GameState.simple:
+		msg = "사장님 문자: 수고했다. 내일도 10시." if stars >= 3 else "사장님 문자: …손님들이 늦는다고 하더라. 내일은 좀 빨리 하자."
+	elif stars >= 4:
 		msg = "사장님 문자: 첫날치곤 잘했네. 내일도 10시까지 와."
 	elif stars >= 2:
 		msg = "사장님 문자: 처음이니까 그럴 수 있어. 내일은 좀 더 빨리 하자."
@@ -519,7 +536,14 @@ func day_stats() -> Dictionary:
 		else:
 			msg += "\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아."
 		GameState.set_flag("fed_27_day%d" % day)
-	elif GameState.simple and day == 1:
+	if GameState.simple and GameState.flag("rule1_broken_day%d" % day):
+		msg += "\n사장님 문자: 27번에 누가 앉았다며? …내가 받지 말랬지."
+	if GameState.simple and GameState.flag("rule3_broken_day%d" % day):
+		msg += "\n사장님 문자: 창고 선반 건드렸지. CCTV에 다 나와. …다시는 하지 마."
+	var broke_any := false
+	for r in 3:
+		broke_any = broke_any or GameState.flag("rule%d_broken_day%d" % [r + 1, day])
+	if GameState.simple and not broke_any and ghost.get("status", "") != "delivered_nobody":
 		msg += "\n사장님 문자: 수칙도 잘 지켰고. 그렇게만 하면 돼."
 	return {"stars": stars, "text": text, "message": msg, "late": late, "open": open_orders + open_req}
 

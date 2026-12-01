@@ -60,6 +60,12 @@ func _ready() -> void:
 		print("\n==== %d checks, %d failed ====" % [results.size(), f10.size()])
 		get_tree().quit(1 if f10.size() > 0 else 0)
 		return
+	if "--only-nights13" in OS.get_cmdline_user_args():
+		await _test_simple_nights()
+		var f13 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f13.size()])
+		get_tree().quit(1 if f13.size() > 0 else 0)
+		return
 	if "--only-simple" in OS.get_cmdline_user_args():
 		await _test_day1_simple()
 		await _test_kick()
@@ -157,6 +163,7 @@ func _ready() -> void:
 	await _test_jump()
 	await _test_bowl_first()
 	await _test_next_job()
+	await _test_simple_nights()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -1312,6 +1319,8 @@ var NQ: Node
 var HD: HorrorDirector
 
 
+var _pre_flags: Dictionary = {}
+
 func _fresh_main(d: int) -> void:
 	GM.clear()
 	if is_instance_valid(main):
@@ -1319,6 +1328,9 @@ func _fresh_main(d: int) -> void:
 	await _frames(3)
 	GameState.reset()
 	GameState.day = d
+	for k in _pre_flags:
+		GameState.set_flag(k, _pre_flags[k])
+	_pre_flags = {}
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
@@ -3356,3 +3368,112 @@ func _test_next_job() -> void:
 	var came := await _wait_until(func(): return not main.orders.open_for_seat(12).is_empty(), 10.0)
 	check("next job: 핫도그 배달 → 자리 정리까지 끝내면 몇 초 안에 다음 주문(12번 김치볶음밥)이 바로 들어옴 (나가는 손님·35초 휴식 때문에 멈추지 않음)",
 		came and String(main.orders.open_for_seat(12)[0].get("menu", "")) == "kimchi_rice", "came=%s m=%.1f fired=%s" % [came, main.seats.shift_minutes(), str(q.fired)])
+
+
+# ------------------------------------------------------------------ v0.13 간단 버전 DAY 2~5
+func _simple_night(d: int) -> void:
+	GameState.simple = true
+	RecipeBook.QUICK = true
+	await _fresh_main(d)
+	NQ.jump_ahead = false
+
+
+func _wait_dialogue(budget := 8.0) -> bool:
+	return await _wait_until(func(): return main.hud.is_dialogue_open(), budget)
+
+
+func _test_simple_nights() -> void:
+	# ---- DAY 2: 젖은 손님 → 27번에 앉힘 (수칙 1) → CCTV에서 사라짐 → 경고 무시 → 잡힘
+	GameState.reset()
+	_pre_flags = {"fed_27_day1": true}
+	await _simple_night(2)
+	var SS2: SeatSystem = main.seats
+	check("s-day2: 5 customers incl. 광부123(12)·윤서(26); short menu only; bowl left at 27 last night is back, empty",
+		SS2.in_use_count() == 5 and SS2.seats[12]["nick"] == "광부123" and SS2.seats[26]["nick"] == "윤서" and "empty_bowl_27" in NQ.log_lines
+		and NQ.events.all(func(e): return e[1] != "order" or e[3] in ["egg_ramen", "hotdog", "kimchi_rice", "americano", "soda"])
+		and not NQ.events.any(func(e): return e[1] in ["request", "toilet_check", "toilet_mirror"]), str(SS2.in_use_count()))
+	await _drive(0, 1)
+	await _answer_phone()
+	check("s-day2: 사장님 전화 — 27번 비워 두라는 말", "answered:d2" in main.phone.log_lines)
+	await _drive(2, 140)
+	var ok := await _wait_until(func(): return is_instance_valid(NQ.wet) and NQ.wet.state == "at_counter", 40.0)
+	await _put(NQ.wet.global_position + Vector3(0, 0, 1.6), 0.0)
+	var talked := await _wait_dialogue()
+	var asks27: bool = _dlg_text().contains("27")
+	main.hud._on_choice(0)
+	await _frames(3)
+	main.hud._on_choice(1)
+	await _frames(5)
+	check("s-day2: 젖은 손님 — 다가가면 말을 걸고 27번을 원함 → 앉히면 수칙 1 어김, 27번 사용 중",
+		ok and talked and asks27 and GameState.rules_broken() == 1 and SS2.seats[27]["status"] == "in_use", "ok=%s talked=%s %s" % [ok, talked, _dlg_text()])
+	await _wait_until(func(): return is_instance_valid(NQ.wet) and NQ.wet.state == "seated", 40.0)
+	await _put(Vector3(9.6, 0.05, 3.0))
+	await _drive(141, 270)
+	await _secs(2.6)
+	check("s-day2: 03:30쯤 27번 손님이 사라짐 → 자리는 다시 점검중, 경고 시작 (27번 근처 위험)",
+		not is_instance_valid(NQ.wet) and SS2.seats[27]["status"] == "broken" and NQ.danger == "27" and "vanish27" in NQ.log_lines)
+	await _secs(3.5)
+	await _put(main.npcs.seat_point(27) + Vector3(0, 0.05, 1.2))
+	await _frames(10)
+	check("s-day2: 경고를 무시하고 27번에 가면 잡힘 → '잡혔다' 화면, '이 밤 다시 하기'",
+		NQ.caught and main.hud.screens.is_ending_open() and main.hud.screens.buttons["ending_done"].text == Loc.t("이 밤 다시 하기"))
+	main.hud.screens._ending.visible = false
+	GuideManager.pop_suppress("ending")
+	# ---- DAY 2 again: 거절하면 아무 일 없음
+	GameState.reset()
+	await _simple_night(2)
+	await _drive(0, 140)
+	await _wait_until(func(): return is_instance_valid(NQ.wet) and NQ.wet.state == "at_counter", 40.0)
+	await _put(NQ.wet.global_position + Vector3(0, 0, 1.6), 0.0)
+	await _wait_dialogue()
+	main.hud._on_choice(0)
+	await _frames(3)
+	main.hud._on_choice(0)
+	await _frames(5)
+	await _drive(141, 280)
+	await _secs(3.0)
+	check("s-day2: 27번을 거절하면 손님은 나가고, 수칙도 경고도 없음", GameState.rules_broken() == 0 and NQ.danger == "" and main.seats.seats[27]["status"] == "broken"
+		and "wet_refused" in NQ.log_lines)
+	# ---- DAY 3: 윤서 혼잣말, 03시 '불어 터진 라면'
+	GameState.reset()
+	await _simple_night(3)
+	await _drive(0, 141)
+	var y: NPC = main.npcs.npc_at(26)
+	check("s-day3: 윤서가 꺼진 27번 모니터에 말을 건다", "yunseo27" in NQ.log_lines and y != null and y.bubble.text.contains(Loc.t("오늘은 대답").substr(0, 3)))
+	await _drive(142, 300)
+	check("s-day3: 03:00 27번 주문 — '불어 터진 라면이요. 그날처럼.'", not NQ.ghost.is_empty() and NQ.ghost["request"] == "soggy")
+	# ---- DAY 4: 앞치마 청년, 창고 선반 (수칙 3) → 창고에 남으면 잡힘
+	GameState.reset()
+	await _simple_night(4)
+	check("s-day4: 광부123은 오지 않음, 일은 한 번에 2개까지", main.seats.seats[12]["status"] != "in_use" and NQ.max_open() == 2)
+	await _drive(0, 100)
+	await _frames(5)
+	var ap_ok: bool = is_instance_valid(NQ.apron) and GM.get_task("apron") != null
+	await _put(NQ.apron.global_position + Vector3(0, 0.05, 1.6), 0.0)
+	await _wait_dialogue()
+	var ap_txt := _dlg_text()
+	main.hud._on_choice(0)
+	await _frames(3)
+	main.hud._on_choice(0)
+	await _frames(5)
+	check("s-day4: 앞치마 청년 '창고 선반 뒤에 제 물건이' → 돌아보면 사라짐", ap_ok and ap_txt.contains(Loc.t("선반").substr(0, 2)) and NQ.apron == null and GM.get_task("apron") == null, ap_txt)
+	await _put(Vector3(12.2, 0.05, -14.3), PI * 0.5)
+	NQ.shelf_spot.use()
+	await _wait_dialogue()
+	main.hud._on_choice(1)
+	await _frames(5)
+	check("s-day4: 선반을 밀면 수칙 3 어김 → 벽 너머 두드림, 경고 (창고에서 나가야 함)", GameState.rules_broken() == 1 and NQ.danger == "storage")
+	await _secs(6.5)
+	check("s-day4: 창고에 그대로 있으면 잡힘", NQ.caught and main.hud.screens.is_ending_open(), "zone=%s" % player.current_zone)
+	main.hud.screens._ending.visible = false
+	GuideManager.pop_suppress("ending")
+	# ---- DAY 5 + 엔딩 조건
+	GameState.reset()
+	await _simple_night(5)
+	check("s-day5: 벽 두드림·손님 증발·03:15 추격까지 그대로, 선반도 있음", NQ.events.any(func(e): return e[1] == "wall_knock") and NQ.events.back()[1] == "finale"
+		and NQ.shelf_spot != null)
+	GameState.set_flag("rules_broken", 3)
+	var a3 := GameState.ending_for(true)
+	GameState.set_flag("rules_broken", 2)
+	check("s-ending: 철문을 열 때 수칙을 3번 이상 어겼으면 A, 아니면 B, 돌아서면 C", a3 == "true_open" and GameState.ending_for(true) == "escape" and GameState.ending_for(false) == "stay")
+	GameState.reset()

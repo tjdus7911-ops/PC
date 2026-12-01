@@ -8,7 +8,8 @@ signal order_served(order: Dictionary)
 signal delivery_result(seat: int, ok: bool, line: String)
 signal orders_changed
 
-const REQUEST_TEXT := {"no_break": "계란은 터뜨리지 말아주세요.", "late": "늦지 않게 와 주세요.", "": ""}
+const REQUEST_TEXT := {"no_break": "계란은 터뜨리지 말아주세요.", "late": "늦지 않게 와 주세요.",
+	"soggy": "불어 터진 라면이요. 그날처럼.", "": ""}
 
 var hud: HUD
 var orders: Array = []        ## open orders

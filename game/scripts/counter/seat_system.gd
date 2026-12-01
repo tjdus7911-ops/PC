@@ -33,6 +33,20 @@ const DAY1_SIMPLE := {
 	16: ["치킨은사랑", 420, 3, true, "cust_heavy"], 26: ["윤서", 480, 2, true, "cust_hoodie_f"],
 }
 
+## v0.13 간단 버전 DAY 2~5: 단골 윤서(26번)는 매일, 광부123(12번)은 DAY 3까지. 손님은 날마다 조금씩 바뀐다.
+const DAY_STARTS_SIMPLE := {
+	2: {8: ["롤하는직장인", 400, 4, true, "cust_office"], 12: ["광부123", 480, 1, true, "cust_jacket"],
+		16: ["치킨은사랑", 420, 3, true, "cust_heavy"], 20: ["dkdlel", 300, 2, true, "cust_glasses"],
+		26: ["윤서", 480, 2, true, "cust_hoodie_f"]},
+	3: {6: ["dkdlel", 330, 2, true, "cust_glasses"], 12: ["광부123", 480, 1, true, "cust_jacket"],
+		19: ["치킨은사랑", 460, 3, true, "cust_heavy"], 26: ["윤서", 480, 2, true, "cust_hoodie_f"],
+		33: ["ㅇㅇ", 300, 4, false, "cust_mask_f"]},
+	4: {8: ["롤하는직장인", 470, 4, true, "cust_office"], 13: ["막차놓침", 480, 1, false, "cust_puffer"],
+		21: ["ㅇㅇ", 300, 4, false, "cust_mask_f"], 26: ["윤서", 480, 2, true, "cust_hoodie_f"]},
+	5: {9: ["롤하는직장인", 470, 4, true, "cust_office"], 15: ["dkdlel", 470, 2, true, "cust_glasses"],
+		26: ["윤서", 480, 2, true, "cust_hoodie_f"], 30: ["ㅇㅇ", 300, 4, false, "cust_mask_f"]},
+}
+
 var level: Node
 var seats: Dictionary = {}              ## num → Dictionary (see _blank)
 var clock := float(SHIFT_START)         ## minutes since 00:00 of the shift's first day (may pass 1440)
@@ -75,7 +89,8 @@ const DAY_STARTS := {
 
 func start_day(day: int) -> void:
 	clock = float(SHIFT_START)
-	var table: Dictionary = (DAY1_SIMPLE if GameState.simple else DAY1_START) if day == 1 else DAY_STARTS.get(day, {})
+	var table: Dictionary = (DAY1_SIMPLE if GameState.simple else DAY1_START) if day == 1 \
+		else (DAY_STARTS_SIMPLE if GameState.simple else DAY_STARTS).get(day, {})
 	for num in table:
 		var c: Array = table[num]
 		login(num, c[0], float(c[1]), int(c[2]), c[3], true, c[4])
@@ -193,6 +208,28 @@ func restore(num: int, was: Dictionary) -> bool:
 	seats[num]["start"] = was.get("start", clock)
 	changed.emit(num)
 	return true
+
+
+## 간단 버전: 27번(점검중)에 손님을 앉힌다 — 수칙 1을 어김. 요금은 받지 않는다.
+func sit_at_27(nick: String, character: String) -> void:
+	var s: Dictionary = seats[27]
+	s["status"] = "in_use"
+	s["nick"] = nick
+	s["member"] = false
+	s["start"] = clock
+	s["remain"] = 240.0
+	s["char"] = character
+	s["frozen"] = false
+	set_screen(27, "monitor_login")
+	changed.emit(27)
+
+
+## …and the seat goes back to '점검중' as if nobody had been there.
+func empty_27() -> void:
+	seats[27] = _blank(27)
+	seats[27]["status"] = "broken"
+	set_screen(27, "monitor_off")
+	changed.emit(27)
 
 
 func mark_clean(num: int) -> void:

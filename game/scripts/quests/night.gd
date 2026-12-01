@@ -36,17 +36,67 @@ const NIGHTS := {
 	],
 }
 
+## v0.13 간단 버전 DAY 2~5 — 메뉴 5종, 일은 '자리 치우기'만, 하루에 이상한 손님 하나와 큰 사건 하나.
+##   DAY 2  사장 전화 · 젖은 손님이 27번을 원한다(수칙 1) → 앉히면 CCTV에서 사라짐
+##   DAY 3  끊기는 전화 · 빈 27번 타이핑 · 윤서가 27번 모니터에 말을 건다 · 03시 '불어 터진 라면'(수칙 2)
+##   DAY 4  "창고는 건드리지 마" · 앞치마 청년 "선반 뒤에 제 물건이"(수칙 3) · 주문 폭주 → 정전
+##   DAY 5  숨소리 전화 · 연기 · 선반 뒤 벽 두드림(수칙 3) · 손님이 모두 사라짐 → 03:15 추격 → 철문
+const NIGHTS_SIMPLE := {
+	2: [
+		[0, "phone", "d2"], [5, "order", 12, "egg_ramen", []], [25, "order", 16, "hotdog", []],
+		[50, "walkin", "cust_puffer", 3], [75, "order", 8, "americano", []], [95, "logout", 20],
+		[115, "order", 26, "soda", []], [140, "wet27"], [170, "order", 16, "soda", []],
+		[200, "logout", 8], [230, "order", 12, "kimchi_rice", []], [270, "vanish27"],
+		[330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "soda", []], [480, "close"],
+	],
+	3: [
+		[0, "phone", "d3"], [5, "order", 12, "egg_ramen", []], [30, "order", 19, "hotdog", []],
+		[55, "typing27"], [70, "order", 6, "americano", []], [100, "logout", 33],
+		[120, "order", 26, "soda", []], [140, "yunseo27"], [160, "walkin", "cust_late_f", 3],
+		[190, "order", 19, "kimchi_rice", []], [220, "order", 12, "soda", []], [250, "logout", 6],
+		[300, "ghost27", "soggy"], [340, "order", 26, "egg_ramen", []], [380, "whisper"],
+		[420, "logout", 19], [480, "close"],
+	],
+	4: [
+		[0, "phone", "d4"], [5, "order", 8, "egg_ramen", []], [20, "order", 13, "hotdog", []],
+		[45, "order", 26, "soda", []], [70, "logout", 21], [100, "apron"],
+		[130, "order", 13, "americano", []], [150, "order", 8, "kimchi_rice", []],
+		[200, "order", 26, "egg_ramen", []], [230, "order", 13, "soda", []], [300, "flood"],
+		[360, "order", 8, "americano", []], [380, "order", 26, "soda", []], [430, "logout", 8], [480, "close"],
+	],
+	5: [
+		[0, "phone_static"], [5, "order", 9, "egg_ramen", []], [20, "order", 15, "hotdog", []],
+		[50, "smoke"], [60, "order", 26, "soda", []], [80, "order", 30, "americano", []],
+		[100, "wall_knock"], [130, "order", 9, "kimchi_rice", []], [150, "order", 15, "soda", []],
+		[190, "door_bang"], [210, "order", 26, "egg_ramen", []], [250, "logout", 30],
+		[280, "vanish_all"], [315, "finale"],
+	],
+}
+const DANGER_S := {"27": 25.0, "storage": 12.0}   ## 수칙을 어긴 뒤 경고가 이어지는 시간
+const DANGER_GRACE := {"27": 3.0, "storage": 6.0}  ## 경고가 시작되고 피할 시간
+
 var horror: HorrorDirector
 var phone: CounterPhone
 var _pending: Dictionary = {}          ## beats waiting for the right moment (player in the right place)
 var _headset_done := false
 var _scene_a_seat := 0
 var _chase_tries := 0
+var danger := ""                       ## "" | "27" | "storage" — 수칙을 어긴 뒤의 경고
+var _danger_t := 0.0
+var _danger_age := 0.0
+var caught := false
+var wet: NPC                           ## DAY 2 젖은 손님
+var _wet_talked := false
+var apron: Apparition                  ## DAY 4 앞치마 청년
+var _apron_spot: Interactable
+var _apron_talked := false
+var shelf_spot: Interactable           ## 창고 선반 (DAY 4~5, 수칙 3)
+var _knock_loop: Node
 
 
 func start() -> void:
 	day = GameState.day
-	events = NIGHTS.get(day, [])
+	events = (NIGHTS_SIMPLE if GameState.simple else NIGHTS).get(day, [])
 	phase = "commute"
 	seats.running = false
 	var card: Array = Story.DAY_CARDS[day]
@@ -66,6 +116,13 @@ func start() -> void:
 		dist.verb = "차단기 올리기"
 		dist.used.connect(func(_id): if horror and not horror.power_on: horror.restore_power())
 	horror.power_restored.connect(_on_power_restored)
+	if GameState.simple:
+		npcs.walkin_ready.connect(_on_walkin_ready)
+		npcs.talk_hooks.append(_talk_hook)
+		if day >= 4:
+			_setup_shelf()
+		if GameState.flag("fed_27_day%d" % (day - 1)):
+			_empty_bowl_27()
 	_note("start_day%d" % day)
 
 
@@ -84,7 +141,8 @@ func _run(ev: Array) -> void:
 	match ev[1]:
 		"phone":
 			_note("phone:" + String(ev[2]))
-			phone.ring(ev[2], Story.CALLS[ev[2]])
+			var calls: Dictionary = Story.CALLS_SIMPLE if GameState.simple and Story.CALLS_SIMPLE.has(ev[2]) else Story.CALLS
+			phone.ring(ev[2], calls[ev[2]])
 		"phone_static":
 			_note("phone_static")
 			phone.ring("static", [], true)
@@ -139,8 +197,23 @@ func _run(ev: Array) -> void:
 			horror.vanish_all()
 		"finale":
 			_finale()
+		"wet27":
+			_note("wet27")
+			npcs.walk_in("cust_late_m", 4)
+			_wet_pending = true
+		"vanish27":
+			_vanish27()
+		"yunseo27":
+			_yunseo27()
+		"apron":
+			_spawn_apron()
+		"wall_knock":
+			_wall_knock()
 		_:
 			super._run(ev)
+
+
+var _wet_pending := false
 
 
 func _any_customer() -> int:
@@ -162,6 +235,8 @@ func _process(delta: float) -> void:
 		_pending.erase("whisper")
 		horror.whisper()
 	# DAY 3+: the broken headset breathes in your hand
+	if GameState.simple:
+		_simple_process(delta)
 	var held: Pickable = npcs.player.held
 	if day >= 3 and not _headset_done and is_instance_valid(held) and held.kind == "broken_headset":
 		_headset_done = true
@@ -300,3 +375,294 @@ func play_ending(code: String) -> void:
 	GameState.reset()
 	GameState.delete_save()
 	get_tree().reload_current_scene()
+
+
+# ================================================================== v0.13 간단 버전 DAY 2~5
+func _simple_process(delta: float) -> void:
+	var pl: Player = npcs.player
+	# 젖은 손님 / 앞치마 청년: 다가가면 말을 건다 (Esc로 닫았으면 E로 다시)
+	if is_instance_valid(wet) and wet.state == "at_counter" and not _wet_talked and not hud.is_dialogue_open() \
+			and pl.global_position.distance_to(wet.global_position) < 2.2:
+		_wet_dialogue()
+	if is_instance_valid(apron) and not _apron_talked and not hud.is_dialogue_open() \
+			and pl.global_position.distance_to(apron.global_position) < 2.2:
+		_apron_dialogue()
+	# 수칙을 어긴 뒤의 경고: 그쪽으로 가면 잡힌다
+	if danger != "" and not caught:
+		_danger_t -= delta
+		_danger_age += delta
+		var near := false
+		if danger == "27":
+			near = pl.global_position.distance_to(npcs.seat_point(27)) < 2.0
+		elif danger == "storage":
+			near = pl.current_zone == "storage"
+		if near and _danger_age > float(DANGER_GRACE.get(danger, 3.0)):
+			_caught(danger)
+		elif _danger_t <= 0.0:
+			_note("danger_over:" + danger)
+			danger = ""
+			hud.toast("chat", "", "…조용해졌다.", 3.0)
+
+
+## a rule broken → a warning; ignore it and you are caught (a game over — the night starts again)
+func _on_rule_broken(idx: int) -> void:
+	_note("rule%d_broken" % (idx + 1))
+	if idx in [0, 1]:
+		start_danger("27")
+	else:
+		start_danger("storage")
+
+
+func start_danger(kind: String) -> void:
+	danger = kind
+	_danger_t = float(DANGER_S.get(kind, 20.0))
+	_danger_age = 0.0
+	_note("danger:" + kind)
+	horror.whisper()
+	AudioDirector.play("hor_stinger", npcs.player.global_position, -8.0)
+	if kind == "27":
+		hud.toast("chat", "", "27번 쪽 불이 깜빡인다. …지금은 27번 가까이 가지 않는 게 좋겠다.", 6.0)
+		_flicker("hall", _danger_t)
+	else:
+		_knock_at(6, npcs.graph.pos["storage_gap"] + Vector3(0.6, 1.0, 0))
+		hud.toast("chat", "", "벽 너머에서 누가 두드린다. …창고에서 나가야 한다.", 6.0)
+		_flicker("storage", _danger_t)
+
+
+func _flicker(zone: String, seconds: float) -> void:
+	var ls: Array = level.lights_by_zone.get(zone, [])
+	if ls.is_empty():
+		for z in level.lights_by_zone:
+			ls += level.lights_by_zone[z]
+	var t := 0.0
+	while t < seconds and danger != "" and not caught and horror.power_on:
+		for l in ls:
+			if is_instance_valid(l):
+				(l as Light3D).visible = randf() > 0.35
+		var w := randf_range(0.06, 0.4)
+		await get_tree().create_timer(w).timeout
+		t += w
+	for l in ls:
+		if is_instance_valid(l) and horror.power_on:
+			(l as Light3D).visible = true
+
+
+func _knock_at(times: int, at: Vector3) -> void:
+	for i in times:
+		AudioDirector.play("knock", at, 2.0)
+		await get_tree().create_timer(0.55 + randf() * 0.4).timeout
+
+
+## 잡혔다: 그을린 형체가 눈앞에 → 화면이 꺼지고 이 밤을 처음부터 다시
+func _caught(kind: String) -> void:
+	caught = true
+	danger = ""
+	_note("caught:" + kind)
+	GuideManager.notify("caught")
+	seats.running = false
+	var pl: Player = npcs.player
+	var fwd := -pl.camera.global_basis.z
+	fwd.y = 0.0
+	var a := horror.spawn("burnt_figure", pl.global_position + fwd.normalized() * 0.8, {})
+	a.face_point(pl.global_position)
+	horror._jolt()
+	AudioDirector.play("hor_stinger", pl.global_position, 4.0)
+	AudioDirector.play("scream_distant", pl.global_position + fwd, 0.0)
+	while hud.is_dialogue_open():
+		if hud.dialogue_cancellable:
+			hud.cancel_dialogue()
+		else:
+			hud._on_choice(0)
+		await get_tree().process_frame
+	await get_tree().create_timer(0.05 if test_mode else 1.3).timeout
+	horror.clear_all()
+	var lines := ["경고를 무시했다.", "27번 쪽에서 무언가가 기다리고 있었다." if kind == "27" else "선반 뒤 벽 너머의 무언가가 나를 붙잡았다.",
+		"…다시, 그날 밤 10시."]
+	hud.screens.show_ending("잡혔다", lines, 0.05 if test_mode else 1.8, "이 밤 다시 하기")
+	if test_mode:
+		return
+	await hud.screens.ending_done
+	if not GameState.load_game():
+		GameState.reset()
+	GameState.skip_title = true
+	get_tree().reload_current_scene()
+
+
+# ------------------------------------------------------------------ DAY 2 젖은 손님 (수칙 1)
+func _on_walkin_ready(n: NPC) -> void:
+	if not _wet_pending or n.char_id != "cust_late_m":
+		return
+	_wet_pending = false
+	wet = n
+	n.label = "젖은 손님"
+	n.set_meta("wet27", true)
+	n.say("(머리카락에서 물이 뚝뚝 떨어진다)", 4.0)
+	var task: GuideTask = n.get_meta("task", null)
+	if task:
+		task.title = "젖은 손님"
+		task.steps[0]["text"] = "카운터 앞 젖은 손님에게 가 보세요."
+		task.steps[0]["complete_on"] = "event:wet27_done"
+
+
+func _talk_hook(n: NPC) -> bool:
+	if n == wet and n.state == "at_counter" and not hud.is_dialogue_open():
+		_wet_dialogue()
+		return true
+	return false
+
+
+func _wet_dialogue() -> void:
+	if _wet_talked:
+		return
+	_wet_talked = true
+	var n := wet
+	n.face(npcs.player.global_position - n.global_position)
+	AudioDirector.play("water_drip", n.global_position + Vector3.UP, -4.0)
+	hud.show_dialogue("젖은 손님", "…27번 자리, 비어 있죠?", ["네? 27번은…"])
+	await hud.dialogue_choice
+	hud.show_dialogue("젖은 손님", "거기 앉을게요. 거기여야 해요. 누가 기다리고 있어서.", [
+		"27번은 고장이라 안 돼요. 다른 자리 드릴게요.",
+		"…네, 27번에 앉으세요.",
+	])
+	var c: int = await hud.dialogue_choice
+	var tid := String(n.get_meta("guide_id", ""))
+	GuideManager.notify("event:wet27_done")
+	GuideManager.unregister_target(tid)
+	n.talk_spot.target_id = "npc_" + n.char_id
+	if c == 1:
+		GameState.break_rule(0)
+		_note("wet_seated_27")
+		seats.sit_at_27("젖은 손님", n.char_id)
+		n.say("…고마워요.", 2.5)
+		npcs._go_sit(n, 27)
+		hud.toast("chat", "", "27번 의자에 앉자, 바닥에 물이 고인다.", 4.0)
+	else:
+		_note("wet_refused")
+		n.say("…거기 아니면 의미 없는데.", 3.0)
+		npcs.walkers.erase(n)           # _leave adds it back while it walks out
+		npcs._leave(n, "counter_front")
+
+
+func _vanish27() -> void:
+	if not (is_instance_valid(wet) and seats.seats[27]["status"] == "in_use"):
+		return
+	_note("vanish27")
+	hud.cctv.noise_level = 0.45
+	AudioDirector.play("cctv_static", npcs.seat_point(27) + Vector3.UP, -4.0)
+	hud.toast("chat", "CCTV", "27번 화면에 잡음이 낀다…", 3.0)
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(wet):
+		npcs.seated.erase(27)
+		wet.queue_free()
+	seats.empty_27()
+	hud.cctv.noise_level = 0.0
+	hud.toast("chat", "CCTV", "27번 자리에 아무도 없다. 의자만 젖어 있다.", 5.0)
+	# 그 자리에 사진 한 장이 남는다 (아직 못 찾았으면)
+	var photo: Pickable = level.get_pickable("CLUE_old_photo")
+	if photo and not GameState.flag("clue_old_photo") and not photo.held:
+		var dp: DeliveryPoint = level.cooking.deliveries.get(27)
+		if dp:
+			photo.drop_at(dp.desk_top + Vector3(0.1, 0.01, 0.05), 0.0)
+	start_danger("27")
+
+
+# ------------------------------------------------------------------ DAY 3 윤서
+func _yunseo27() -> void:
+	var y: NPC = npcs.npc_at(26)
+	if y == null:
+		return
+	_note("yunseo27")
+	y.face(npcs.seat_point(27) - y.global_position)
+	y.say("(꺼진 27번 모니터에 대고) …거기 있어? 오늘은 대답 좀 해.", 5.0)
+
+
+# ------------------------------------------------------------------ 지난밤 27번에 둔 그릇
+func _empty_bowl_27() -> void:
+	var dp: DeliveryPoint = level.cooking.deliveries.get(27)
+	var bowl := Models.visual("ramen_bowl")
+	if dp == null or bowl == null:
+		return
+	level.add_child(bowl)
+	bowl.global_position = dp.desk_top + Vector3(-0.15, 0.002, 0.0)
+	_note("empty_bowl_27")
+
+
+# ------------------------------------------------------------------ DAY 4 앞치마 청년 (수칙 3)
+func _spawn_apron() -> void:
+	_note("apron")
+	var at: Vector3 = npcs.graph.pos["counter_front"] + Vector3(0.4, 0.0, 0.0)
+	apron = horror.spawn("ghost_worker", at, {"anim": "idle"})
+	apron.face_point(at + Vector3(0, 0, 1))
+	AudioDirector.play("door_bell", Vector3(9.0, 1.5, 1.0), -6.0)
+	_apron_spot = Interactable.new()
+	_apron_spot.name = "INT_apron"
+	_apron_spot.target_id = "apron"
+	_apron_spot.display_name = "앞치마 청년"
+	_apron_spot.verb = "말 걸기"
+	_apron_spot.box_size = Vector3(0.8, 1.8, 0.8)
+	level.add_child(_apron_spot)
+	_apron_spot.global_position = at + Vector3(0, 0.9, 0)
+	_apron_spot.used.connect(func(_id): _apron_dialogue())
+	GuideManager.register_target("apron", _apron_spot, {"label": "손님"})
+	GuideManager.add_task(GuideTask.make("apron", "카운터 손님", [
+		{"id": "talk", "text": "카운터 앞에 누가 서 있어요.", "target": "apron", "complete_on": "event:apron_done"},
+	], "request"), true)
+	hud.toast("chat", "카운터", "카운터 앞에 누가 서 있다.", 4.0)
+
+
+func _apron_dialogue() -> void:
+	if _apron_talked:
+		return
+	_apron_talked = true
+	if is_instance_valid(apron):
+		apron.face_point(npcs.player.global_position)
+	hud.show_dialogue("앞치마 청년", "(젖은 앞치마에서 탄내가 난다) …창고 선반 뒤에 제 물건이 있어요.", ["무슨 물건이요?"])
+	await hud.dialogue_choice
+	hud.show_dialogue("앞치마 청년", "꺼내 주세요. 거기 두고 왔어요. …그날.", ["(창고 쪽을 돌아본다)", "여기 직원은 저밖에 없는데요…?"])
+	await hud.dialogue_choice
+	horror.remove(apron)
+	apron = null
+	if is_instance_valid(_apron_spot):
+		_apron_spot.queue_free()
+	GuideManager.unregister_target("apron")
+	GuideManager.notify("event:apron_done")
+	AudioDirector.play("whisper", npcs.player.global_position + Vector3.UP * 1.5, -4.0)
+	hud.toast("chat", "", "돌아보니 아무도 없다. 바닥에 그을린 발자국만 창고 쪽으로 나 있다.", 6.0)
+
+
+# ------------------------------------------------------------------ 창고 선반 (수칙 3)
+func _setup_shelf() -> void:
+	shelf_spot = Interactable.new()
+	shelf_spot.name = "INT_storage_shelf"
+	shelf_spot.target_id = "storage_shelf"
+	shelf_spot.display_name = "철제 선반"
+	shelf_spot.verb = "살펴보기"
+	shelf_spot.box_size = Vector3(0.7, 1.9, 1.5)
+	level.add_child(shelf_spot)
+	shelf_spot.global_position = Vector3(13.4, 1.0, -14.8)
+	shelf_spot.used.connect(func(_id): _shelf_dialogue())
+
+
+func _shelf_dialogue() -> void:
+	if hud.is_dialogue_open() or caught:
+		return
+	if GameState.flag("rule3_broken_day%d" % day):
+		hud.flash_hint("선반이 조금 비틀어져 있다.")
+		return
+	hud.show_dialogue("철제 선반", "선반 뒤 벽을 두드려 보니 속이 빈 소리가 난다. 바닥에 끌린 자국이 있다.",
+		["그만둔다. (수칙 3)", "선반을 밀어 본다."])
+	var c: int = await hud.dialogue_choice
+	if c != 1:
+		return
+	AudioDirector.play("shelf_fall", shelf_spot.global_position, -8.0)
+	GameState.break_rule(2)
+	_on_rule_broken(2)
+
+
+# ------------------------------------------------------------------ DAY 5 벽 두드림
+func _wall_knock() -> void:
+	_note("wall_knock")
+	hud.toast("chat", "", "창고 쪽에서 쿵, 쿵, 벽을 두드리는 소리가 난다.", 5.0)
+	for i in 4:
+		await _knock_at(5, Vector3(13.4, 1.0, -14.8))
+		await get_tree().create_timer(6.0).timeout

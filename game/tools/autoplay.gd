@@ -112,6 +112,9 @@ func _decide(m: Node) -> void:
 		var pick := 0
 		if "철문" in txt and hud._dlg_choices.get_child_count() == 2:
 			pick = 1 if want == "C" else 0
+		# 간단 버전: 엔딩 A는 수칙을 3번 어긴다 (27번에 손님 · 창고 선반 ×2), B·C는 수칙을 지킨다
+		elif want == "A" and ("거기 앉을게요" in txt or "속이 빈 소리" in txt):
+			pick = 1
 		hud._on_choice(pick)
 		return
 	var q: Node = m.quest
@@ -136,11 +139,20 @@ func _decide(m: Node) -> void:
 		get_tree().reload_current_scene()
 		return
 	# ---------------- story extras for ending A
-	if want == "A" and GameState.day == 2 and not _clues_done and q.phase == "work":
+	if want == "A" and not GameState.simple and GameState.day == 2 and not _clues_done and q.phase == "work":
 		_collect_clues(m)
 		return
-	if want == "A" and GameState.day == 3 and not _recording_done and q.phase == "work":
+	if want == "A" and not GameState.simple and GameState.day == 3 and not _recording_done and q.phase == "work":
 		_watch_recording(m)
+		return
+	# 간단 버전: 수칙을 어긴 뒤의 경고 — 그쪽에서 떨어진다
+	if q.get("danger") != null and q.danger != "":
+		_go_zone(m, "counter")
+		return
+	if want == "A" and GameState.simple and GameState.day >= 4 and q.phase == "work" and q.get("shelf_spot") != null \
+			and is_instance_valid(q.shelf_spot) and not GameState.flag("rule3_broken_day%d" % GameState.day):
+		_go(m, q.shelf_spot.global_position)
+		q.shelf_spot.use()
 		return
 	if hud.cctv.visible:
 		if not _busy:
@@ -304,6 +316,8 @@ func _end_day(m: Node, ending: bool) -> void:
 	d["events"] = "%d/%d" % [q.fired.size(), q.events.size()] if q else "-"
 	d["all_events"] = q != null and q.fired.size() == q.events.size()
 	d["max_nodes"] = _max_nodes
+	d["rules_broken"] = GameState.rules_broken()
+	d["caught"] = q != null and q.get("caught") == true
 	d["static_mem_mb"] = snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1)
 	d["orders_open"] = m.orders.orders.size()
 	d["orders_late"] = m.orders.late_orders

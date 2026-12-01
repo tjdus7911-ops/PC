@@ -128,6 +128,8 @@ func record_ending(code: String) -> void:
 func ending_for(opened: bool) -> String:
 	if not opened:
 		return "stay"
+	if simple and rules_broken() >= 3:
+		return "true_open"             # 간단 버전: 수칙을 3번 이상 어기고 철문을 열면 A
 	if clues_found() >= 3 and flag("watched_recording"):
 		return "true_open"
 	return "escape"
