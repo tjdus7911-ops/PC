@@ -602,11 +602,10 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 				if hud:
 					hud.show_hold_hint("")
 			return true
-		if hv and hv.vtype == "tray":
+		if hv and hv.vtype == "tray" and not hv.tray_items.is_empty():
 			orders.deliver(dp.seat, hv, dp.desk_top)
-		elif orders:
-			orders.deliver(dp.seat, null, dp.desk_top)
-		return true
+			return true
+		return false                     # an empty tray, a rag, raw food: nothing to hand over here
 	if target is Station:
 		return _use_station(held, hv, ing, tool, target as Station)
 	var tv := Vessel.of(target)

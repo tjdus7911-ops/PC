@@ -145,7 +145,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3, carried: Array = []) ->
 	var pool: Array = tray.tray_items.duplicate() if tray else carried.duplicate()
 	if pool.is_empty():
 		res["line"] = RecipeBook.line("no_tray")
-		return _finish(seat, res)
+		return _finish(seat, res, false)       # nothing was handed over: not a wrong delivery
 	if mine.is_empty():
 		res["line"] = RecipeBook.line("wrong_seat")
 		return _finish(seat, res)
@@ -242,8 +242,8 @@ func _take_off(p: Pickable, tray: Vessel) -> void:
 			p.item.reparent(p.home_parent, true)
 		p.item.rotation = Vector3(0, p.item.rotation.y, 0)
 
-func _finish(seat: int, res: Dictionary) -> Dictionary:
-	if not res["ok"]:
+func _finish(seat: int, res: Dictionary, count := true) -> Dictionary:
+	if not res["ok"] and count:
 		failed += 1
 	last_line = res["line"]
 	last_ok = res["ok"]

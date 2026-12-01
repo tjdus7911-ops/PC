@@ -3310,6 +3310,20 @@ func _test_jump() -> void:
 		q.phase == "closing" and main.seats.seats[12]["status"] == "in_use" and main.seats.seats[26]["status"] == "in_use"
 		and not main.requests.requests.any(func(r): return r["type"] == "clean" and r["seat"] in [12, 26]),
 		"%s 12=%s 26=%s" % [q.phase, main.seats.seats[12]["status"], main.seats.seats[26]["status"]])
+	# 빈 쟁반·행주로 손님 책상에 E → '잘못 배달'로 세지 않음 / 다른 음식을 주면 셈
+	var OMf: OrderManager = main.orders
+	var f0: int = OMf.failed
+	main.orders.create(12, "soda")
+	var tray0: Pickable = _fresh_of("serving_tray")
+	CK.use_with(tray0, CK.deliveries[12])
+	var rag0: Pickable = level.get_pickable("cleaning_rag_01")
+	CK.use_with(rag0, CK.deliveries[12])
+	var not_counted: bool = OMf.failed == f0
+	var wrong := OMf.deliver(12, null, CK.deliveries[12].desk_top, [_fresh_of("plastic_cup")])
+	check("failed: 빈 쟁반·행주로 책상에 E는 잘못 배달이 아님, 실제로 엉뚱한 걸 주면 잘못 배달 1건",
+		not_counted and not wrong["ok"] and OMf.failed == f0 + 1, "f0=%d now=%d" % [f0, OMf.failed])
+	for o in main.orders.open_for_seat(12):
+		main.orders.vanish(o)
 	# 주문을 남긴 채 손님이 나가면 주문은 취소 → 쟁반으로 자리 정리 가능
 	var SV2: ServiceSystem = main.service
 	var o16: Dictionary = main.orders.create(16, "hotdog")
