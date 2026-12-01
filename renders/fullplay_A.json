@@ -5,66 +5,66 @@
     "1": {
       "all_events": true,
       "ending": false,
-      "events": "7/7",
-      "game_minutes_equiv": 6.2,
-      "max_nodes": 2982,
-      "orders_late": 2,
-      "orders_open": 5,
-      "real_ms": 2783,
+      "events": "8/8",
+      "game_minutes_equiv": 6.3,
+      "max_nodes": 2985,
+      "orders_late": 3,
+      "orders_open": 6,
+      "real_ms": 2951,
       "stars": 1,
-      "static_mem_mb": 429,
-      "steps_simulated": 28
+      "static_mem_mb": 429.1,
+      "steps_simulated": 42
     },
     "2": {
       "all_events": true,
       "ending": false,
       "events": "20/20",
       "game_minutes_equiv": 15.9,
-      "max_nodes": 3074,
+      "max_nodes": 3075,
       "orders_late": 6,
       "orders_open": 6,
-      "real_ms": 8639,
+      "real_ms": 9027,
       "stars": 1,
-      "static_mem_mb": 427,
-      "steps_simulated": 96
+      "static_mem_mb": 427.1,
+      "steps_simulated": 105
     },
     "3": {
       "all_events": true,
       "ending": false,
       "events": "15/15",
       "game_minutes_equiv": 7.1,
-      "max_nodes": 3036,
+      "max_nodes": 3049,
       "orders_late": 3,
       "orders_open": 5,
-      "real_ms": 3610,
+      "real_ms": 3412,
       "stars": 2,
       "static_mem_mb": 442,
-      "steps_simulated": 56
+      "steps_simulated": 61
     },
     "4": {
       "all_events": true,
       "ending": false,
       "events": "10/10",
       "game_minutes_equiv": 5.9,
-      "max_nodes": 3276,
+      "max_nodes": 3260,
       "orders_late": 2,
       "orders_open": 3,
-      "real_ms": 2566,
+      "real_ms": 2843,
       "stars": 3,
-      "static_mem_mb": 462.5,
-      "steps_simulated": 47
+      "static_mem_mb": 462.4,
+      "steps_simulated": 51
     },
     "5": {
       "all_events": true,
       "ending": true,
       "events": "9/9",
       "game_minutes_equiv": 4.2,
-      "max_nodes": 2945,
+      "max_nodes": 2941,
       "orders_late": 1,
       "orders_open": 2,
-      "real_ms": 2704,
+      "real_ms": 3084,
       "static_mem_mb": 401.2,
-      "steps_simulated": 29
+      "steps_simulated": 32
     }
   },
   "ending": "true_open",
@@ -77,6 +77,6 @@
   "errors": [],
   "ok": true,
   "save_cleared": true,
-  "wall_seconds": 29.445,
+  "wall_seconds": 30.132,
   "watched_recording": true
 }

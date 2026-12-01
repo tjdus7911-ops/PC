@@ -1727,6 +1727,10 @@
   "en": "Collect trash & wipe desk",
   "ja": "ゴミを集めて机を拭く"
  },
+ "쓰레기 담기": {
+  "en": "Collect trash",
+  "ja": "ゴミを集める"
+ },
  "쓰레기 버리기": {
   "en": "Throw out trash",
   "ja": "ゴミを捨てる"
@@ -2159,13 +2163,17 @@
   "en": "Put it on the tray.",
   "ja": "トレーに載せてください。"
  },
+ "쟁반에 행주 올리기": {
+  "en": "Put rag on tray",
+  "ja": "トレーにふきんを載せる"
+ },
+ "쟁반을 든 채 행주를 쟁반에 올리세요. (E)": {
+  "en": "Holding the tray, put the rag on it. (E)",
+  "ja": "トレーを持ったまま、ふきんをトレーに載せてください。(E)"
+ },
  "쟁반을 챙기세요.": {
   "en": "Grab a tray.",
   "ja": "トレーを持ってください。"
- },
- "쟁반을 챙기세요. (행주는 쟁반에 함께 있어요)": {
-  "en": "Take a tray. (The rag is already on it)",
-  "ja": "トレーを持ってください。（ふきんはトレーに載っています）"
  },
  "쟁반의 음식은 쓰레기통에 버리고 처음부터 다시 조리하세요.": {
   "en": "Throw the food on the tray in the trash and cook it again from the start.",
@@ -2742,6 +2750,10 @@
  "행주": {
   "en": "Rag",
   "ja": "布巾"
+ },
+ "행주를 쟁반에 올려야 닦을 수 있어요": {
+  "en": "Put the rag on the tray to wipe",
+  "ja": "ふきんをトレーに載せると拭けます"
  },
  "헤드셋": {
   "en": "Headset",

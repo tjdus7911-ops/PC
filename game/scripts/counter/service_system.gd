@@ -23,6 +23,7 @@ var spots: Dictionary = {}              ## target id → DeviceSpot
 var mess: Dictionary = {}               ## seat → Array[Pickable] left on the desk
 var tray_load: Dictionary = {}          ## tray Pickable → {seat, trash: Array[Pickable], dishes: Array[Pickable]}
 var collected: Dictionary = {}          ## seat → true once its mess is off the desk
+var tray_rag: Dictionary = {}           ## tray Pickable → [rag Pickable, rag home Transform3D] (간단 버전)
 var toilet_empty := false
 var _n := 0
 var _rng := RandomNumberGenerator.new()
@@ -89,10 +90,18 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 		return "하드디스크 연결" if held.kind == "clue_hard_disk" else ""
 	if target.target_id == "toilet_paper":
 		return "휴지 채우기" if held.kind == "toilet_roll" else ""
+	if held.kind == "serving_tray" and target is Pickable and (target as Pickable).kind == "cleaning_rag" \
+			and not tray_rag.has(held):
+		return "쟁반에 행주 올리기"
 	if target is DeliveryPoint:
 		var seat := (target as DeliveryPoint).seat
+		if held.kind == "serving_tray" and GameState.simple and tray_rag.has(held) \
+				and seats.seats[seat]["status"] == "cleaning" and not _has_mess(seat):
+			return "책상 닦기"
 		if held.kind == "serving_tray" and _has_mess(seat) and orders.open_for_seat(seat).is_empty():
-			return "쓰레기 담고 책상 닦기" if GameState.simple else "쓰레기·그릇 담기"
+			if GameState.simple:
+				return "쓰레기 담고 책상 닦기" if tray_rag.has(held) else "쓰레기 담기"
+			return "쓰레기·그릇 담기"
 		if held.kind == "cleaning_rag" and seats.seats[seat]["status"] == "cleaning" and not _has_mess(seat):
 			return "책상 닦기"
 	if tray_load.has(held):
@@ -124,6 +133,9 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 		return false
 	if target is DeviceSpot:
 		return _swap(held, target as DeviceSpot)
+	if held.kind == "serving_tray" and target is Pickable and (target as Pickable).kind == "cleaning_rag":
+		_rag_onto_tray(held, target as Pickable)
+		return true
 	if target.target_id == "cctv":
 		hud.cctv.open(true)
 		GuideManager.notify("interact:cctv")
@@ -143,8 +155,12 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 	if target is DeliveryPoint:
 		var seat := (target as DeliveryPoint).seat
 		if held.kind == "serving_tray":
-			var done := _collect(held, seat)
-			if done and GameState.simple:      # the rag rides on the tray: collect and wipe in one go
+			var done := true
+			if _has_mess(seat):
+				done = _collect(held, seat)
+			elif hud and not tray_rag.has(held):
+				hud.flash_hint("행주를 쟁반에 올려야 닦을 수 있어요")
+			if done and GameState.simple and tray_rag.has(held):   # 쟁반 위 행주로 담기 + 닦기를 한 번에
 				AudioDirector.play("rag_wipe", target.global_position)
 				collected.erase(seat)
 				seats.mark_clean(seat)
@@ -160,10 +176,11 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 			for p in load["trash"]:
 				_free(p)
 			load["trash"] = []
-			if GameState.simple:               # dishes go to the sink by themselves
+			if GameState.simple:               # dishes go to the sink by themselves; the rag goes home
 				for p in load["dishes"]:
 					_free(p)
 				load["dishes"] = []
+				_rag_home(held)
 			AudioDirector.play("trash_dump", target.global_position)
 			GuideManager.notify("dump:%d" % int(load["seat"]))
 		elif target is Station and (target as Station).stype == "sink":
@@ -271,6 +288,33 @@ func _collect(tray: Pickable, seat: int) -> bool:
 	AudioDirector.play("tray_set", tray.item.global_position)
 	GuideManager.notify("collect:%d" % seat)
 	return true
+
+
+## 간단 버전: 쟁반을 든 채 행주에 E → 행주가 쟁반 위로.
+func _rag_onto_tray(tray: Pickable, rag: Pickable) -> void:
+	tray_rag[tray] = [rag, rag.item.global_transform]
+	rag.item.reparent(tray.item, false)
+	rag.item.position = Vector3(0.14, 0.015, 0.08)
+	rag.item.rotation = Vector3.ZERO
+	rag.set_enabled(false)
+	rag._set_physics(false)
+	AudioDirector.play("tray_set", tray.item.global_position)
+	GuideManager.notify("pickup:cleaning_rag")
+
+
+## The rag goes back to its spot on the counter after the trash is emptied.
+func _rag_home(tray: Pickable) -> void:
+	if not tray_rag.has(tray):
+		return
+	var rag: Pickable = tray_rag[tray][0]
+	var home: Transform3D = tray_rag[tray][1]
+	tray_rag.erase(tray)
+	if not is_instance_valid(rag):
+		return
+	rag.item.reparent(rag.home_parent, false)
+	rag.item.global_transform = home
+	rag._set_physics(true)
+	rag.set_enabled(true)
 
 
 func _free(p: Pickable) -> void:

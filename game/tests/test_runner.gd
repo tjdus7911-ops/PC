@@ -3137,12 +3137,18 @@ func _test_day1_simple() -> void:
 	var ct: GuideTask = cr[0]["task"] if cr.size() > 0 else null
 	var cids: Array = ct.steps.map(func(st): return st["id"]) if ct else []
 	var cok2 := ct != null and await _aim_use(_fresh_of("serving_tray"), "pick_up")
+	var rag: Pickable = level.get_pickable("cleaning_rag_01")
+	var rag_home: Vector3 = rag.item.global_position
+	cok2 = cok2 and await _aim_use(rag)
+	var rag_on: bool = main.service.tray_rag.has(player.held) and ct.current().get("id", "") == "wipe"
 	cok2 = cok2 and await _aim_use(CK.deliveries[8])
 	var cleaned: bool = main.seats.seats[8]["status"] == "empty"
 	cok2 = cok2 and await _aim_use(_st("trash_counter"))
 	await _frames(3)
-	check("simple: 자리 정리 = 쟁반 → 책상에 E 한 번 (담기 + 닦기) → 쓰레기통 한 번, done", cids == ["tray", "wipe", "dump"] and cok2 and cleaned
-		and cr.size() > 0 and cr[0]["status"] == "done", "%s %s %s %s" % [str(cids), cok2, cleaned, str(aim_log.slice(-2))])
+	check("simple: 자리 정리 = 쟁반 → 쟁반 든 채 행주에 E (행주가 쟁반 위로) → 책상에 E 한 번 (담기 + 닦기) → 쓰레기통, 행주는 제자리로",
+		cids == ["tray", "rag", "wipe", "dump"] and cok2 and rag_on and cleaned and cr.size() > 0 and cr[0]["status"] == "done"
+		and rag.item.global_position.distance_to(rag_home) < 0.05 and not main.service.tray_rag.has(player.held),
+		"%s %s rag_on=%s %s %s" % [str(cids), cok2, rag_on, cleaned, str(aim_log.slice(-2))])
 	if player.held:
 		_drop_held(b(15.62, 1.46, 0.92))
 	var oc: Dictionary = main.orders.create(26, "soda", [], "")

@@ -34,7 +34,7 @@ const EVENTS := [
 ]
 ## v0.12 간단 버전: 손님 몇 명, 이상한 손님(27번 주문) 하나, 자리 치우기 하나.
 const EVENTS_SIMPLE := [
-	[6, "order", 16, "hotdog", []], [60, "logout", 8],
+	[6, "order", 16, "hotdog", []], [60, "logout", 8], [120, "order", 12, "kimchi_rice", []],
 	[180, "order", 26, "soda", []], [300, "ghost27"],
 	[360, "order", 12, "soda", []], [440, "logout", 16], [480, "close"],
 ]

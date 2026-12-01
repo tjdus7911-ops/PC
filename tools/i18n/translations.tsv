@@ -725,3 +725,7 @@ PC방으로 출근하세요.	Head to work at the PC bang.	PC房へ出勤して�
 쓰레기통에 비우세요.	Empty it into the trash can.	ゴミ箱に空けてください。
 쟁반을 챙기세요. (행주는 쟁반에 함께 있어요)	Take a tray. (The rag is already on it)	トレーを持ってください。（ふきんはトレーに載っています）
 접시에 올리세요. (케첩은 이미 뿌려져 있어요)	Put it on a plate. (Ketchup is already on it)	皿に載せてください。（ケチャップはもうかかっています）
+쓰레기 담기	Collect trash	ゴミを集める
+쟁반에 행주 올리기	Put rag on tray	トレーにふきんを載せる
+쟁반을 든 채 행주를 쟁반에 올리세요. (E)	Holding the tray, put the rag on it. (E)	トレーを持ったまま、ふきんをトレーに載せてください。(E)
+행주를 쟁반에 올려야 닦을 수 있어요	Put the rag on the tray to wipe	ふきんをトレーに載せると拭けます
