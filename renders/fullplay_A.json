@@ -7,13 +7,13 @@
       "ending": false,
       "events": "8/8",
       "game_minutes_equiv": 2.8,
-      "max_nodes": 2993,
+      "max_nodes": 3004,
       "orders_late": 1,
       "orders_open": 6,
-      "real_ms": 1676,
+      "real_ms": 1390,
       "rules_broken": 0,
       "stars": 2,
-      "static_mem_mb": 429.8,
+      "static_mem_mb": 429.9,
       "steps_simulated": 42
     },
     "2": {
@@ -22,13 +22,13 @@
       "ending": false,
       "events": "16/16",
       "game_minutes_equiv": 14.7,
-      "max_nodes": 3023,
+      "max_nodes": 3021,
       "orders_late": 7,
       "orders_open": 8,
-      "real_ms": 6886,
+      "real_ms": 7022,
       "rules_broken": 1,
       "stars": 1,
-      "static_mem_mb": 441.5,
+      "static_mem_mb": 441.6,
       "steps_simulated": 68
     },
     "3": {
@@ -37,10 +37,10 @@
       "ending": false,
       "events": "17/17",
       "game_minutes_equiv": 11.4,
-      "max_nodes": 3021,
+      "max_nodes": 3016,
       "orders_late": 7,
       "orders_open": 7,
-      "real_ms": 5865,
+      "real_ms": 5542,
       "rules_broken": 1,
       "stars": 1,
       "static_mem_mb": 438.5,
@@ -52,13 +52,13 @@
       "ending": false,
       "events": "15/15",
       "game_minutes_equiv": 1.6,
-      "max_nodes": 3024,
+      "max_nodes": 3022,
       "orders_late": 0,
       "orders_open": 9,
-      "real_ms": 978,
+      "real_ms": 930,
       "rules_broken": 2,
       "stars": 1,
-      "static_mem_mb": 441.7,
+      "static_mem_mb": 441.8,
       "steps_simulated": 71
     },
     "5": {
@@ -67,12 +67,12 @@
       "ending": true,
       "events": "14/14",
       "game_minutes_equiv": 1.9,
-      "max_nodes": 2994,
+      "max_nodes": 2998,
       "orders_late": 0,
       "orders_open": 7,
-      "real_ms": 2554,
+      "real_ms": 2341,
       "rules_broken": 3,
-      "static_mem_mb": 401,
+      "static_mem_mb": 401.1,
       "steps_simulated": 59
     }
   },
@@ -86,5 +86,5 @@
   "errors": [],
   "ok": true,
   "save_cleared": true,
-  "wall_seconds": 27.211
+  "wall_seconds": 26.774
 }

@@ -123,6 +123,19 @@ func face(dir: Vector3, instant := false) -> void:
 		rotation.y = _yaw_target
 
 
+## Seated: turn only a little in the chair toward `point` (no twisting out of the seat), then back.
+func glance(point: Vector3, seconds := 4.0, max_turn := 0.45) -> void:
+	var d := point - global_position
+	if Vector2(d.x, d.z).length() < 0.001:
+		return
+	var base := rotation.y
+	var want := atan2(d.x, d.z)
+	_yaw_target = base + clampf(wrapf(want - base, -PI, PI), -max_turn, max_turn)
+	await get_tree().create_timer(seconds).timeout
+	if is_instance_valid(self) and state == "seated":
+		_yaw_target = base
+
+
 func walk_path(points: PackedVector3Array, speed := WALK_SPEED) -> void:
 	_path = points
 	_pi = 0

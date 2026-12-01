@@ -306,7 +306,7 @@ func _on_delivered(seat: int, ok: bool, _line: String) -> void:
 	if is_instance_valid(n):
 		n.say(line, 5.0)
 		if n.char_id == "cust_hoodie_f":
-			n.face(npcs.seat_point(27) - n.global_position)
+			n.glance(npcs.seat_point(27), 5.0)
 
 
 func _on_first_order_done(_t) -> void:
@@ -376,7 +376,7 @@ func _process(delta: float) -> void:
 			GameState.break_rule(1)
 			_on_rule_broken(1)
 			_note("rule2_broken")
-		if not ghost.is_empty() and ghost["status"] == "pending":
+		if not ghost.is_empty() and ghost["status"] in ["pending", "accepted"]:
 			_ghost_t += delta
 			var near := npcs and npcs.player and npcs.player.global_position.distance_to(npcs.seat_point(27)) < 2.2
 			if GameState.simple:
@@ -384,7 +384,7 @@ func _process(delta: float) -> void:
 				var carrying: bool = npcs != null and npcs.player and npcs.player.held != null and Vessel.of(npcs.player.held) != null \
 					and not Vessel.of(npcs.player.held).is_empty()
 				near = near and not carrying
-				if _ghost_t > GHOST_LIFETIME_SIMPLE or near:
+				if (_ghost_t > GHOST_LIFETIME_SIMPLE and ghost.get("status", "") != "accepted") or near:
 					_vanish_ghost()
 			elif _ghost_t > GHOST_LIFETIME or near:
 				_vanish_ghost()

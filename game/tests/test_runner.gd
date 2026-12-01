@@ -73,6 +73,7 @@ func _ready() -> void:
 		await _test_jump()
 		await _test_bowl_first()
 		await _test_next_job()
+		await _test_ghost_accept()
 		var f11 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f11.size()])
 		get_tree().quit(1 if f11.size() > 0 else 0)
@@ -163,6 +164,7 @@ func _ready() -> void:
 	await _test_jump()
 	await _test_bowl_first()
 	await _test_next_job()
+	await _test_ghost_accept()
 	await _test_simple_nights()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
@@ -3477,3 +3479,41 @@ func _test_simple_nights() -> void:
 	GameState.set_flag("rules_broken", 2)
 	check("s-ending: 철문을 열 때 수칙을 3번 이상 어겼으면 A, 아니면 B, 돌아서면 C", a3 == "true_open" and GameState.ending_for(true) == "escape" and GameState.ending_for(false) == "stay")
 	GameState.reset()
+
+
+## 27번 주문도 [접수]가 된다 → 라면 가이드 → 27번 책상에 두면 수칙 2. 윤서는 의자에서 살짝만 돌아본다.
+func _test_ghost_accept() -> void:
+	var q: Node = await _new_world(true)
+	q.jump_ahead = false
+	q.phase = "work"
+	q._ghost_order()
+	await _frames(3)
+	var o: Dictionary = q.ghost
+	var PGx: CounterProgram = main.hud.program
+	PGx.open()
+	PGx.show_tab("orders")
+	await _frames(3)
+	var btn: Button = PGx.buttons.get("accept_" + String(o["id"]))
+	var had_btn := btn != null
+	if btn:
+		btn.pressed.emit()
+	await _frames(3)
+	PGx.close()
+	var t: GuideTask = o.get("task")
+	var ids: Array = t.steps.map(func(x): return x["id"]) if t else []
+	check("ghost: 27번 주문의 [접수] 버튼이 동작 → 평소처럼 라면 가이드 (배달지 27번)", had_btn and o["status"] == "accepted" and t != null
+		and ids.has("pack") and t.steps.back()["target"] == "seat_27", "%s btn=%s st=%s tgt=%s" % [str(ids), had_btn, o["status"], t.steps.back()["target"] if t else ""])
+	var bowl := await _quick_ramen(t)
+	var ok := bowl != null and await _aim_use(CK.deliveries[27])
+	await _frames(5)
+	check("ghost: 라면을 27번 책상에 두면 배달 완료 + 수칙 2를 어긴 것으로 기록", ok and o["status"] == "delivered_nobody" and GameState.rules_broken() == 1
+		and (t.is_done() or GM.get_task(t.id) == null), "ok=%s %s rules=%d %s" % [ok, o["status"], GameState.rules_broken(), str(aim_log.slice(-2))])
+	var y: NPC = main.npcs.npc_at(26)
+	var y0: float = y.rotation.y
+	y.glance(main.npcs.seat_point(27), 1.0)
+	await _secs(0.7)
+	var turned: float = absf(wrapf(y.rotation.y - y0, -PI, PI))
+	await _secs(1.2)
+	var back: float = absf(wrapf(y.rotation.y - y0, -PI, PI))
+	check("glance: 앉은 윤서는 27번 쪽으로 살짝만 돌아보고(0.45 rad 이하) 다시 책상을 봄", turned > 0.05 and turned <= 0.46 and back < 0.05,
+		"turned %.2f back %.2f" % [turned, back])

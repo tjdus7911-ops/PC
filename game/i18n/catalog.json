@@ -671,6 +671,10 @@
   "en": "…Thanks. (Stares at the monitor at 27 for a long time)",
   "ja": "…ありがとう。（27番のモニターをじっと見つめる）"
  },
+ "…기다릴게요.": {
+  "en": "…I'll be waiting.",
+  "ja": "…待ってます。"
+ },
  "…네, 27번에 앉으세요.": {
   "en": "…Okay, take seat 27.",
   "ja": "…はい、27番にどうぞ。"
@@ -2714,6 +2718,10 @@
  "주문 밀리면 쉬운 것부터 처리하고.": {
   "en": "When orders pile up, do the easy ones first.",
   "ja": "注文が溜まったら簡単なものから片付けろ。"
+ },
+ "주문 접수 · 27번 좌석": {
+  "en": "Order accepted · Seat 27",
+  "ja": "注文受付 · 27番席"
  },
  "주문은 카운터 관리 프로그램으로 들어와. 라면은 조리기에 넣으면 알아서 끓으니까 쉬워.": {
   "en": "Orders come in on the counter program. Ramyeon is easy: put it in the cooker and it boils by itself.",

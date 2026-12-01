@@ -42,8 +42,29 @@ func create_ghost(seat: int, menu: String, request := "late") -> Dictionary:
 	return o
 
 
+## 간단 버전: 27번 주문도 [접수]할 수 있다 — 접수하면 평소처럼 라면 만들기가 가이드에 뜬다 (수칙 2를 어기는 길).
+func accept_ghost(o: Dictionary) -> bool:
+	if o.get("status", "") != "pending" or not GameState.simple:
+		AudioDirector.play("ui_order_alert_distorted", null, -8.0)
+		return false
+	o["status"] = "accepted"
+	AudioDirector.play("ui_order_alert_distorted", null, -10.0)
+	var steps: Array = RecipeBook.quick_steps(String(o["menu"]), int(o["seat"]), [])
+	steps.remove_at(0)                 # already accepted
+	var task := GuideTask.make(String(o["id"]), "%02d번 좌석 · %s" % [o["seat"], RecipeBook.MENUS[o["menu"]]["name"]], steps, "order")
+	o["task"] = task
+	GuideManager.add_task(task, true)
+	GuideManager.notify("accept:" + String(o["id"]))
+	if hud:
+		hud.toast("order", "주문 접수 · 27번 좌석", "…기다릴게요.", 4.0)
+	orders_changed.emit()
+	return true
+
+
 ## The ghost order leaves no record.
 func vanish(o: Dictionary) -> void:
+	if o.has("task"):
+		GuideManager.remove_task(String(o["id"]))
 	if o in orders:
 		orders.erase(o)
 		o["status"] = "vanished"

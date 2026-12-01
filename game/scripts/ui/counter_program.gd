@@ -510,8 +510,8 @@ func _refresh_orders() -> void:
 		h.add_child(l1); h.add_child(l2); h.add_child(l3); h.add_child(l4)
 		if o["status"] == "pending" and not ghost:
 			h.add_child(_button("접수", func(): orders.accept(o["id"]), "accept_" + String(o["id"])))
-		elif ghost:
-			h.add_child(_button("접수", func(): AudioDirector.play("ui_order_alert_distorted", null, -8.0), "accept_" + String(o["id"])))
+		elif ghost and o["status"] == "pending":
+			h.add_child(_button("접수", func(): orders.accept_ghost(o), "accept_" + String(o["id"])))
 		_order_list.add_child(row)
 
 

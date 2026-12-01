@@ -572,7 +572,7 @@ func _yunseo27() -> void:
 	if y == null:
 		return
 	_note("yunseo27")
-	y.face(npcs.seat_point(27) - y.global_position)
+	y.glance(npcs.seat_point(27), 6.0)
 	y.say("(꺼진 27번 모니터에 대고) …거기 있어? 오늘은 대답 좀 해.", 5.0)
 
 
