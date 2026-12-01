@@ -3324,6 +3324,14 @@ func _test_jump() -> void:
 		not_counted and not wrong["ok"] and OMf.failed == f0 + 1, "f0=%d now=%d" % [f0, OMf.failed])
 	for o in main.orders.open_for_seat(12):
 		main.orders.vanish(o)
+	# 간단 버전: 맞는 메뉴면 탔어도 받는다 (투덜대며), 다른 메뉴면 거절
+	var ok_kr: Dictionary = main.orders.create(12, "kimchi_rice")
+	var burnt: Pickable = _fresh_of("plate")
+	Vessel.of(burnt).dish = {"menu": "kimchi_rice", "problems": ["over"], "toppings": []}
+	var r1 := OMf.deliver(12, null, CK.deliveries[12].desk_top, [burnt])
+	check("meh: 탄 김치볶음밥도 받음 — '좀 탔네요. 그냥 먹을게요.', 주문 끝, 잘못 배달 아님(아쉬운 음식 1건)",
+		r1["ok"] and String(r1["line"]).contains(Loc.t("탔네요").substr(0, 2)) and main.orders.open_for_seat(12).is_empty() and OMf.meh == 1
+		and OMf.failed == f0 + 1, "%s %s meh=%d failed=%d" % [r1["ok"], r1["line"], OMf.meh, OMf.failed])
 	# 주문을 남긴 채 손님이 나가면 주문은 취소 → 쟁반으로 자리 정리 가능
 	var SV2: ServiceSystem = main.service
 	var o16: Dictionary = main.orders.create(16, "hotdog")

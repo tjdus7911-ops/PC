@@ -141,6 +141,18 @@ static func identify(v) -> Dictionary:
 
 
 ## Judge one served dish against what was ordered. Returns [ok, line_key, extra]
+## 간단 버전: 맞는 메뉴인데 아쉬울 때 손님이 하는 말 (받기는 한다)
+const MEH := {
+	"over": "…좀 탔네요. 그냥 먹을게요.",
+	"over_noodle": "면이 좀 불었네요. 뭐, 괜찮아요.",
+	"raw": "면이 좀 덜 익었는데… 그냥 먹을게요.",
+	"raw_other": "좀 덜 익은 것 같은데, 괜찮아요.",
+	"watery": "국물이 좀 싱겁네요. 괜찮아요.",
+	"missing": "뭐가 좀 빠진 것 같은데… 그냥 먹을게요.",
+	"yolk": "계란 터졌네요. 뭐, 괜찮아요.",
+}
+
+
 static func judge(dish: Dictionary, menu: String, extras: Array, request: String) -> Array:
 	if dish.get("menu", "") != menu:
 		return [false, "wrong_menu", ""]

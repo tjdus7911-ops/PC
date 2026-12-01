@@ -21,6 +21,7 @@ var last_ok := false
 var requests: Node                     ## RequestManager (late-order chat)
 var late_orders := 0
 var failed := 0
+var meh := 0                  ## 간단 버전: 맞는 메뉴인데 탔거나 덜 익은 것 — 손님은 투덜대며 받는다
 var ghost_log: Array = []              ## orders that should not exist (27번)
 const LATE_AFTER := 150.0              ## seconds before the customer asks where the food is
 const LATE_LINES := ["제 주문 아직이에요?", "음식 언제 나와요?", "주문한 거 들어갔죠?"]
@@ -185,6 +186,12 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3, carried: Array = []) ->
 					best = p
 					best_j = j
 					break
+				elif v.dish.get("menu", "") == need and GameState.simple:
+					# 간단 버전: 실패는 가볍게 — 맞는 메뉴면 탔거나 덜 익어도 받는다 (다시 만들 필요 없음)
+					best = p
+					best_j = [true, "meh", String(j[1])]
+					res["meh"] = String(j[1])
+					break
 				elif v.dish.get("menu", "") == need and best == null:
 					best_j = j   # right dish, wrong quality: remember why
 			if best == null:
@@ -225,6 +232,9 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3, carried: Array = []) ->
 	AudioDirector.play("putdown", desk_top)
 	res["ok"] = true
 	res["line"] = RecipeBook.line("ok")
+	if res.has("meh"):
+		meh += 1
+		res["line"] = RecipeBook.MEH.get(String(res["meh"]), "…음, 그냥 먹을게요.")
 	var ramen: bool = res["served"].any(func(o): return String(o.get("menu", "")).contains("ramen") or o.get("menu", "") in ["jjapaghetti", "buldak"])
 	while not ramen and String(res["line"]).contains("라면"):     # "라면 맛있어요" only for noodles
 		res["line"] = RecipeBook.line("ok")

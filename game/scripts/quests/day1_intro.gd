@@ -617,11 +617,12 @@ func day_stats() -> Dictionary:
 	var late := orders.late_orders + requests.late
 	var stars := 5
 	stars -= orders.failed
+	stars -= orders.meh / 3              # 아쉬운 음식은 별점만 조금
 	stars -= late / 2
 	stars -= (open_orders + open_req) / 2
 	stars = clampi(stars, 1, 5)
-	var text := "근무          22:00 – 06:00\nPC 이용료     %s원\n음식 판매     %s원\n배달 완료     %d건   (잘못 배달 %d건)\n요청 처리     %d건\n늦은 응대     %d건\n남은 업무     %d건" % [
-		_won(seats.pc_revenue), _won(orders.revenue), orders.served.size(), orders.failed,
+	var text := "근무          22:00 – 06:00\nPC 이용료     %s원\n음식 판매     %s원\n배달 완료     %d건   (잘못 배달 %d건 · 아쉬운 음식 %d건)\n요청 처리     %d건\n늦은 응대     %d건\n남은 업무     %d건" % [
+		_won(seats.pc_revenue), _won(orders.revenue), orders.served.size(), orders.failed, orders.meh,
 		requests.done_count, late, open_orders + open_req]
 	var msg := ""
 	if day > 1 and GameState.simple:

@@ -847,3 +847,12 @@ PC방으로 출근하세요.	Head to work at the PC bang.	PC房へ出勤して�
 화면이 검게 변한다.	The screen goes black.	画面が真っ暗になる。
 클릭 / Esc  4분할로	Click / Esc  back to 4 cameras	クリック / Esc  4分割に戻る
 화면을 클릭하면 크게 · Esc  닫기	Click a camera to enlarge · Esc  close	画面をクリックで拡大 · Esc  閉じる
+…음, 그냥 먹을게요.	…Hm, I'll just eat it.	…うーん、まあ食べます。
+…좀 탔네요. 그냥 먹을게요.	…It's a bit burnt. I'll eat it anyway.	…ちょっと焦げてますね。まあ食べます。
+계란 터졌네요. 뭐, 괜찮아요.	The yolk broke. Eh, it's fine.	卵が割れてますね。まあ、いいです。
+국물이 좀 싱겁네요. 괜찮아요.	The broth is a bit thin. It's fine.	スープがちょっと薄いですね。大丈夫です。
+근무          22:00 – 06:00\nPC 이용료     {0}원\n음식 판매     {1}원\n배달 완료     {2}건   (잘못 배달 {3}건 · 아쉬운 음식 {4}건)\n요청 처리     {5}건\n늦은 응대     {6}건\n남은 업무     {7}건	Shift            22:00 – 06:00\nPC fees          ₩{0}\nFood sales       ₩{1}\nDelivered        {2}   ({3} wrong · {4} so-so)\nRequests done    {5}\nLate responses   {6}\nTasks left       {7}	勤務          22:00 – 06:00\nPC利用料      {0}ウォン\nフード売上    {1}ウォン\n配達完了      {2}件   （誤配達{3}件 · いまいち{4}件）\n要望対応      {5}件\n遅れた対応    {6}件\n残り業務      {7}件
+면이 좀 덜 익었는데… 그냥 먹을게요.	The noodles are a little underdone… I'll eat them anyway.	麺がちょっと固いけど…まあ食べます。
+면이 좀 불었네요. 뭐, 괜찮아요.	The noodles are a bit soggy. Eh, it's fine.	麺がちょっとのびてますね。まあ、いいです。
+뭐가 좀 빠진 것 같은데… 그냥 먹을게요.	Something seems missing… I'll eat it anyway.	何か足りない気がするけど…まあ食べます。
+좀 덜 익은 것 같은데, 괜찮아요.	Seems a little undercooked, but it's fine.	ちょっと生っぽいけど、大丈夫です。

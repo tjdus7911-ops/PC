@@ -715,6 +715,10 @@
   "en": "…Hello?",
   "ja": "…もしもし？"
  },
+ "…음, 그냥 먹을게요.": {
+  "en": "…Hm, I'll just eat it.",
+  "ja": "…うーん、まあ食べます。"
+ },
  "…저기요. 주문 됐나요?": {
   "en": "…Excuse me. Did my order go through?",
   "ja": "…あの。注文、通ってますか？"
@@ -722,6 +726,10 @@
  "…조용해졌다.": {
   "en": "…It's quiet again.",
   "ja": "…静かになった。"
+ },
+ "…좀 탔네요. 그냥 먹을게요.": {
+  "en": "…It's a bit burnt. I'll eat it anyway.",
+  "ja": "…ちょっと焦げてますね。まあ食べます。"
  },
  "…죄송합니다.": {
   "en": "…I'm sorry.",
@@ -822,6 +830,10 @@
  "계란 보관함에서 계란을 넣으세요.": {
   "en": "Add an egg from the egg tray.",
   "ja": "卵ケースから卵を入れてください。"
+ },
+ "계란 터졌네요. 뭐, 괜찮아요.": {
+  "en": "The yolk broke. Eh, it's fine.",
+  "ja": "卵が割れてますね。まあ、いいです。"
  },
  "계란라면": {
   "en": "Egg ramyeon",
@@ -943,6 +955,10 @@
   "en": "Why didn't you drain the water?",
   "ja": "なんでお湯を捨てなかったんですか？"
  },
+ "국물이 좀 싱겁네요. 괜찮아요.": {
+  "en": "The broth is a bit thin. It's fine.",
+  "ja": "スープがちょっと薄いですね。大丈夫です。"
+ },
  "국자": {
   "en": "Ladle",
   "ja": "おたま"
@@ -1007,9 +1023,9 @@
   "en": "By the way… did you touch the shelf in the storage room? If not, never mind.",
   "ja": "ところで…倉庫の棚、触ったか？ならいいんだ。"
  },
- "근무          22:00 – 06:00\nPC 이용료     {0}원\n음식 판매     {1}원\n배달 완료     {2}건   (잘못 배달 {3}건)\n요청 처리     {4}건\n늦은 응대     {5}건\n남은 업무     {6}건": {
-  "en": "Shift            22:00 – 06:00\nPC fees          ₩{0}\nFood sales       ₩{1}\nDelivered        {2}   ({3} wrong)\nRequests done    {4}\nLate responses   {5}\nTasks left       {6}",
-  "ja": "勤務          22:00 – 06:00\nPC利用料      {0}ウォン\nフード売上    {1}ウォン\n配達完了      {2}件   （誤配達{3}件）\n要望対応      {4}件\n遅れた対応    {5}件\n残りの業務    {6}件"
+ "근무          22:00 – 06:00\nPC 이용료     {0}원\n음식 판매     {1}원\n배달 완료     {2}건   (잘못 배달 {3}건 · 아쉬운 음식 {4}건)\n요청 처리     {5}건\n늦은 응대     {6}건\n남은 업무     {7}건": {
+  "en": "Shift            22:00 – 06:00\nPC fees          ₩{0}\nFood sales       ₩{1}\nDelivered        {2}   ({3} wrong · {4} so-so)\nRequests done    {5}\nLate responses   {6}\nTasks left       {7}",
+  "ja": "勤務          22:00 – 06:00\nPC利用料      {0}ウォン\nフード売上    {1}ウォン\n配達完了      {2}件   （誤配達{3}件 · いまいち{4}件）\n要望対応      {5}件\n遅れた対応    {6}件\n残り業務      {7}件"
  },
  "근무 수칙": {
   "en": "Work rules",
@@ -1535,6 +1551,14 @@
   "en": "Wait until the noodles are cooked.",
   "ja": "麺がゆで上がるまで待ってください。"
  },
+ "면이 좀 덜 익었는데… 그냥 먹을게요.": {
+  "en": "The noodles are a little underdone… I'll eat them anyway.",
+  "ja": "麺がちょっと固いけど…まあ食べます。"
+ },
+ "면이 좀 불었네요. 뭐, 괜찮아요.": {
+  "en": "The noodles are a bit soggy. Eh, it's fine.",
+  "ja": "麺がちょっとのびてますね。まあ、いいです。"
+ },
  "모르는 거 있으면 업무수첩 봐.": {
   "en": "If you don't know something, check the work notebook.",
   "ja": "わからないことがあったら業務手帳を見ろ。"
@@ -1574,6 +1598,10 @@
  "물 버리기": {
   "en": "Drain water",
   "ja": "水を捨てる"
+ },
+ "뭐가 좀 빠진 것 같은데… 그냥 먹을게요.": {
+  "en": "Something seems missing… I'll eat it anyway.",
+  "ja": "何か足りない気がするけど…まあ食べます。"
  },
  "미처리 주문 127건": {
   "en": "127 unprocessed orders",
@@ -2734,6 +2762,10 @@
  "조준 범위 안에 상호작용 대상 없음": {
   "en": "Nothing to interact with in aim range",
   "ja": "照準範囲内にインタラクト対象がありません"
+ },
+ "좀 덜 익은 것 같은데, 괜찮아요.": {
+  "en": "Seems a little undercooked, but it's fine.",
+  "ja": "ちょっと生っぽいけど、大丈夫です。"
  },
  "종료": {
   "en": "End",
