@@ -4,66 +4,66 @@
     "1": {
       "all_events": true,
       "ending": false,
-      "events": "21/21",
-      "game_minutes_equiv": 17,
-      "max_nodes": 3053,
-      "orders_late": 4,
+      "events": "7/7",
+      "game_minutes_equiv": 6.2,
+      "max_nodes": 2985,
+      "orders_late": 2,
       "orders_open": 5,
-      "real_ms": 9958,
+      "real_ms": 2687,
       "stars": 1,
-      "static_mem_mb": 429.2,
-      "steps_simulated": 100
+      "static_mem_mb": 429,
+      "steps_simulated": 33
     },
     "2": {
       "all_events": true,
       "ending": false,
       "events": "20/20",
       "game_minutes_equiv": 15.9,
-      "max_nodes": 3057,
+      "max_nodes": 3073,
       "orders_late": 6,
       "orders_open": 6,
-      "real_ms": 10602,
+      "real_ms": 8608,
       "stars": 1,
-      "static_mem_mb": 426.6,
-      "steps_simulated": 109
+      "static_mem_mb": 426.8,
+      "steps_simulated": 114
     },
     "3": {
       "all_events": true,
       "ending": false,
       "events": "15/15",
-      "game_minutes_equiv": 7,
-      "max_nodes": 3034,
+      "game_minutes_equiv": 6.9,
+      "max_nodes": 3038,
       "orders_late": 3,
-      "orders_open": 4,
-      "real_ms": 4333,
+      "orders_open": 5,
+      "real_ms": 3524,
       "stars": 2,
-      "static_mem_mb": 441,
-      "steps_simulated": 74
+      "static_mem_mb": 441.2,
+      "steps_simulated": 67
     },
     "4": {
       "all_events": true,
       "ending": false,
       "events": "10/10",
       "game_minutes_equiv": 5.9,
-      "max_nodes": 3253,
+      "max_nodes": 3276,
       "orders_late": 2,
       "orders_open": 3,
-      "real_ms": 3165,
+      "real_ms": 2511,
       "stars": 3,
-      "static_mem_mb": 461.4,
-      "steps_simulated": 58
+      "static_mem_mb": 461.7,
+      "steps_simulated": 55
     },
     "5": {
       "all_events": true,
       "ending": true,
       "events": "9/9",
       "game_minutes_equiv": 4.2,
-      "max_nodes": 2941,
+      "max_nodes": 2943,
       "orders_late": 1,
       "orders_open": 2,
-      "real_ms": 3562,
-      "static_mem_mb": 400.2,
-      "steps_simulated": 38
+      "real_ms": 2562,
+      "static_mem_mb": 400.4,
+      "steps_simulated": 35
     }
   },
   "ending": "stay",
@@ -76,5 +76,5 @@
   "errors": [],
   "ok": true,
   "save_cleared": true,
-  "wall_seconds": 42.669
+  "wall_seconds": 29.105
 }

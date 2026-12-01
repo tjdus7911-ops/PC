@@ -33,7 +33,7 @@ const PICKABLES := [
 	["jjapa_sauce_", "jjapa_sauce", "짜장소스", "sauce_shelf", "plastic_bag"],
 	["buldak_sauce_", "buldak_sauce", "불꽃소스", "sauce_shelf", "plastic_bag"],
 	["tteok_sauce_", "tteok_sauce", "떡볶이소스", "sauce_shelf", "plastic_bag"],
-	["ketchup_", "ketchup", "케첩", "", "pickup"],
+	["ketchup_", "ketchup", "케첩", "ketchup", "pickup"],
 	["ingr_cheese", "cheese", "슬라이스 치즈", "", "plastic_bag"],
 	["ingr_fries_frozen", "fries_frozen", "냉동 감자튀김", "", "plastic_bag"],
 	["ingr_nugget_frozen", "nugget_frozen", "냉동 치킨너겟", "", "plastic_bag"],

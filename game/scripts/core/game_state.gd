@@ -11,6 +11,7 @@ var day := 1
 var history: Array = []
 var flags: Dictionary = {}
 var skip_title := false          ## next scene load goes straight to the day card
+var simple := true               ## v0.12 간단 버전 (DAY 1: 단골 2명·수칙 3개·짧은 밤). Older tests turn it off
 
 
 func reset() -> void:
@@ -26,6 +27,27 @@ func set_flag(k: String, v: Variant = true) -> void:
 
 func flag(k: String, default: Variant = false) -> Variant:
 	return flags.get(k, default)
+
+
+## v0.12 근무 수칙 (on the counter wall). Breaking one is a choice the night remembers;
+## the count decides the ending later (철문: 3번 이상 → A).
+const RULES := [
+	"27번 자리에 손님을 받지 말 것",
+	"새벽 3시 주문은 무시할 것",
+	"창고 선반은 건드리지 말 것",
+]
+
+
+func break_rule(idx: int) -> void:
+	var k := "rule%d_broken_day%d" % [idx + 1, day]
+	if flag(k):
+		return                     # once per rule per night
+	set_flag(k)
+	set_flag("rules_broken", int(flag("rules_broken", 0)) + 1)
+
+
+func rules_broken() -> int:
+	return int(flag("rules_broken", 0))
 
 
 func clues_found() -> int:

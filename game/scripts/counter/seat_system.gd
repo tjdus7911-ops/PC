@@ -26,6 +26,11 @@ const DAY1_START := {
 	19: ["치킨은사랑", 400, 3, true, "cust_heavy"], 23: ["광부123", 460, 1, true, "cust_jacket"],
 	33: ["ㅇㅇ", 360, 4, false, "cust_mask_f"],
 }
+## v0.12 간단 버전 DAY 1: 단골 광부123(12번)·윤서(26번, 27번 옆자리) + 일반 손님 2명.
+const DAY1_SIMPLE := {
+	8: ["롤하는직장인", 380, 4, true, "cust_office"], 12: ["광부123", 480, 1, true, "cust_jacket"],
+	16: ["치킨은사랑", 420, 3, true, "cust_heavy"], 26: ["윤서", 480, 2, true, "cust_hoodie_f"],
+}
 
 var level: Node
 var seats: Dictionary = {}              ## num → Dictionary (see _blank)
@@ -69,7 +74,7 @@ const DAY_STARTS := {
 
 func start_day(day: int) -> void:
 	clock = float(SHIFT_START)
-	var table: Dictionary = DAY1_START if day == 1 else DAY_STARTS.get(day, {})
+	var table: Dictionary = (DAY1_SIMPLE if GameState.simple else DAY1_START) if day == 1 else DAY_STARTS.get(day, {})
 	for num in table:
 		var c: Array = table[num]
 		login(num, c[0], float(c[1]), int(c[2]), c[3], true, c[4])

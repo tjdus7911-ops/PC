@@ -32,6 +32,12 @@ const EVENTS := [
 	[330, "logout", 33], [360, "request", "headset", 23],
 	[390, "order", 8, "soda", []], [440, "logout", 12], [480, "close"],
 ]
+## v0.12 간단 버전: 손님 몇 명, 이상한 손님(27번 주문) 하나, 자리 치우기 하나.
+const EVENTS_SIMPLE := [
+	[6, "order", 16, "hotdog", []], [60, "logout", 8],
+	[180, "order", 26, "soda", []], [300, "ghost27"],
+	[360, "order", 12, "soda", []], [440, "logout", 16], [480, "close"],
+]
 var events: Array = EVENTS          ## nights 2~5 replace this table
 var day := 1
 const IDLE_SPEEDUP := 3.0
@@ -76,6 +82,7 @@ func _gated(ev: Array) -> bool:
 		return open_jobs() >= max_open() + 1     # leaving is not a job yet; the mess it leaves is
 	return open_jobs() >= max_open() or _job_gap < min_gap()
 const GHOST_LIFETIME := 90.0
+const GHOST_LIFETIME_SIMPLE := 240.0
 var phase := "title"                 ## title | commute | tutorial | work | closing | done
 var fired: Array = []                ## event indices already run
 var log_lines: Array = []            ## what happened, in order (tests / debugging)
@@ -87,10 +94,10 @@ var _brief_running := false
 var _brief_auto := false             ## walked up to him once: started without pressing E
 const BRIEF_AUTO_RADIUS := 2.3
 const BRIEFING := [
-	["오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.", "네. 알겠습니다."],
-	["주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.", "네."],
-	["벽에 붙은 야간 근무 수칙도 꼭 지키고. 화장실은 두 시간마다 한 번씩 보고.", "네."],
-	["아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.", "…네."],
+	["오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 만들어 주고, 손님 나가면 자리 치워 주면 돼.", "네. 알겠습니다."],
+	["주문은 카운터 관리 프로그램으로 들어와. 라면은 조리기에 넣으면 알아서 끓으니까 쉬워.", "네."],
+	["대신 수칙 세 개는 꼭 지켜. 업무수첩 첫 장에 적어 놨어.", "네."],
+	["…특히 27번. 거긴 고장이야. 새벽 3시에 주문이 떠도 그냥 둬.", "…네."],
 ]
 var _knocked := false
 var _stalls_checked: Dictionary = {}
@@ -132,6 +139,8 @@ static func task_mouse_request(seat := 8) -> GuideTask:
 
 
 func start() -> void:
+	if GameState.simple and day == 1 and events == EVENTS:
+		events = EVENTS_SIMPLE
 	seats.running = false
 	hud.set_clock("")
 	if not skip_title:
@@ -145,7 +154,15 @@ func start() -> void:
 		npcs.boss.talk_spot.verb = "말 걸기 (인수인계)"
 		npcs.talk_hooks.append(_story_talk)
 	GuideManager.set_tutorial(true)
-	GuideManager.add_task(task_commute(), true)
+	var commute := task_commute()
+	if GameState.simple:                 # the cooking manual is not needed any more: the guide cooks with you
+		commute.steps = commute.steps.filter(func(s): return s.get("id", "") != "manual")
+	GuideManager.add_task(commute, true)
+	if orders and not orders.delivery_result.is_connected(_on_delivered):
+		orders.delivery_result.connect(_on_delivered)
+	var nb: Pickable = level.get_pickable("work_notebook") if level and level.has_method("get_pickable") else null
+	if nb and not nb.picked.is_connected(_on_notebook):
+		nb.picked.connect(_on_notebook)
 	GuideManager.objective_changed.connect(_on_objective)
 	GuideManager.task_finished.connect(_on_finished)
 	hud.program.day_closed.connect(_on_day_closed)
@@ -242,6 +259,42 @@ func _on_finished(task: GuideTask) -> void:
 		_note("toilet_checked")
 
 
+## 업무수첩 첫 장: 근무 수칙 세 개 (picked up on the commute).
+func _on_notebook(_p) -> void:
+	if not GameState.simple or _rules_shown:
+		return
+	_rules_shown = true
+	var body := ""
+	for i in GameState.RULES.size():
+		body += "%d. %s\n\n" % [i + 1, GameState.RULES[i]]
+	body += "그 외엔 편하게 해도 돼.  — 사장"
+	await get_tree().process_frame
+	hud.doc.show_doc("근무 수칙", body)
+
+
+var _rules_shown := false
+var _talked_first: Dictionary = {}
+
+
+## A regular's first delivery of the night: they say one more thing (the story, a line at a time).
+## Food left at 27 for the 03:00 order breaks rule 2.
+func _on_delivered(seat: int, ok: bool, _line: String) -> void:
+	if not ok or not GameState.simple or npcs == null or _talked_first.has(seat):
+		return
+	var n: NPC = npcs.npc_at(seat)
+	if n == null:
+		return
+	var lines: Array = Story.TALK.get(day, {}).get(n.char_id, [])
+	if lines.is_empty():
+		return
+	_talked_first[seat] = true
+	await get_tree().create_timer(2.6).timeout
+	if is_instance_valid(n):
+		n.say(lines[0] if n.char_id != "cust_hoodie_f" else "…고마워요.", 4.5)
+		if n.char_id == "cust_hoodie_f":
+			n.face(npcs.seat_point(27) - n.global_position)
+
+
 func _on_first_order_done(_t) -> void:
 	GuideManager.set_tutorial(false)   # after the first order: pointers only when needed
 	phase = "work"
@@ -282,10 +335,21 @@ func _process(delta: float) -> void:
 				_job_gap = 0.0
 				_last_job = events[i]
 			_run(events[i])
+		if not ghost.is_empty() and ghost.get("status", "") == "delivered_nobody" and not ghost.get("rule_noted", false):
+			ghost["rule_noted"] = true       # food left at 27 for the 03:00 order: 수칙 2 broken
+			GameState.break_rule(1)
+			_note("rule2_broken")
 		if not ghost.is_empty() and ghost["status"] == "pending":
 			_ghost_t += delta
 			var near := npcs and npcs.player and npcs.player.global_position.distance_to(npcs.seat_point(27)) < 2.2
-			if _ghost_t > GHOST_LIFETIME or near:
+			if GameState.simple:
+				# v0.12: bringing food to 27 is a choice (수칙 2) — the order waits for you
+				var carrying: bool = npcs != null and npcs.player and npcs.player.held != null and Vessel.of(npcs.player.held) != null \
+					and not Vessel.of(npcs.player.held).is_empty()
+				near = near and not carrying
+				if _ghost_t > GHOST_LIFETIME_SIMPLE or near:
+					_vanish_ghost()
+			elif _ghost_t > GHOST_LIFETIME or near:
 				_vanish_ghost()
 
 
@@ -423,8 +487,13 @@ func day_stats() -> Dictionary:
 	else:
 		msg = "사장님 문자: …손님들 불만이 많더라. 내일 얘기 좀 하자."
 	if ghost.get("status", "") == "delivered_nobody":
-		msg += "\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아."
+		if GameState.simple:
+			msg += "\n사장님 문자: 27번에 라면 그릇은 뭐야? 수칙 읽었지? 3시 주문은 그냥 두라니까."
+		else:
+			msg += "\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아."
 		GameState.set_flag("fed_27_day%d" % day)
+	elif GameState.simple and day == 1:
+		msg += "\n사장님 문자: 수칙도 잘 지켰고. 그렇게만 하면 돼."
 	return {"stars": stars, "text": text, "message": msg, "late": late, "open": open_orders + open_req}
 
 

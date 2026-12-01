@@ -59,6 +59,8 @@ const CALLS := {
 
 ## what the regulars say, changing over the week (falls back to Roster.PEOPLE talk)
 const TALK := {
+	1: {"cust_jacket": ["오, 새 알바네요? 전에 있던 알바는 왜 그만뒀대요?", "여기 사장님은 원래 밤엔 안 나와요. 몸이 안 좋대나.", "…27번은 왜 맨날 꺼져 있지."],
+		"cust_hoodie_f": ["…", "(27번 쪽을 힐끗 본다)", "…새로 오셨어요? 수칙은… 읽어 보셨어요?"]},
 	2: {"cust_jacket": ["전에 있던 알바분 수첩, 창고에 두고 갔다던데요.", "…네."],
 		"cust_mask_f": ["어제 화장실에서 누가 문 두드리지 않았어요?", "괜찮아요."]},
 	3: {"cust_jacket": ["여기 옛날에 불났던 거 알아요? 서류 같은 거 창고에 있을걸요.", "(화면만 본다)"],

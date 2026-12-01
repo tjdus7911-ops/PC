@@ -357,6 +357,15 @@ func toggle_notebook() -> void:
 func _fill_notebook() -> void:
 	for c in _notebook_list.get_children():
 		c.queue_free()
+	if GameState.simple:                 # 첫 장: 근무 수칙
+		var r := Label.new()
+		var txt := "근무 수칙\n"
+		for i in GameState.RULES.size():
+			txt += "  %d. %s\n" % [i + 1, Loc.t(GameState.RULES[i])]
+		r.text = txt.replace("근무 수칙", Loc.t("근무 수칙"))
+		r.add_theme_color_override("font_color", Color(0.45, 0.1, 0.08))
+		r.add_theme_font_size_override("font_size", 16)
+		_notebook_list.add_child(r)
 	for t in GuideManager.tasks:
 		var b := Button.new()
 		var mark := "▶ " if t.id == GuideManager.selected_id else "   "

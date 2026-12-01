@@ -390,6 +390,16 @@ def posters():
         img.save(os.path.join(SIGN, f"poster_{k+1:02d}.png"))
 
 
+def work_rules_sign():
+    """v0.12 근무 수칙 세 개 (GameState.RULES와 같은 문장)."""
+    simple_sign("work_rules", 512, 720, (250, 249, 244), [
+        ("", 10, False), ("야간 근무 수칙", 40, True),
+        ("1. 27번 자리에", 27, True), ("손님을 받지 말 것", 27, True),
+        ("2. 새벽 3시 주문은", 27, True), ("무시할 것", 27, True),
+        ("3. 창고 선반은", 27, True), ("건드리지 말 것", 27, True),
+        ("그 외엔 편하게 해도 돼.", 22, False), ("- 사장 -", 22, False), ("", 10, False)], (30, 30, 30), (70, 70, 70), 0.55)
+
+
 def simple_sign(name, w, h, bg, lines, fg=(20, 20, 20), border=None, age=0.3):
     img, dr = _card(w, h, bg)
     if border:
@@ -422,10 +432,7 @@ def signs():
     simple_sign("pc_lightbox", 512, 512, (235, 240, 245), [("PC", 260, True), ("세븐", 60, True)], (30, 80, 160), None, 0.25)
     simple_sign("handwashing", 384, 192, (245, 245, 240), [("물을 아껴 씁시다", 40, True), ("사용 후 꼭 잠가주세요", 28, False)], (30, 90, 140), None, 0.5)
     simple_sign("cleaning_log", 384, 512, (250, 250, 245), [("화장실 점검표", 40, True), ("22:00  ✓", 34, False), ("00:00  ✓", 34, False), ("02:00", 34, False), ("04:00", 34, False)], (30, 30, 30), (90, 90, 90), 0.6)
-    simple_sign("work_rules", 512, 720, (250, 249, 244), [
-        ("야간 근무 수칙", 44, True), ("", 8, False), ("1. 주문은 즉시 접수할 것", 28, False), ("2. 퇴장 좌석은 바로 청소", 28, False),
-        ("3. 화장실 2시간마다 점검", 28, False), ("4. 오전 6시 매출 정산", 28, False), ("5. 27번 좌석 사용 금지", 28, True),
-        ("", 8, False), ("- 사장 -", 26, False)], (30, 30, 30), (70, 70, 70), 0.55)
+    work_rules_sign()
     menu_board()
     cooking_manual()
     manuals()

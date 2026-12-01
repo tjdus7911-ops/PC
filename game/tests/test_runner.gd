@@ -29,6 +29,8 @@ func _ready() -> void:
 	GameState.save_path = "user://test_save.json"        # never touch the player's real save
 	GameState.endings_path = "user://test_endings.json"
 	GameState.delete_save()
+	RecipeBook.QUICK = false             # the older tests walk the full pot/sink/tray chains; v0.12 tests switch it on
+	GameState.simple = false             # …and the v0.11 DAY 1 cast / night table
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
@@ -57,6 +59,12 @@ func _ready() -> void:
 		var f10 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f10.size()])
 		get_tree().quit(1 if f10.size() > 0 else 0)
+		return
+	if "--only-simple" in OS.get_cmdline_user_args():
+		await _test_day1_simple()
+		var f11 := results.filter(func(r): return not r[1])
+		print("\n==== %d checks, %d failed ====" % [results.size(), f11.size()])
+		get_tree().quit(1 if f11.size() > 0 else 0)
 		return
 	if "--only-play" in OS.get_cmdline_user_args():
 		await _test_day1_play()
@@ -137,7 +145,8 @@ func _ready() -> void:
 	await _test_kimchi_rice_aim()
 	await _test_source_menu()
 	await _test_pacing()
-	await _test_day1_play()             # last: builds a fresh world with the real DAY 1 quest
+	await _test_day1_play()             # builds a fresh world with the real DAY 1 quest
+	await _test_day1_simple()           # last: v0.12 간단 버전 DAY 1
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -2994,3 +3003,160 @@ func _test_pacing() -> void:
 	OMx.orders.clear()
 	GM.clear()
 	await _frames(2)
+
+
+# ------------------------------------------------------------------ v0.12 간단 버전 DAY 1, played
+func _new_world(simple: bool) -> Node:
+	GM.clear()
+	if is_instance_valid(main):
+		main.queue_free()
+	await _frames(3)
+	GameState.reset()
+	GameState.day = 1
+	GameState.simple = simple
+	RecipeBook.QUICK = simple
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	player = main.player
+	level = main.level
+	player.hud = main.hud
+	CK = level.cooking
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	var q: Node = preload("res://scripts/quests/day1_intro.gd").new()
+	q.hud = main.hud; q.orders = main.orders; q.requests = main.requests; q.seats = main.seats; q.npcs = main.npcs; q.level = level
+	q.test_mode = true
+	main.add_child(q)
+	return q
+
+
+## Pick from a fridge-like source by its option index (the choice list).
+func _take_source(gid: String, idx: int) -> bool:
+	var ok := await _aim_use(_st(gid))
+	await _frames(2)
+	if main.hud.is_dialogue_open():
+		await _click_choice(idx)
+	return ok and player.held != null
+
+
+## Cook a quick 계란라면 by aiming + E only (pack → cooker → egg → wait → bowl → pour).
+func _quick_ramen(task: GuideTask) -> Pickable:
+	var cooker := _st("ramen_cooker")
+	var ok := await _aim_use(_fresh_of("ramen_pack"), "pick_up")
+	ok = ok and await _aim_use(cooker)
+	await _frames(3)
+	var pot: Vessel = CK._vessel_on(cooker)
+	ok = ok and pot != null and pot.water and pot.has("noodle_ramen") and cooker.powered
+	ok = ok and await _take_source("egg_tray", 0)
+	ok = ok and await _aim_use(cooker)                  # egg into the cooker's pot
+	ok = ok and pot.has("egg")
+	if task:
+		await _wait_until(func(): return task.current().get("id", "") == "bowl", 45.0)
+	else:
+		await _wait_until(func(): return FoodDB.state_of("noodle_ramen", pot.contents[0]["cook"]) == "ok", 45.0)
+	ok = ok and await _aim_use(_fresh_of("ramen_bowl"), "pick_up")
+	var bowl: Pickable = player.held
+	ok = ok and bowl != null and await _aim_use(cooker)   # pour from the cooker
+	aim_log.append("quick ramen ok %s pot %s dish %s" % [ok, str(pot.content_ids() if pot else []), str(Vessel.of(bowl).dish if bowl else {})])
+	return bowl if ok and Vessel.of(bowl).dish.get("menu", "") == "egg_ramen" else null
+
+
+func _test_day1_simple() -> void:
+	aim_log.clear()
+	var q: Node = await _new_world(true)
+	var hud: HUD = main.hud
+	var SSx: SeatSystem = main.seats
+	check("simple: DAY 1 cast — 광부123 at 12, 윤서 at 26 (27번 옆), two others", SSx.seats[12]["nick"] == "광부123" and SSx.seats[26]["nick"] == "윤서"
+		and SSx.seats[8]["status"] == "in_use" and SSx.seats[16]["status"] == "in_use" and SSx.seats[5]["status"] == "empty")
+	q.skip_title = true
+	q.start()
+	await _frames(3)
+	var t: GuideTask = GM.get_task("commute")
+	check("simple: commute without the cooking-manual step; events = the short night", not t.steps.any(func(s): return s["id"] == "manual")
+		and q.events == q.EVENTS_SIMPLE, str(t.steps.map(func(s): return s["id"])))
+	t.complete_step("stairs"); t.complete_step("enter")
+	await _face_npc(main.npcs.boss, 2.0, Vector3(-1, 0, 0))
+	await _frames(4)
+	var lines_ok: bool = hud.is_dialogue_open() and _dlg_text().contains(Loc.t("어려운 건 없어").substr(0, 4))
+	while hud.is_dialogue_open():
+		await _click_choice(0)
+		await _frames(2)
+	check("simple: hand-over mentions the cooker and the three rules", lines_ok and q.briefing_done and String(q.BRIEFING[2][0]).contains("수칙 세 개"))
+	var nb: Pickable = level.get_pickable("work_notebook")
+	await _aim_use(nb, "pick_up")
+	await _frames(4)
+	var doc_txt: String = hud.doc._body.text
+	check("simple: picking the notebook opens its first page — 근무 수칙 3개", hud.doc.visible and doc_txt.contains("27") and doc_txt.contains("3"), doc_txt.substr(0, 60))
+	hud.doc.close()
+	await _frames(2)
+	_empty_hands()
+	t.complete_step("seats")
+	await _frames(3)
+	var first: Array = main.orders.orders.filter(func(o): return o["seat"] == 12)
+	var task: GuideTask = first[0]["task"] if first.size() > 0 else null
+	var ids: Array = task.steps.map(func(s): return s["id"]) if task else []
+	check("simple: first order 12번 계란라면 — quick steps (봉지·조리기·계란·기다림·그릇·담기·배달), no tray, no return", ids == ["accept", "pack", "cooker", "egg", "wait", "bowl", "serve", "deliver"], str(ids))
+	if task == null:
+		return
+	main.orders.accept(first[0]["id"])
+	await _frames(2)
+	var bowl := await _quick_ramen(task)
+	check("simple: 계란라면 by aiming + E: 봉지 → 조리기 (물·불 자동) → 계란 → 익음 → 그릇 → 담기", bowl != null and task.current().get("id", "") == "deliver",
+		str(aim_log.slice(-2)) + " step " + str(task.current().get("id", "")))
+	var dp: DeliveryPoint = CK.deliveries[12]
+	var focus_ok := await _aim_use(dp)
+	await _frames(3)
+	check("simple: carry the bowl to 12번 and E on the desk — served (no tray)", focus_ok and bowl != null and bowl.has_meta("served") and player.held == null
+		and main.orders.open_for_seat(12).is_empty(), str(aim_log.slice(-1)) + " " + main.orders.last_line)
+	await _secs(3.2)
+	var n12: NPC = main.npcs.npc_at(12)
+	check("simple: 광부123 says his story line after his ramen", n12 != null and n12.bubble.text == Loc.t(Story.TALK[1]["cust_jacket"][0]),
+		n12.bubble.text if n12 else "no npc")
+	await _frames(5)
+	check("simple: first order done → work phase", q.phase == "work")
+	# ---- 핫도그 and 콜라, quick steps, served by hand
+	var oh: Dictionary = main.orders.create(16, "hotdog", [], "")
+	main.orders.accept(oh["id"])
+	GM.select_task(oh["task"].id)
+	var hok := await _take_source("freezer", 2)
+	hok = hok and player.held.kind == "hotdog_frozen" and await _aim_use(_st("microwave"))
+	await _wait_until(func(): return oh["task"].current().get("id", "") == "plate", 20.0)
+	hok = hok and await _aim_use(_st("microwave"))          # take it out
+	hok = hok and player.held != null and await _aim_use(_fresh_of("plate"))
+	var plate: Pickable = last_used as Pickable
+	hok = hok and await _aim_use(level.get_pickable("ketchup_01"), "pick_up") and await _aim_use(plate)
+	_drop_held(b(15.3, 1.3, 0.86))
+	hok = hok and await _aim_use(plate, "pick_up") and await _aim_use(CK.deliveries[16])
+	check("simple: 핫도그 — 냉동고 → 전자레인지 → 접시 → 케첩 (guide on the 케첩 itself) → 16번 by hand", hok and main.orders.open_for_seat(16).is_empty()
+		and oh["task"].steps.any(func(st): return st["id"] == "ketchup" and st["target"] == "ketchup"), str(aim_log.slice(-3)) + " " + main.orders.last_line)
+	var oc: Dictionary = main.orders.create(26, "soda", [], "")
+	main.orders.accept(oc["id"])
+	var cok := await _take_source("drink_fridge", 0)
+	cok = cok and await _aim_use(CK.deliveries[26])
+	await _secs(3.2)
+	var n26: NPC = main.npcs.npc_at(26)
+	check("simple: 콜라 → 26번 윤서 by hand; she thanks you and looks toward 27", cok and main.orders.open_for_seat(26).is_empty() and n26 and n26.bubble.text == Loc.t("…고마워요."),
+		str(aim_log.slice(-2)) + " " + (n26.bubble.text if n26 else "-"))
+	# ---- 03:00 the 27 order: cook a ramen and leave it at 27 → 수칙 2 broken
+	GM.clear()
+	main.orders.orders.clear()
+	for i in q.events.size():
+		if q.events[i][0] < 300:
+			q.fired.append(i)
+	SSx.clock = float(SeatSystem.SHIFT_START) + 300.5
+	await _frames(10)
+	check("simple: 03:00 — 27번 order alert (not in the guide)", not q.ghost.is_empty() and q.ghost.get("status", "") == "pending")
+	q.pacing = false
+	SSx.running = false
+	var b27 := await _quick_ramen(null)
+	await _route("simple: kitchen → seat 27 with the bowl", [b(14.2, 1.0, 0), b(12.9, 0.85, 0), b(11.8, 0.85, 0), b(7.0, 1.5, 0), b(5.5, 2.2, 0), b(5.5, 3.8, 0), b(8.4, 3.8, 0), b(8.4, 6.0, 0), b(11.0, 6.0, 0)])
+	await _frames(5)
+	var still: bool = q.ghost.get("status", "") == "pending"
+	var put27 := await _aim_use(CK.deliveries[27])
+	await _frames(5)
+	check("simple: carrying food the 27 order waits; left on 27's desk → 수칙 2 broken (1), the boss's text knows", b27 != null and still and put27
+		and q.ghost.get("status", "") == "delivered_nobody" and GameState.rules_broken() == 1 and String(q.day_stats()["message"]).contains("수칙"),
+		"%s %s %s %s broken %d" % [b27 != null, still, put27, q.ghost.get("status", ""), GameState.rules_broken()])
+	q.queue_free()
+	GM.clear()

@@ -3,9 +3,17 @@
   "en": "\nFree",
   "ja": "\n空席"
  },
+ "\n사장님 문자: 27번에 라면 그릇은 뭐야? 수칙 읽었지? 3시 주문은 그냥 두라니까.": {
+  "en": "\nText from boss: What's that ramyeon bowl at seat 27? You read the rules, right? I said leave the 3 a.m. order alone.",
+  "ja": "\n店長からのメッセージ：27番のラーメンの器は何だ？規則は読んだよな？3時の注文は放っておけと言っただろ。"
+ },
  "\n사장님 문자: 근데 27번 자리에 라면 그릇은 뭐야? 거기 아무도 안 앉잖아.": {
   "en": "\nText from boss: By the way, what's that ramyeon bowl on seat 27? Nobody sits there.",
   "ja": "\n店長からのメッセージ：ところで27番の席のラーメンの器は何だ？あそこは誰も座らないだろ。"
+ },
+ "\n사장님 문자: 수칙도 잘 지켰고. 그렇게만 하면 돼.": {
+  "en": "\nText from boss: You kept the rules too. Just keep it that way.",
+  "ja": "\n店長からのメッセージ：規則もちゃんと守ったな。その調子でいい。"
  },
  "\n점검중": {
   "en": "\nMaintenance",
@@ -46,6 +54,10 @@
  " 자리는요?": {
   "en": " — what about the seat?",
   "ja": " の席は？"
+ },
+ "(27번 쪽을 힐끗 본다)": {
+  "en": "(glances toward seat 27)",
+  "ja": "（27番の方をちらりと見る）"
  },
  "(계속)": {
   "en": "(continued)",
@@ -294,6 +306,10 @@
  "26번 좌석": {
   "en": "Seat 26",
   "ja": "26番席"
+ },
+ "27번 자리에 손님을 받지 말 것": {
+  "en": "Do not seat anyone at seat 27",
+  "ja": "27番席に客を案内しないこと"
  },
  "27번 좌석": {
   "en": "Seat 27",
@@ -567,6 +583,14 @@
   "en": "{0} s elapsed",
   "ja": "{0}秒経過"
  },
+ "…27번은 왜 맨날 꺼져 있지.": {
+  "en": "…Why is 27 always switched off?",
+  "ja": "…27番はなんでいつも電源が落ちてるんだろう。"
+ },
+ "…고마워요.": {
+  "en": "…Thanks.",
+  "ja": "…ありがとうございます。"
+ },
  "…네.": {
   "en": "…Okay.",
   "ja": "…はい。"
@@ -574,6 +598,10 @@
  "…다른 데는 보지 말고. 복도 끝 쪽은 가지 마.": {
   "en": "…Don't go poking around. And stay away from the end of the corridor.",
   "ja": "…ほかのところは見るなよ。廊下の奥には行くな。"
+ },
+ "…새로 오셨어요? 수칙은… 읽어 보셨어요?": {
+  "en": "…Are you new? Have you… read the rules?",
+  "ja": "…新しい方ですか？規則は…読みました？"
  },
  "…아니요.": {
   "en": "…No.",
@@ -590,6 +618,10 @@
  "…여보세요?": {
   "en": "…Hello?",
   "ja": "…もしもし？"
+ },
+ "…특히 27번. 거긴 고장이야. 새벽 3시에 주문이 떠도 그냥 둬.": {
+  "en": "…Especially 27. It's broken. If an order pops up at 3 a.m., just leave it.",
+  "ja": "…特に27番。あそこは故障中だ。夜中の3時に注文が来ても放っておけ。"
  },
  "▼ 카운터 · 출입구": {
   "en": "▼ Counter · Entrance",
@@ -662,6 +694,10 @@
  "계란 보관함": {
   "en": "Egg tray",
   "ja": "卵ケース"
+ },
+ "계란 보관함에서 계란을 꺼내 조리기 냄비에 넣으세요.": {
+  "en": "Take an egg from the egg tray and put it in the cooker's pot.",
+  "ja": "卵ケースから卵を取って、調理機の鍋に入れてください。"
  },
  "계란 보관함에서 계란을 넣으세요.": {
   "en": "Add an egg from the egg tray.",
@@ -795,6 +831,10 @@
   "en": "Stir with the ladle",
   "ja": "おたまで混ぜる"
  },
+ "그 외엔 편하게 해도 돼.  — 사장": {
+  "en": "Other than that, take it easy.  — The boss",
+  "ja": "それ以外は気楽にやっていい。 — 店長"
+ },
  "그냥 가지 마.": {
   "en": "Don't just leave.",
   "ja": "行かないで。"
@@ -823,6 +863,10 @@
   "en": "Put rice in the bowl.",
   "ja": "器にご飯を盛ってください。"
  },
+ "그릇을 집으세요.": {
+  "en": "Pick up a bowl.",
+  "ja": "器を取ってください。"
+ },
  "근데… 혹시 창고 선반 건드렸어? 아니면 됐고.": {
   "en": "By the way… did you touch the shelf in the storage room? If not, never mind.",
   "ja": "ところで…倉庫の棚、触ったか？ならいいんだ。"
@@ -830,6 +874,14 @@
  "근무          22:00 – 06:00\nPC 이용료     {0}원\n음식 판매     {1}원\n배달 완료     {2}건   (잘못 배달 {3}건)\n요청 처리     {4}건\n늦은 응대     {5}건\n남은 업무     {6}건": {
   "en": "Shift            22:00 – 06:00\nPC fees          ₩{0}\nFood sales       ₩{1}\nDelivered        {2}   ({3} wrong)\nRequests done    {4}\nLate responses   {5}\nTasks left       {6}",
   "ja": "勤務          22:00 – 06:00\nPC利用料      {0}ウォン\nフード売上    {1}ウォン\n配達完了      {2}件   （誤配達{3}件）\n要望対応      {4}件\n遅れた対応    {5}件\n残りの業務    {6}件"
+ },
+ "근무 수칙": {
+  "en": "Work rules",
+  "ja": "勤務規則"
+ },
+ "근무 수칙\n": {
+  "en": "Work rules\n",
+  "ja": "勤務規則\n"
  },
  "근무 시작": {
   "en": "Start shift",
@@ -890,6 +942,10 @@
  "낮음": {
   "en": "Low",
   "ja": "低"
+ },
+ "내려놓기 (배달)": {
+  "en": "Put down (serve)",
+  "ja": "置く（配達）"
  },
  "내일 출근인데… 한 판만 더 하고 갈게요.": {
   "en": "I have work tomorrow… just one more game.",
@@ -1091,6 +1147,10 @@
   "en": "No target",
   "ja": "対象なし"
  },
+ "대신 수칙 세 개는 꼭 지켜. 업무수첩 첫 장에 적어 놨어.": {
+  "en": "But keep the three rules. They're on the first page of the work notebook.",
+  "ja": "その代わり規則を3つだけは必ず守れ。業務手帳の最初のページに書いてある。"
+ },
  "대파": {
   "en": "Green onion",
   "ja": "長ねぎ"
@@ -1183,6 +1243,10 @@
   "en": "Ramyeon cooker",
   "ja": "ラーメン調理器"
  },
+ "라면 조리기에 넣으세요. (물·불은 자동)": {
+  "en": "Put it in the ramyeon cooker. (Water and heat are automatic)",
+  "ja": "ラーメン調理機に入れてください。（水と火は自動）"
+ },
  "라벨: 「CCTV 2016-12-02 (보관)」\n카운터 CCTV 모니터에 연결하면 볼 수 있을 것 같다.\n(하드디스크를 든 채로 CCTV 모니터에 사용하세요)": {
   "en": "Label: \"CCTV 2016-12-02 (archive)\"\nLooks like it could be viewed by connecting it to the counter CCTV monitor.\n(Use it on the CCTV monitor while holding the hard disk)",
   "ja": "ラベル：「CCTV 2016-12-02（保管）」\nカウンターのCCTVモニターにつなげば見られそうだ。\n（ハードディスクを持ったままCCTVモニターに使ってください）"
@@ -1267,6 +1331,10 @@
   "en": "The noodles are all soggy.",
   "ja": "麺が伸びきってるじゃないですか。"
  },
+ "면이 익을 때까지 기다리세요.": {
+  "en": "Wait until the noodles are cooked.",
+  "ja": "麺がゆで上がるまで待ってください。"
+ },
  "모르는 거 있으면 업무수첩 봐.": {
   "en": "If you don't know something, check the work notebook.",
   "ja": "わからないことがあったら業務手帳を見ろ。"
@@ -1339,10 +1407,6 @@
   "en": "Use it while holding something to throw away",
   "ja": "捨てるものを持って使ってください"
  },
- "벽에 붙은 야간 근무 수칙도 꼭 지키고. 화장실은 두 시간마다 한 번씩 보고.": {
-  "en": "And follow the night shift rules on the wall. Check the toilets once every two hours.",
-  "ja": "壁に貼ってある夜勤の規則も必ず守れよ。トイレは2時間に1回見ること。"
- },
  "보통": {
   "en": "Medium",
   "ja": "中"
@@ -1398,6 +1462,10 @@
  "비회원": {
   "en": "Guest",
   "ja": "非会員"
+ },
+ "빈 냄비가 없어요": {
+  "en": "There's no empty pot",
+  "ja": "空の鍋がありません"
  },
  "빈 캔": {
   "en": "Empty can",
@@ -1467,6 +1535,10 @@
   "en": "Start new shift",
   "ja": "新しい勤務を始める"
  },
+ "새벽 3시 주문은 무시할 것": {
+  "en": "Ignore any order at 3 a.m.",
+  "ja": "深夜3時の注文は無視すること"
+ },
  "새벽 손님": {
   "en": "Late-night customer",
   "ja": "深夜の客"
@@ -1482,6 +1554,10 @@
  "선반 뒤": {
   "en": "Behind the shelf",
   "ja": "棚の裏"
+ },
+ "선반에서 라면 봉지를 집으세요.": {
+  "en": "Take a ramyeon pack from the shelf.",
+  "ja": "棚からラーメンの袋を取ってください。"
  },
  "선반에서 라면을 가져오세요.": {
   "en": "Bring ramyeon from the shelf.",
@@ -1663,10 +1739,6 @@
   "en": "Hang on, I'm in a teamfight…",
   "ja": "ちょっと待って、今集団戦中で…"
  },
- "아, 그리고 27번 컴퓨터는 고장이니까 손님 받지 말고.": {
-  "en": "Oh, and computer 27 is broken, so don't seat anyone there.",
-  "ja": "あ、それと27番のパソコンは故障だから客を入れるなよ。"
- },
  "아… 계란 터뜨리지 말라니까요.": {
   "en": "Ugh… I said don't break the egg.",
   "ja": "あー…卵崩さないでって言ったのに。"
@@ -1795,6 +1867,10 @@
   "en": "How late are you open?",
   "ja": "ここ何時までやってます？"
  },
+ "여기 사장님은 원래 밤엔 안 나와요. 몸이 안 좋대나.": {
+  "en": "The boss here never comes in at night. Says he's not well or something.",
+  "ja": "ここの店長は夜は来ないんですよ。体調が悪いとかで。"
+ },
  "여기 새벽엔 조용해서 좋아요.": {
   "en": "I like how quiet it is here at night.",
   "ja": "ここ、深夜は静かでいいですね。"
@@ -1851,6 +1927,10 @@
   "en": "Oh, it works. Thanks.",
   "ja": "お、直った。ありがとうございます。"
  },
+ "오, 새 알바네요? 전에 있던 알바는 왜 그만뒀대요?": {
+  "en": "Oh, you're new here? Why did the last part-timer quit?",
+  "ja": "お、新しいバイトさん？前のバイトの人はなんで辞めたんですか？"
+ },
  "오, 이거지.": {
   "en": "Oh, this is it.",
   "ja": "お、これこれ。"
@@ -1867,9 +1947,9 @@
   "en": "Everyone's quiet tonight.",
   "ja": "今日はみんな静かですね。"
  },
- "오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 음식 만들어주고, 손님 나가면 자리 치워주면 돼.": {
-  "en": "You're the one starting today, right? Nothing hard about it. Make food when orders come in, and clean up seats when customers leave.",
-  "ja": "今日から働く子だよな？難しいことはない。注文が入ったら料理を作って、客が帰ったら席を片付ければいい。"
+ "오늘부터 일하기로 한 친구지? 어려운 건 없어. 주문 들어오면 만들어 주고, 손님 나가면 자리 치워 주면 돼.": {
+  "en": "You're the one starting today? Nothing hard about it. Make what's ordered, and clear the seat when a customer leaves.",
+  "ja": "今日から働く子だな？難しいことはない。注文が来たら作って、客が帰ったら席を片付ければいい。"
  },
  "오늘이 며칠이죠? …12월 2일.": {
   "en": "What's the date today? …December 2.",
@@ -1927,6 +2007,10 @@
   "en": "Landline",
   "ja": "固定電話"
  },
+ "윤서": {
+  "en": "Yunseo",
+  "ja": "ユンソ"
+ },
  "음료 냉장고": {
   "en": "Drinks fridge",
   "ja": "ドリンク冷蔵庫"
@@ -1942,6 +2026,10 @@
  "음식물 쓰레기통": {
   "en": "Food waste bin",
   "ja": "生ゴミ箱"
+ },
+ "음식을 들고 {0}번 책상에 내려놓으세요. (E)": {
+  "en": "Carry the food and put it on desk {0}. (E)",
+  "ja": "料理を持って{0}番の机に置いてください。(E)"
  },
  "이거 그냥 생면인데요?": {
   "en": "These are just raw noodles?",
@@ -2239,6 +2327,22 @@
   "en": "Cooking",
   "ja": "調理中"
  },
+ "조리기 냄비의 라면을 그릇에 담으세요.": {
+  "en": "Put the ramyeon from the cooker's pot into the bowl.",
+  "ja": "調理機の鍋のラーメンを器に盛ってください。"
+ },
+ "조리기에 넣기": {
+  "en": "Put in the cooker",
+  "ja": "調理機に入れる"
+ },
+ "조리기에 이미 라면이 끓고 있어요": {
+  "en": "There's already ramyeon boiling in the cooker",
+  "ja": "調理機ではもうラーメンが煮えています"
+ },
+ "조리대의 케첩을 뿌리세요.": {
+  "en": "Add ketchup from the prep table.",
+  "ja": "調理台のケチャップをかけてください。"
+ },
  "조준 광선 첫 충돌 : {0}": {
   "en": "Aim ray first hit : {0}",
   "ja": "照準レイ最初の衝突 : {0}"
@@ -2287,9 +2391,9 @@
   "en": "When orders pile up, do the easy ones first.",
   "ja": "注文が溜まったら簡単なものから片付けろ。"
  },
- "주문이랑 손님 메시지는 전부 카운터 관리 프로그램으로 들어와. 조리법은 주방 벽에 붙여놨고.": {
-  "en": "Orders and customer messages all come into the admin program at the counter. Recipes are posted on the kitchen wall.",
-  "ja": "注文と客のメッセージは全部カウンターの管理プログラムに入ってくる。レシピは厨房の壁に貼ってある。"
+ "주문은 카운터 관리 프로그램으로 들어와. 라면은 조리기에 넣으면 알아서 끓으니까 쉬워.": {
+  "en": "Orders come in on the counter program. Ramyeon is easy: put it in the cooker and it boils by itself.",
+  "ja": "注文はカウンターの管理プログラムに入る。ラーメンは調理機に入れれば勝手に煮えるから簡単だ。"
  },
  "주문한 거 들어갔죠?": {
   "en": "My order went through, right?",
@@ -2358,6 +2462,10 @@
  "창고 선반 뒤에서 쿵쿵 소리 나던데…": {
   "en": "There was a thumping from behind the storage shelf…",
   "ja": "倉庫の棚の裏からドンドン音がしてましたけど…"
+ },
+ "창고 선반은 건드리지 말 것": {
+  "en": "Do not touch the storage shelf",
+  "ja": "倉庫の棚には触らないこと"
  },
  "창고로 가세요.": {
   "en": "Go to the storage room.",

@@ -252,7 +252,9 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 			return "전원 끄기" if burner.powered else "전원 켜기"
 		return ""
 	if target is DeliveryPoint:
-		return "배달하기" if hv and hv.vtype == "tray" else ""
+		if hv and hv.vtype == "tray":
+			return "배달하기"
+		return "내려놓기 (배달)" if _servable(hv) else ""
 	if target is Station:
 		var st := target as Station
 		match st.stype:
@@ -263,6 +265,11 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 			"burner", "cooker":
 				if hv and hv.is_cookware():
 					return "올리기"
+				if st.stype == "cooker" and held.kind == "ramen_pack":
+					return "조리기에 넣기"
+				var pv0 := _vessel_on(st)
+				if hv and hv.vtype in ["bowl", "plate"] and pv0 and not pv0.contents.is_empty():
+					return "담기"
 				var uv := _vessel_on(st)
 				if ing != "" and uv and FoodDB.TOOL_ADDS.has(held.kind) and uv.has(ing) and uv.wants_stir():
 					return "볶기" if uv.vtype == "pan" else "젓기"
@@ -461,6 +468,45 @@ func _warn_raw(v: Vessel) -> void:
 			return
 
 
+## A dish / drink in the hand that can be served at a seat.
+func _servable(v: Vessel) -> bool:
+	return v != null and v.vtype in ["bowl", "plate", "cup", "can"] and not v.is_empty() and v.dish.get("menu", "") != ""
+
+
+## v0.12 ramen cooker: a ramen pack goes in → a pot (the one already there, or a free one from
+## the storage) gets water, noodles and soup, and the cooker switches on. Then egg, wait, bowl.
+func _cooker_start(st: Station, held: Pickable) -> bool:
+	var pot := _vessel_on(st)
+	if pot and not pot.contents.is_empty():
+		if hud:
+			hud.flash_hint("조리기에 이미 라면이 끓고 있어요")
+		return false
+	if pot == null:
+		for v in vessels:
+			if is_instance_valid(v) and v.vtype == "pot" and not v.pickable.held and v.on_station == null and v.is_empty():
+				pot = v
+				break
+		if pot == null:
+			if hud:
+				hud.flash_hint("빈 냄비가 없어요")
+			return false
+		var snap: Vector3 = st.snaps[0]
+		for sn in st.snaps:
+			if _snap_free(sn, pot):
+				snap = sn
+				break
+		pot.pickable.drop_at(snap, st.global_rotation.y)
+		pot.on_station = st
+	pot.water = true
+	pot.add("noodle_ramen")
+	pot.add("soup")
+	if not st.powered:
+		st.set_power(true)
+	_consume_held()
+	GuideManager.notify("heat:pot")
+	return true
+
+
 ## A frying pan heating on this burner (the burner is on), else null.
 func _pan_on(st: Station) -> Vessel:
 	if st.stype != "burner" or not st.powered:
@@ -501,6 +547,13 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 	var tool := FoodDB.TOOL_ADDS.has(held.kind)
 	if target is DeliveryPoint:
 		var dp := target as DeliveryPoint
+		if _servable(hv) and orders:
+			var r: Dictionary = orders.deliver(dp.seat, null, dp.desk_top, [held])
+			if r.get("ok", false) and player.held == held and held.has_meta("served"):
+				player.held = null
+				if hud:
+					hud.show_hold_hint("")
+			return true
 		if hv and hv.vtype == "tray":
 			orders.deliver(dp.seat, hv, dp.desk_top)
 		elif orders:
@@ -542,6 +595,13 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 
 
 func _use_station(held: Pickable, hv: Vessel, ing: String, tool: bool, st: Station) -> bool:
+	if st.stype == "cooker" and held.kind == "ramen_pack":
+		return _cooker_start(st, held)
+	if st.stype in ["burner", "cooker"] and hv and hv.vtype in ["bowl", "plate"]:
+		var src := _vessel_on(st)
+		if src and not src.contents.is_empty():
+			_warn_raw(src)
+			return src.pour_into(hv)
 	match st.stype:
 		"sink":
 			if hv and hv.vtype == "pot":

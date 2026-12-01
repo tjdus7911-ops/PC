@@ -178,8 +178,15 @@ static func line(key: String, extra := "") -> String:
 	return String(l) % extra if "%s" in String(l) else String(l)
 
 
+## v0.12 simple cooking: the ramen cooker does the water and the heat, food is carried to the
+## seat by hand (no tray, no "back to the counter"). Old step lists stay for QUICK = false.
+static var QUICK := true
+
+
 ## Guide steps for one order (seat number, menu, extra toppings).
 static func steps_for(menu: String, seat: int, extras: Array) -> Array:
+	if QUICK and menu in ["egg_ramen", "hotdog", "soda", "americano"]:
+		return quick_steps(menu, seat, extras)
 	var s: Array = [{"id": "accept", "text": "관리 PC에서 주문을 접수하세요.", "target": "counter_pc"}]
 	var extra_steps: Array = []
 	for e in extras:
@@ -264,6 +271,31 @@ static func steps_for(menu: String, seat: int, extras: Array) -> Array:
 	s += [_st("tray", "쟁반에 담으세요.", "tray", "tray:" + menu),
 		{"id": "deliver", "text": "%02d번 좌석으로 배달하세요." % seat, "target": "seat_%02d" % seat, "kind": "destination", "complete_on": "deliver:%d" % seat},
 		{"id": "return", "text": "카운터로 돌아가세요.", "target": "counter", "kind": "destination", "complete_on": "reach", "reach_radius": 1.3}]
+	return s
+
+
+static func quick_steps(menu: String, seat: int, extras: Array) -> Array:
+	var s: Array = [{"id": "accept", "text": "관리 PC에서 주문을 접수하세요.", "target": "counter_pc"}]
+	match menu:
+		"egg_ramen":
+			s += [_st("pack", "선반에서 라면 봉지를 집으세요.", "ramen_shelf", "pickup:ramen_pack"),
+				_st("cooker", "라면 조리기에 넣으세요. (물·불은 자동)", "ramen_cooker", "add:noodle_ramen"),
+				_st("egg", "계란 보관함에서 계란을 꺼내 조리기 냄비에 넣으세요.", "egg_tray", "add:egg"),
+				_st("wait", "면이 익을 때까지 기다리세요.", "ramen_cooker", "cooked:noodle_ramen"),
+				_st("bowl", "그릇을 집으세요.", "bowl_shelf", "pickup:ramen_bowl"),
+				_st("serve", "조리기 냄비의 라면을 그릇에 담으세요.", "ramen_cooker", "dish:egg_ramen")]
+		"hotdog":
+			s += [_st("frozen", "냉동고에서 핫도그를 꺼내세요.", "freezer", "pickup:hotdog_frozen"),
+				_st("micro", "전자레인지에 데우세요.", "microwave", "heated:hotdog"),
+				_st("plate", "접시에 올리세요.", "plate_shelf", "add:hotdog"),
+				_st("ketchup", "조리대의 케첩을 뿌리세요.", "ketchup", "dish:hotdog")]
+		"americano":
+			s += [_st("cup", "컵을 집으세요.", "cup_stack", "pickup:plastic_cup"),
+				_st("ice", "제빙기에서 얼음을 담으세요.", "ice_maker", "ice:cup"),
+				_st("coffee", "커피머신에서 추출하세요.", "coffee_machine", "dish:americano")]
+		"soda":
+			s += [_st("can", "음료 냉장고에서 콜라를 꺼내세요.", "drink_fridge", "pickup:soda_can")]
+	s += [{"id": "deliver", "text": "음식을 들고 %02d번 책상에 내려놓으세요. (E)" % seat, "target": "seat_%02d" % seat, "kind": "destination", "complete_on": "deliver:%d" % seat}]
 	return s
 
 

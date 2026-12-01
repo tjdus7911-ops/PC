@@ -116,10 +116,12 @@ func _spot(seat: int, item: Node3D, fallback: Vector3) -> Vector3:
 
 ## Serve whatever is on `tray` (a Vessel of type tray) to `seat`.
 ## Returns {ok, line, served: Array[order], delivered: Array[Pickable]}.
-func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
+## Serve at a seat: the dishes on a tray, or (v0.12) the dish / drink carried in the hand.
+func deliver(seat: int, tray: Vessel, desk_top: Vector3, carried: Array = []) -> Dictionary:
 	var res := {"ok": false, "line": "", "served": [], "delivered": []}
 	var mine := open_for_seat(seat)
-	if tray == null or tray.tray_items.is_empty():
+	var pool: Array = tray.tray_items.duplicate() if tray else carried.duplicate()
+	if pool.is_empty():
 		res["line"] = RecipeBook.line("no_tray")
 		return _finish(seat, res)
 	if mine.is_empty():
@@ -127,8 +129,8 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 		return _finish(seat, res)
 	if mine.any(func(o): return o.get("ghost", false)):
 		# nobody answers at 27: the food just stays on the desk
-		var p: Pickable = tray.tray_items[0]
-		tray.tray_remove(p)
+		var p: Pickable = pool[0]
+		_take_off(p, tray)
 		p.item.global_position = _spot(seat, p.item, desk_top)
 		p.set_enabled(false)
 		p.set_meta("served", seat)
@@ -150,7 +152,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 		for need in o["items"]:
 			var best: Pickable = null
 			var best_j: Array = [false, "wrong_menu", ""]
-			for p in tray.tray_items:
+			for p in pool:
 				if p in used or p in picks:
 					continue
 				var v := Vessel.of(p)
@@ -183,7 +185,7 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 		return ra.get_area() > rb.get_area())
 	var i := 0
 	for p in used:
-		tray.tray_remove(p)
+		_take_off(p, tray)
 		var item: Node3D = p.item
 		item.global_position = _spot(seat, item, desk_top + Vector3(-0.2 + 0.2 * i, 0.002, 0.05))
 		p.set_enabled(false)
@@ -203,6 +205,17 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3) -> Dictionary:
 	res["line"] = RecipeBook.line("ok")
 	return _finish(seat, res)
 
+
+
+## A served dish leaves the tray / the hand and becomes part of the desk.
+func _take_off(p: Pickable, tray: Vessel) -> void:
+	if tray:
+		tray.tray_remove(p)
+	else:
+		p.held = false
+		if p.item.get_parent() != p.home_parent:
+			p.item.reparent(p.home_parent, true)
+		p.item.rotation = Vector3(0, p.item.rotation.y, 0)
 
 func _finish(seat: int, res: Dictionary) -> Dictionary:
 	if not res["ok"]:
