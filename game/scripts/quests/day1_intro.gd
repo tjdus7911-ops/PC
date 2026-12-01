@@ -59,6 +59,8 @@ func max_open() -> int:
 
 
 func min_gap() -> float:
+	if GameState.simple:
+		return 3.0          # 간단 버전: 일은 한 번에 하나씩, 끝내면 곧바로 다음 일
 	return 35.0 if day == 1 else 25.0
 
 
@@ -321,6 +323,13 @@ func _process(delta: float) -> void:
 		hud.set_clock(seats.clock_text())
 		# nothing to do → the night moves on faster
 		var busy := GuideManager.tasks.size() > 0 or (npcs and not npcs.walkers.is_empty())
+		if GameState.simple:
+			# 나가는 손님·자리로 돌아가는 손님은 일이 아니다: 할 일(주문·요청)이나 응대할 손님만 센다
+			busy = open_jobs() > 0 or GuideManager.tasks.any(func(x): return not x.is_done() and x.category in ["order", "request", "story"])
+			if npcs:
+				for w in npcs.walkers:
+					if is_instance_valid(w) and w.state in ["at_counter", "complaining", "arguing"]:
+						busy = true
 		seats.time_scale = 1.0 if busy else IDLE_SPEEDUP
 		# 간단 버전: 시간표대로 오되, 다 해 버렸으면 기다리지 않고 다음 일의 시각으로 바로 넘어간다
 		_idle_t = 0.0 if busy or not GameState.simple or (not ghost.is_empty() and ghost.get("status", "") == "pending") else _idle_t + delta

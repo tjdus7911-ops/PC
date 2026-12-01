@@ -66,6 +66,7 @@ func _ready() -> void:
 		await _test_fired()
 		await _test_jump()
 		await _test_bowl_first()
+		await _test_next_job()
 		var f11 := results.filter(func(r): return not r[1])
 		print("\n==== %d checks, %d failed ====" % [results.size(), f11.size()])
 		get_tree().quit(1 if f11.size() > 0 else 0)
@@ -155,6 +156,7 @@ func _ready() -> void:
 	await _test_fired()
 	await _test_jump()
 	await _test_bowl_first()
+	await _test_next_job()
 	var fails := results.filter(func(r): return not r[1])
 	print("\n==== %d checks, %d failed ====" % [results.size(), fails.size()])
 	get_tree().quit(1 if fails.size() > 0 else 0)
@@ -3307,3 +3309,50 @@ func _test_bowl_first() -> void:
 	check("bowl first: 덜 익을 때 그릇 들고 E → 안 담김, 그릇을 옆에 내려놓고 빈손으로 조리기 E → 그 그릇에 계란라면 (조리기 꺼지지 않음)",
 		ok and raw_kept and d.get("menu", "") == "egg_ramen" and pot.contents.is_empty() and cooker.powered == power_before,
 		"ok=%s raw_kept=%s dish=%s pot=%s power %s→%s %s" % [ok, raw_kept, str(d), str(pot.content_ids()), power_before, cooker.powered, str(aim_log.slice(-2))])
+
+
+## 실제 흐름: 튜토리얼 라면 → 핫도그 배달 → (01:00로 넘어가) 08번 퇴실·자리 정리 → 곧바로 김치볶음밥 주문
+func _test_next_job() -> void:
+	var q: Node = await _new_world(true)
+	q.skip_title = true
+	q.start()
+	await _frames(3)
+	var t: GuideTask = GM.get_task("commute")
+	for st in t.steps:
+		t.complete_step(st["id"])
+	q.briefing_done = true
+	GuideManager.notify("event:briefing_done")
+	await _frames(5)
+	var first: Array = main.orders.orders.filter(func(o): return o["seat"] == 12)
+	if first.size() > 0:
+		main.orders.accept(first[0]["id"])
+		var bowl := await _quick_ramen(first[0]["task"])
+		await _aim_use(CK.deliveries[12])
+		await _secs(2.0)
+	for i in 40:
+		await _secs(1.0)
+		var o: Array = main.orders.orders.filter(func(o): return o["seat"] == 16 and o["status"] != "done")
+		if o.size() > 0:
+			break
+	var oh: Dictionary = main.orders.open_for_seat(16)[0] if not main.orders.open_for_seat(16).is_empty() else {}
+	if not oh.is_empty():
+		main.orders.accept(oh["id"])
+		GM.select_task(oh["task"].id)
+		var hok := await _take_source("freezer", 2)
+		hok = hok and await _aim_use(_st("microwave"))
+		await _wait_until(func(): return oh["task"].current().get("id", "") == "plate", 20.0)
+		hok = hok and await _aim_use(_st("microwave"))
+		hok = hok and await _aim_use(_fresh_of("plate"))
+		var plate: Pickable = last_used as Pickable
+		hok = hok and await _aim_use(plate, "pick_up") and await _aim_use(CK.deliveries[16])
+	await _secs(4.0)
+	var ok2 := await _aim_use(_fresh_of("serving_tray"), "pick_up")
+	ok2 = ok2 and await _aim_use(level.get_pickable("cleaning_rag_01"))
+	ok2 = ok2 and await _aim_use(CK.deliveries[8])
+	ok2 = ok2 and await _aim_use(_st("trash_counter"))
+	if player.held:
+		_drop_held(b(15.62, 1.46, 0.92))
+	var t0 := Time.get_ticks_msec()
+	var came := await _wait_until(func(): return not main.orders.open_for_seat(12).is_empty(), 10.0)
+	check("next job: 핫도그 배달 → 자리 정리까지 끝내면 몇 초 안에 다음 주문(12번 김치볶음밥)이 바로 들어옴 (나가는 손님·35초 휴식 때문에 멈추지 않음)",
+		came and String(main.orders.open_for_seat(12)[0].get("menu", "")) == "kimchi_rice", "came=%s m=%.1f fired=%s" % [came, main.seats.shift_minutes(), str(q.fired)])
