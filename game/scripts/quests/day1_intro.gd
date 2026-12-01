@@ -350,7 +350,8 @@ func _process(delta: float) -> void:
 				var jump := float(events[i][0]) - m
 				if jump > 0.5:
 					seats.clock += jump
-					seats.advance(jump)
+					if String(events[i][1]) != "close":   # skipping to 06:00 doesn't use up anyone's time
+						seats.advance(jump)
 					m = seats.shift_minutes()
 					hud.set_clock(seats.clock_text())
 					_note("jump:%d" % int(jump))

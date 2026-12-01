@@ -29,22 +29,22 @@ const DAY1_START := {
 }
 ## v0.12 간단 버전 DAY 1: 단골 광부123(12번)·윤서(26번, 27번 옆자리) + 일반 손님 2명.
 const DAY1_SIMPLE := {
-	8: ["롤하는직장인", 380, 4, true, "cust_office"], 12: ["광부123", 480, 1, true, "cust_jacket"],
-	16: ["치킨은사랑", 420, 3, true, "cust_heavy"], 26: ["윤서", 480, 2, true, "cust_hoodie_f"],
+	8: ["롤하는직장인", 380, 4, true, "cust_office"], 12: ["광부123", 540, 1, true, "cust_jacket"],
+	16: ["치킨은사랑", 420, 3, true, "cust_heavy"], 26: ["윤서", 540, 2, true, "cust_hoodie_f"],
 }
 
 ## v0.13 간단 버전 DAY 2~5: 단골 윤서(26번)는 매일, 광부123(12번)은 DAY 3까지. 손님은 날마다 조금씩 바뀐다.
 const DAY_STARTS_SIMPLE := {
-	2: {8: ["롤하는직장인", 400, 4, true, "cust_office"], 12: ["광부123", 480, 1, true, "cust_jacket"],
+	2: {8: ["롤하는직장인", 400, 4, true, "cust_office"], 12: ["광부123", 540, 1, true, "cust_jacket"],
 		16: ["치킨은사랑", 420, 3, true, "cust_heavy"], 20: ["dkdlel", 300, 2, true, "cust_glasses"],
-		26: ["윤서", 480, 2, true, "cust_hoodie_f"]},
-	3: {6: ["dkdlel", 330, 2, true, "cust_glasses"], 12: ["광부123", 480, 1, true, "cust_jacket"],
-		19: ["치킨은사랑", 460, 3, true, "cust_heavy"], 26: ["윤서", 480, 2, true, "cust_hoodie_f"],
+		26: ["윤서", 540, 2, true, "cust_hoodie_f"]},
+	3: {6: ["dkdlel", 330, 2, true, "cust_glasses"], 12: ["광부123", 540, 1, true, "cust_jacket"],
+		19: ["치킨은사랑", 460, 3, true, "cust_heavy"], 26: ["윤서", 540, 2, true, "cust_hoodie_f"],
 		33: ["ㅇㅇ", 300, 4, false, "cust_mask_f"]},
-	4: {8: ["롤하는직장인", 470, 4, true, "cust_office"], 13: ["막차놓침", 480, 1, false, "cust_puffer"],
-		21: ["ㅇㅇ", 300, 4, false, "cust_mask_f"], 26: ["윤서", 480, 2, true, "cust_hoodie_f"]},
-	5: {9: ["롤하는직장인", 470, 4, true, "cust_office"], 15: ["dkdlel", 470, 2, true, "cust_glasses"],
-		26: ["윤서", 480, 2, true, "cust_hoodie_f"], 30: ["ㅇㅇ", 300, 4, false, "cust_mask_f"]},
+	4: {8: ["롤하는직장인", 540, 4, true, "cust_office"], 13: ["막차놓침", 540, 1, false, "cust_puffer"],
+		21: ["ㅇㅇ", 300, 4, false, "cust_mask_f"], 26: ["윤서", 540, 2, true, "cust_hoodie_f"]},
+	5: {9: ["롤하는직장인", 540, 4, true, "cust_office"], 15: ["dkdlel", 540, 2, true, "cust_glasses"],
+		26: ["윤서", 540, 2, true, "cust_hoodie_f"], 30: ["ㅇㅇ", 300, 4, false, "cust_mask_f"]},
 }
 
 var level: Node

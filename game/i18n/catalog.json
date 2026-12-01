@@ -1847,6 +1847,10 @@
   "en": "A customer is waiting.",
   "ja": "お客さんが待っています。"
  },
+ "손님이 나가서 주문이 취소됐어요.": {
+  "en": "The customer left, so the order was cancelled.",
+  "ja": "お客さんが帰ったので注文はキャンセルされました。"
+ },
  "손님이 또 전화했다. 손님 컴퓨터 함부로 끄지 마. 한 번만 더 이러면 그만둬.": {
   "en": "Another customer called. Don't shut off customers' PCs. One more time and you're done.",
   "ja": "また客から電話だ。客のPCを勝手に切るな。もう一回やったら辞めてもらう。"
@@ -2722,6 +2726,10 @@
  "주문 접수 · 27번 좌석": {
   "en": "Order accepted · Seat 27",
   "ja": "注文受付 · 27番席"
+ },
+ "주문 취소 · {0}번 좌석": {
+  "en": "Order cancelled · Seat {0}",
+  "ja": "注文キャンセル · {0}番席"
  },
  "주문은 카운터 관리 프로그램으로 들어와. 라면은 조리기에 넣으면 알아서 끓으니까 쉬워.": {
   "en": "Orders come in on the counter program. Ramyeon is easy: put it in the cooker and it boils by itself.",

@@ -3299,6 +3299,26 @@ func _test_jump() -> void:
 	check("jump: 할 일이 없으면 2.5초 뒤 다음 일 시각(+60분)으로 바로 넘어가 그 일이 시작됨",
 		before < 20.0 and after >= 60.0 and 1 in q.fired and q.log_lines.any(func(l): return String(l).contains("jump")),
 		"%.1f → %.1f fired=%s" % [before, after, str(q.fired)])
+	# 마지막 일까지 끝냄 → 06:00 마감으로 넘어가도 단골은 그대로, 마감에 자리 정리 일이 생기지 않음
+	GM.clear()
+	var fired_all: Array = []
+	for i in q.events.size() - 1:
+		fired_all.append(i)
+	q.fired = fired_all
+	await _secs(4.0)
+	check("jump: 마감(06:00)으로 넘어갈 때 손님 시간을 쓰지 않음 → 12번·26번 그대로, 마감에 '자리 정리' 없음",
+		q.phase == "closing" and main.seats.seats[12]["status"] == "in_use" and main.seats.seats[26]["status"] == "in_use"
+		and not main.requests.requests.any(func(r): return r["type"] == "clean" and r["seat"] in [12, 26]),
+		"%s 12=%s 26=%s" % [q.phase, main.seats.seats[12]["status"], main.seats.seats[26]["status"]])
+	# 주문을 남긴 채 손님이 나가면 주문은 취소 → 쟁반으로 자리 정리 가능
+	var SV2: ServiceSystem = main.service
+	var o16: Dictionary = main.orders.create(16, "hotdog")
+	main.seats.logout(16)
+	await _frames(3)
+	var tray: Pickable = _fresh_of("serving_tray")
+	check("leave: 주문이 남은 채 퇴실 → 주문·가이드 취소, 쟁반으로 '쓰레기 담기'가 됨",
+		main.orders.open_for_seat(16).is_empty() and GM.get_task(String(o16["id"])) == null
+		and SV2.verb_for(tray, CK.deliveries[16]) != "", SV2.verb_for(tray, CK.deliveries[16]))
 
 
 ## 그릇을 먼저 꺼내 둔 경우: 덜 익었을 때 그릇 들고 E → 담기지 않음 / 그릇을 조리기 옆에 내려놓고 빈손으로 조리기 E → 그 그릇에 담김

@@ -231,6 +231,12 @@ func _swap(spare: Pickable, d: DeviceSpot) -> bool:
 
 # ------------------------------------------------------------------ seat mess
 func _on_logout(seat: int) -> void:
+	# a customer who leaves takes their unserved orders with them (otherwise the seat could never be cleaned)
+	var gone: Array = orders.open_for_seat(seat).filter(func(o): return not o.get("ghost", false))
+	for o in gone:
+		orders.vanish(o)
+	if not gone.is_empty() and hud:
+		hud.toast("order", "주문 취소 · %02d번 좌석" % seat, "손님이 나가서 주문이 취소됐어요.", 4.0)
 	if seats.seats[seat]["status"] != "cleaning":     # logout(num, false): nothing left behind
 		return
 	var items: Array = []
