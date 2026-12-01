@@ -203,6 +203,9 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3, carried: Array = []) ->
 	AudioDirector.play("putdown", desk_top)
 	res["ok"] = true
 	res["line"] = RecipeBook.line("ok")
+	var ramen: bool = res["served"].any(func(o): return String(o.get("menu", "")).contains("ramen") or o.get("menu", "") in ["jjapaghetti", "buldak"])
+	while not ramen and String(res["line"]).contains("라면"):     # "라면 맛있어요" only for noodles
+		res["line"] = RecipeBook.line("ok")
 	return _finish(seat, res)
 
 

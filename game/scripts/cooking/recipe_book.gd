@@ -102,7 +102,7 @@ static func identify(v) -> Dictionary:
 			elif has.call("hotdog"):
 				menu = "hotdog"
 				cook_items = ["hotdog"]
-				if not has.call("ketchup"):
+				if not has.call("ketchup") and not QUICK:     # 간단 버전: 케첩은 이미 뿌려져 나온다
 					problems.append("missing:ketchup")
 			elif ids == ["rice"]:
 				menu = "rice_bowl"
@@ -287,8 +287,7 @@ static func quick_steps(menu: String, seat: int, extras: Array) -> Array:
 		"hotdog":
 			s += [_st("frozen", "냉동고에서 핫도그를 꺼내세요.", "freezer", "pickup:hotdog_frozen"),
 				_st("micro", "전자레인지에 데우세요.", "microwave", "heated:hotdog"),
-				_st("plate", "접시에 올리세요.", "plate_shelf", "add:hotdog"),
-				_st("ketchup", "조리대의 케첩을 뿌리세요.", "ketchup", "dish:hotdog")]
+				_st("plate", "접시에 올리세요. (케첩은 이미 뿌려져 있어요)", "plate_shelf", "dish:hotdog")]
 		"americano":
 			s += [_st("cup", "컵을 집으세요.", "cup_stack", "pickup:plastic_cup"),
 				_st("ice", "제빙기에서 얼음을 담으세요.", "ice_maker", "ice:cup"),

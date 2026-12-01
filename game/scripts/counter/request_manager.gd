@@ -86,6 +86,12 @@ func steps_for(r: Dictionary) -> Array:
 	if r["type"] != "clean":
 		s.append({"id": "reply", "text": "관리 PC에서 %s 메시지에 답장하세요." % _who(seat), "target": "counter_pc",
 			"complete_on": "reply:" + r["id"]})
+	if r["type"] == "clean" and GameState.simple:
+		# 간단 버전: 행주를 얹은 쟁반 하나로 — 책상에서 E 한 번이면 담고 닦기까지, 쓰레기통에서 한 번에 비움
+		return s + [{"id": "tray", "text": "쟁반을 챙기세요. (행주는 쟁반에 함께 있어요)", "target": "tray", "complete_on": "pickup:serving_tray"},
+			{"id": "wipe", "text": "%02d번 좌석에서 쓰레기를 담고 책상을 닦으세요. (E)" % seat, "target": sid, "kind": "destination",
+				"complete_on": "cleaned:%d" % seat},
+			{"id": "dump", "text": "쓰레기통에 비우세요.", "target": "trash_counter", "complete_on": "dump:%d" % seat}]
 	match r["type"]:
 		"mouse", "keyboard", "headset":
 			var dev: String = r["dev"]

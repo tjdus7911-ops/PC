@@ -551,6 +551,10 @@
   "en": "Seat {0}{1}",
   "ja": "{0}番席{1}"
  },
+ "{0}번 좌석에서 쓰레기를 담고 책상을 닦으세요. (E)": {
+  "en": "At seat {0}, collect the trash and wipe the desk. (E)",
+  "ja": "{0}番席でゴミを集めて机を拭いてください。(E)"
+ },
  "{0}번 좌석으로 가세요.": {
   "en": "Go to seat {0}.",
   "ja": "{0}番席へ行ってください。"
@@ -1219,6 +1223,14 @@
   "en": "Add the rice cakes.",
   "ja": "餅を入れてください。"
  },
+ "라면": {
+  "en": "Ramyeon",
+  "ja": "ラーメン"
+ },
+ "라면 맛있어요": {
+  "en": "The ramyeon is good",
+  "ja": "ラーメン美味しいです"
+ },
  "라면 봉지": {
   "en": "Ramyeon packet",
   "ja": "ラーメンの袋"
@@ -1711,6 +1723,10 @@
   "en": "Pour the water out at the sink.",
   "ja": "シンクでお湯を捨ててください。"
  },
+ "쓰레기 담고 책상 닦기": {
+  "en": "Collect trash & wipe desk",
+  "ja": "ゴミを集めて机を拭く"
+ },
  "쓰레기 버리기": {
   "en": "Throw out trash",
   "ja": "ゴミを捨てる"
@@ -1722,6 +1738,10 @@
  "쓰레기통": {
   "en": "Trash can",
   "ja": "ゴミ箱"
+ },
+ "쓰레기통에 비우세요.": {
+  "en": "Empty it into the trash can.",
+  "ja": "ゴミ箱に空けてください。"
  },
  "쓰레기통에 쓰레기를 버리세요.": {
   "en": "Throw the trash in the trash can.",
@@ -2143,6 +2163,10 @@
   "en": "Grab a tray.",
   "ja": "トレーを持ってください。"
  },
+ "쟁반을 챙기세요. (행주는 쟁반에 함께 있어요)": {
+  "en": "Take a tray. (The rag is already on it)",
+  "ja": "トレーを持ってください。（ふきんはトレーに載っています）"
+ },
  "쟁반의 음식은 쓰레기통에 버리고 처음부터 다시 조리하세요.": {
   "en": "Throw the food on the tray in the trash and cook it again from the start.",
   "ja": "トレーの料理はゴミ箱に捨てて、最初から作り直してください。"
@@ -2279,6 +2303,10 @@
   "en": "Put it on the plate.",
   "ja": "皿に載せてください。"
  },
+ "접시에 올리세요. (케첩은 이미 뿌려져 있어요)": {
+  "en": "Put it on a plate. (Ketchup is already on it)",
+  "ja": "皿に載せてください。（ケチャップはもうかかっています）"
+ },
  "젓가락": {
   "en": "Chopsticks",
   "ja": "箸"
@@ -2338,10 +2366,6 @@
  "조리기에 이미 라면이 끓고 있어요": {
   "en": "There's already ramyeon boiling in the cooker",
   "ja": "調理機ではもうラーメンが煮えています"
- },
- "조리대의 케첩을 뿌리세요.": {
-  "en": "Add ketchup from the prep table.",
-  "ja": "調理台のケチャップをかけてください。"
  },
  "조준 광선 첫 충돌 : {0}": {
   "en": "Aim ray first hit : {0}",

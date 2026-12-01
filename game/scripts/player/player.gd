@@ -368,7 +368,8 @@ func pick_focus() -> Interactable:
 		if not (is_instance_valid(c) and c is Interactable) or c == held or (c is Pickable and (c as Pickable).held):
 			continue
 		var it := c as Interactable
-		if it is DeliveryPoint and not (is_instance_valid(held) and (held.kind == "serving_tray" or (_cooking() and _cooking()._servable(Vessel.of(held))))):
+		if it is DeliveryPoint and not (is_instance_valid(held) and (held.kind in ["serving_tray", "cleaning_rag"] \
+				or (_cooking() and _cooking()._servable(Vessel.of(held))))):
 			continue                      # a desk is a target only when you bring a tray
 		var near := _closest_on_box(it, o, dir, it.box_size)
 		var along: float = near[0]

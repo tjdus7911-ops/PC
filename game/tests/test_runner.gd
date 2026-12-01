@@ -3125,11 +3125,26 @@ func _test_day1_simple() -> void:
 	hok = hok and await _aim_use(_st("microwave"))          # take it out
 	hok = hok and player.held != null and await _aim_use(_fresh_of("plate"))
 	var plate: Pickable = last_used as Pickable
-	hok = hok and await _aim_use(level.get_pickable("ketchup_01"), "pick_up") and await _aim_use(plate)
-	_drop_held(b(15.3, 1.3, 0.86))
+	var hd: Dictionary = Vessel.of(plate).dish if plate else {}
 	hok = hok and await _aim_use(plate, "pick_up") and await _aim_use(CK.deliveries[16])
-	check("simple: 핫도그 — 냉동고 → 전자레인지 → 접시 → 케첩 (guide on the 케첩 itself) → 16번 by hand", hok and main.orders.open_for_seat(16).is_empty()
-		and oh["task"].steps.any(func(st): return st["id"] == "ketchup" and st["target"] == "ketchup"), str(aim_log.slice(-3)) + " " + main.orders.last_line)
+	check("simple: 핫도그 in one go — 냉동고 → 전자레인지 → 접시 (케첩 이미 뿌려짐, no ketchup step) → 16번 accepts", hok and main.orders.open_for_seat(16).is_empty()
+		and hd.get("menu", "") == "hotdog" and hd.get("problems", []).is_empty() and not oh["task"].steps.any(func(st): return st["id"] == "ketchup"),
+		str(aim_log.slice(-3)) + " " + main.orders.last_line + " " + str(hd))
+	# ---- 자리 정리: 08번 퇴실 → 쟁반 하나로 (행주는 쟁반에) 담고 닦기 → 쓰레기통
+	main.seats.logout(8)
+	await _secs(1.0)
+	var cr: Array = main.requests.requests.filter(func(r): return r["type"] == "clean" and r["seat"] == 8)
+	var ct: GuideTask = cr[0]["task"] if cr.size() > 0 else null
+	var cids: Array = ct.steps.map(func(st): return st["id"]) if ct else []
+	var cok2 := ct != null and await _aim_use(_fresh_of("serving_tray"), "pick_up")
+	cok2 = cok2 and await _aim_use(CK.deliveries[8])
+	var cleaned: bool = main.seats.seats[8]["status"] == "empty"
+	cok2 = cok2 and await _aim_use(_st("trash_counter"))
+	await _frames(3)
+	check("simple: 자리 정리 = 쟁반 → 책상에 E 한 번 (담기 + 닦기) → 쓰레기통 한 번, done", cids == ["tray", "wipe", "dump"] and cok2 and cleaned
+		and cr.size() > 0 and cr[0]["status"] == "done", "%s %s %s %s" % [str(cids), cok2, cleaned, str(aim_log.slice(-2))])
+	if player.held:
+		_drop_held(b(15.62, 1.46, 0.92))
 	var oc: Dictionary = main.orders.create(26, "soda", [], "")
 	main.orders.accept(oc["id"])
 	var cok := await _take_source("drink_fridge", 0)

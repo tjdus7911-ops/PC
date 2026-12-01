@@ -92,11 +92,12 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 	if target is DeliveryPoint:
 		var seat := (target as DeliveryPoint).seat
 		if held.kind == "serving_tray" and _has_mess(seat) and orders.open_for_seat(seat).is_empty():
-			return "쓰레기·그릇 담기"
+			return "쓰레기 담고 책상 닦기" if GameState.simple else "쓰레기·그릇 담기"
 		if held.kind == "cleaning_rag" and seats.seats[seat]["status"] == "cleaning" and not _has_mess(seat):
 			return "책상 닦기"
 	if tray_load.has(held):
-		if target is Station and (target as Station).stype == "trash" and not tray_load[held]["trash"].is_empty():
+		if target is Station and (target as Station).stype == "trash" and (not tray_load[held]["trash"].is_empty() \
+				or (GameState.simple and not tray_load[held]["dishes"].is_empty())):
 			return "쓰레기 버리기"
 		if target is Station and (target as Station).stype == "sink" and not tray_load[held]["dishes"].is_empty():
 			return "그릇 넣기"
@@ -142,7 +143,12 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 	if target is DeliveryPoint:
 		var seat := (target as DeliveryPoint).seat
 		if held.kind == "serving_tray":
-			return _collect(held, seat)
+			var done := _collect(held, seat)
+			if done and GameState.simple:      # the rag rides on the tray: collect and wipe in one go
+				AudioDirector.play("rag_wipe", target.global_position)
+				collected.erase(seat)
+				seats.mark_clean(seat)
+			return done
 		if held.kind == "cleaning_rag":
 			AudioDirector.play("rag_wipe", target.global_position)
 			collected.erase(seat)
@@ -154,6 +160,10 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 			for p in load["trash"]:
 				_free(p)
 			load["trash"] = []
+			if GameState.simple:               # dishes go to the sink by themselves
+				for p in load["dishes"]:
+					_free(p)
+				load["dishes"] = []
 			AudioDirector.play("trash_dump", target.global_position)
 			GuideManager.notify("dump:%d" % int(load["seat"]))
 		elif target is Station and (target as Station).stype == "sink":
