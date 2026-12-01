@@ -3296,8 +3296,8 @@ func _test_jump() -> void:
 	var before: float = main.seats.shift_minutes()
 	await _secs(4.0)
 	var after: float = main.seats.shift_minutes()
-	check("jump: 할 일이 없으면 2.5초 뒤 다음 일 시각(+60분)으로 바로 넘어가 그 일이 시작됨",
-		before < 20.0 and after >= 60.0 and 1 in q.fired and q.log_lines.any(func(l): return String(l).contains("jump")),
+	check("jump: 할 일이 없으면 2.5초 뒤 다음 일 시각으로 바로 넘어가 그 일이 시작됨",
+		before < 20.0 and after >= float(q.events[1][0]) and 1 in q.fired and q.log_lines.any(func(l): return String(l).contains("jump")),
 		"%.1f → %.1f fired=%s" % [before, after, str(q.fired)])
 	# 마지막 일까지 끝냄 → 06:00 마감으로 넘어가도 단골은 그대로, 마감에 자리 정리 일이 생기지 않음
 	GM.clear()
@@ -3379,7 +3379,8 @@ func _test_next_job() -> void:
 		hok = hok and await _aim_use(_fresh_of("plate"))
 		var plate: Pickable = last_used as Pickable
 		hok = hok and await _aim_use(plate, "pick_up") and await _aim_use(CK.deliveries[16])
-	await _secs(4.0)
+	await _wait_until(func(): return main.seats.seats[8]["status"] == "cleaning" and main.npcs.npc_at(8) == null, 30.0)
+	await _secs(1.0)
 	var ok2 := await _aim_use(_fresh_of("serving_tray"), "pick_up")
 	ok2 = ok2 and await _aim_use(level.get_pickable("cleaning_rag_01"))
 	ok2 = ok2 and await _aim_use(CK.deliveries[8])
@@ -3389,7 +3390,7 @@ func _test_next_job() -> void:
 	var t0 := Time.get_ticks_msec()
 	var came := await _wait_until(func(): return not main.orders.open_for_seat(12).is_empty(), 10.0)
 	check("next job: 핫도그 배달 → 자리 정리까지 끝내면 몇 초 안에 다음 주문(12번 김치볶음밥)이 바로 들어옴 (나가는 손님·35초 휴식 때문에 멈추지 않음)",
-		came and String(main.orders.open_for_seat(12)[0].get("menu", "")) == "kimchi_rice", "came=%s m=%.1f fired=%s" % [came, main.seats.shift_minutes(), str(q.fired)])
+		came and String(main.orders.open_for_seat(12)[0].get("menu", "")) == "kimchi_rice", "came=%s m=%.1f fired=%s jobs=%d %s" % [came, main.seats.shift_minutes(), str(q.fired), q.open_jobs(), str(aim_log.slice(-4))])
 
 
 # ------------------------------------------------------------------ v0.13 간단 버전 DAY 2~5
@@ -3492,6 +3493,32 @@ func _test_simple_nights() -> void:
 	# ---- DAY 5 + 엔딩 조건
 	GameState.reset()
 	await _simple_night(5)
+	# ---- 밤마다: 준호의 메모, 27번 채팅, 작은 공포
+	var beats_ok := true
+	for dd in [2, 3, 4, 5]:
+		var evs: Array = NQ.NIGHTS_SIMPLE[dd].map(func(e): return e[1])
+		beats_ok = beats_ok and "memo" in evs and "chat27" in evs and Story.MEMOS.has(dd) and Story.CHAT27.has(dd)
+	NQ.day = 5
+	NQ._memo()
+	await _frames(3)
+	var m_ok: bool = is_instance_valid(NQ.memo_spot) and GM.get_task("memo") != null
+	NQ.memo_spot.use()
+	await _frames(3)
+	var doc_ok: bool = main.hud.doc.visible and main.hud.doc._body.text.contains(Loc.t("12월 2일").substr(0, 3))
+	main.hud.doc.close()
+	NQ._chat27()
+	await _frames(2)
+	check("s-beats: 밤마다 준호의 메모·27번 채팅이 있음, 메모는 가이드가 가리키고 E로 읽으면 수첩처럼 열림, 27번에서 채팅이 옴",
+		beats_ok and m_ok and doc_ok and GameState.flag("memo_day5") and GM.get_task("memo") == null
+		and main.requests.chats.has(27), "beats=%s memo=%s doc=%s" % [beats_ok, m_ok, doc_ok])
+	var scr = main.hud.screens
+	var got := [""]
+	scr.started.connect(func(m): got[0] = m, CONNECT_ONE_SHOT)
+	scr.show_title({})
+	(scr.buttons["day_3"] as Button).pressed.emit()
+	await _frames(2)
+	check("s-title: 테스트용 DAY 1~5 버튼 — 누르면 그 날부터 시작 (day:3)", scr.buttons.has("day_1") and scr.buttons.has("day_5") and got[0] == "day:3"
+		and not scr.is_title_open(), got[0])
 	check("s-day5: 벽 두드림·손님 증발·03:15 추격까지 그대로, 선반도 있음", NQ.events.any(func(e): return e[1] == "wall_knock") and NQ.events.back()[1] == "finale"
 		and NQ.shelf_spot != null)
 	GameState.set_flag("rules_broken", 3)

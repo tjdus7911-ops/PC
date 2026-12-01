@@ -189,6 +189,8 @@ func pointer_allowed(ignore_suppress := false) -> bool:
 		return false              # hidden clues / scare actors are never pre-revealed
 	if chase_mode:
 		return true               # minimal direction is always given while fleeing
+	if step.get("point", false):
+		return true               # 출근 길처럼 처음부터 바로 보여 줄 안내
 	if tutorial_active or Settings.guide_mode == Settings.GuideMode.ALWAYS:
 		return true
 	if ignore_suppress and _suppress.has("program"):

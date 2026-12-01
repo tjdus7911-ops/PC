@@ -34,8 +34,8 @@ const EVENTS := [
 ]
 ## v0.12 간단 버전: 손님 몇 명, 이상한 손님(27번 주문) 하나, 자리 치우기 하나.
 const EVENTS_SIMPLE := [
-	[6, "order", 16, "hotdog", []], [60, "logout", 8], [120, "order", 12, "kimchi_rice", []],
-	[180, "order", 26, "soda", []], [300, "ghost27"],
+	[6, "order", 16, "hotdog", []], [30, "memo"], [60, "logout", 8], [120, "order", 12, "kimchi_rice", []],
+	[180, "order", 26, "soda", []], [230, "monitors"], [270, "chat27"], [300, "ghost27"],
 	[360, "order", 12, "soda", []], [440, "logout", 16], [480, "close"],
 ]
 var events: Array = EVENTS          ## nights 2~5 replace this table
@@ -112,8 +112,8 @@ var _stalls_checked: Dictionary = {}
 
 static func task_commute() -> GuideTask:
 	return GuideTask.make("commute", "PC방으로 출근하세요.", [
-		{"id": "stairs", "text": "지하 계단으로 내려가세요.", "target": "stairs_top", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4},
-		{"id": "enter", "text": "출입문을 열고 PC방으로 들어가세요.", "target": "entrance_door", "kind": "destination", "complete_on": "zone:counter"},
+		{"id": "stairs", "text": "지하 계단으로 내려가세요.", "target": "stairs_top", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4, "point": true},
+		{"id": "enter", "text": "출입문을 열고 PC방으로 들어가세요.", "target": "entrance_door", "kind": "destination", "complete_on": "zone:counter", "point": true},
 		{"id": "boss", "text": "카운터 안쪽의 김 사장님에게 말을 거세요. (E)", "target": "boss", "complete_on": "event:briefing_done"},
 		{"id": "notebook", "text": "카운터 위 업무수첩을 집으세요.", "target": "work_notebook"},
 		{"id": "manual", "text": "주방 벽면 조리 매뉴얼을 확인하세요.", "target": "cooking_manual"},
@@ -417,6 +417,12 @@ func _run(ev: Array) -> void:
 			_start_toilet_check()
 		"ghost27":
 			_ghost_order(String(ev[2]) if ev.size() > 2 else "late")
+		"memo":
+			_memo()
+		"chat27":
+			_chat27()
+		"monitors":
+			_monitors()
 		"close":
 			_begin_closing()
 
@@ -483,6 +489,101 @@ func _ghost_order(request := "late") -> void:
 	await get_tree().create_timer(1.6).timeout
 	seats.set_screen(27, "monitor_off")
 	await get_tree().create_timer(1.2).timeout
+	AudioDirector.set_snapshot("normal")
+
+
+# ------------------------------------------------------------------ v0.13.3 미스터리 · 작은 공포
+var memo_spot: Interactable
+
+
+## 준호의 메모가 오늘 밤의 자리에 나타난다 — 읽으면 수첩처럼 열린다.
+func _memo() -> void:
+	var m: Array = Story.MEMOS.get(day, [])
+	if m.is_empty() or is_instance_valid(memo_spot):
+		return
+	var at: Vector3 = m[2]
+	if at == Vector3.ZERO and level.cooking.deliveries.has(27):
+		at = (level.cooking.deliveries[27] as DeliveryPoint).desk_top + Vector3(-0.42, 0.0, 0.0)
+	# settle on whatever is under it (desk, counter, floor)
+	var space: PhysicsDirectSpaceState3D = (level as Node3D).get_world_3d().direct_space_state
+	var rq := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.35, 0), at - Vector3(0, 0.8, 0), 0xFFFFFFFF & ~Interactable.LAYER_INTERACT)
+	var hit: Dictionary = space.intersect_ray(rq)
+	if absf(at.y - 0.797) < 0.01:
+		at.y = 0.807                     # the counter top (its collider has a raised hidden lip)
+	elif not hit.is_empty():
+		at = hit["position"] + Vector3(0, 0.014, 0)   # colliders sit a little under the visible tops
+	var note := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.095, 0.003, 0.095)
+	note.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.98, 0.9, 0.42) if day < 5 else Color(0.78, 0.74, 0.55)
+	mat.emission_enabled = true
+	mat.emission = Color(0.45, 0.4, 0.12)
+	mat.roughness = 0.9
+	note.material_override = mat
+	note.name = "memo_day%d" % day
+	level.add_child(note)
+	note.global_position = at + Vector3(0, 0.001, 0)
+	note.rotation.y = 0.3 * day
+	var tid := "memo_d%d" % day
+	memo_spot = Interactable.new()
+	memo_spot.name = "INT_" + tid
+	memo_spot.target_id = tid
+	memo_spot.display_name = "메모지"
+	memo_spot.verb = "읽기"
+	memo_spot.box_size = Vector3(0.3, 0.2, 0.3)
+	level.add_child(memo_spot)
+	memo_spot.global_position = at + Vector3(0, 0.06, 0)
+	memo_spot.used.connect(func(_id): _read_memo(note))
+	GuideManager.register_target(tid, memo_spot, {"label": "메모지"})
+	GuideManager.add_task(GuideTask.make("memo", "메모지", [
+		{"id": "read", "text": String(m[3]), "target": tid, "complete_on": "memo:%d" % day},
+	], "work"), false)
+	AudioDirector.play("paper_flip", at, -4.0)
+	hud.toast("chat", "", String(m[3]), 5.0)
+	_note("memo")
+
+
+func _read_memo(note: Node3D) -> void:
+	var m: Array = Story.MEMOS.get(day, [])
+	GameState.set_flag("memo_day%d" % day)
+	GuideManager.notify("memo:%d" % day)
+	GuideManager.unregister_target("memo_d%d" % day)
+	AudioDirector.play("paper_flip", memo_spot.global_position)
+	hud.doc.show_doc(String(m[0]), String(m[1]))
+	if is_instance_valid(note):
+		note.queue_free()
+	memo_spot.queue_free()
+	_note("memo_read")
+
+
+## 빈 27번 좌석에서 채팅이 온다.
+func _chat27() -> void:
+	var t: String = Story.CHAT27.get(day, "")
+	if t == "":
+		return
+	AudioDirector.play("ui_order_alert_distorted", null, -10.0)
+	requests.post(27, "customer", t)
+	_note("chat27")
+
+
+## 홀의 모니터가 한꺼번에 같은 화면이 됐다가 돌아온다. 손님들은 아무도 모른다.
+func _monitors() -> void:
+	_note("monitors")
+	var before: Dictionary = {}
+	for num in seats.seats:
+		before[num] = seats.seats[num]["status"]
+		seats.set_screen(num, "monitor_login")
+	AudioDirector.set_snapshot("silence")
+	AudioDirector.play("pc_power", npcs.seat_point(27) + Vector3.UP if npcs else Vector3.ZERO, -4.0)
+	await get_tree().create_timer(2.2).timeout
+	for num in seats.seats:
+		var s: Dictionary = seats.seats[num]
+		if s["status"] == "in_use" and int(s.get("screen", 0)) > 0:
+			seats.set_screen(num, SeatSystem.SCREEN_GAMES[int(s["screen"]) - 1])
+		elif num == 27:
+			seats.set_screen(num, "monitor_off")
 	AudioDirector.set_snapshot("normal")
 
 

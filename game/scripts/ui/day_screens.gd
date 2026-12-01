@@ -108,6 +108,20 @@ func _build_title() -> Control:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(b)
 	_update_lang_btn()
+	# 테스트용: 원하는 날부터 바로 시작 (저장은 그 날 처음부터 새로)
+	var test_lbl := _lbl("테스트 · 날짜 선택", 15, Color(0.6, 0.58, 0.54))
+	var tg := Control.new(); tg.custom_minimum_size.y = 18
+	v.add_child(tg)
+	v.add_child(test_lbl)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	v.add_child(row)
+	for d in range(1, 6):
+		var db := _btn("DAY %d" % d, _leave_title.bind("day:%d" % d), "day_%d" % d)
+		db.custom_minimum_size = Vector2(96, 40)
+		db.add_theme_font_size_override("font_size", 16)
+		row.add_child(db)
 	var foot := _lbl("헤드폰 착용을 권장합니다 · 광과민성 주의 옵션은 설정에서", 14, Color(0.6, 0.58, 0.54))
 	foot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	foot.offset_top = -60

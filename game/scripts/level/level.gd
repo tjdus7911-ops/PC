@@ -354,6 +354,37 @@ func _build_lights() -> void:
 		lights_by_zone.get_or_add(zone, []).append(light)
 
 
+## 거리에서 지하로 내려가는 입구: 빛나는 간판 + 계단 위 전구 (출근할 때 어디로 갈지 바로 보이게)
+func _build_entrance_sign() -> void:
+	var top := Vector3(1.5, 3.4, 5.2)          # GT stairs_top (street level)
+	var sign := Label3D.new()
+	sign.name = "EntranceSign"
+	sign.text = Loc.t("세븐 PC방") + "  B1 ↓"
+	sign.font_size = 72
+	sign.pixel_size = 0.0026
+	sign.outline_size = 14
+	sign.modulate = Color(1.0, 0.36, 0.3)
+	sign.outline_modulate = Color(0.15, 0.0, 0.0, 0.85)
+	sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sign.shaded = false
+	add_child(sign)
+	sign.global_position = top + Vector3(0.0, 2.2, 1.45)
+	var glow := OmniLight3D.new()
+	glow.name = "EntranceSignGlow"
+	glow.light_color = Color(1.0, 0.35, 0.3)
+	glow.light_energy = 0.55
+	glow.omni_range = 3.5
+	add_child(glow)
+	glow.global_position = top + Vector3(0.0, 2.2, 1.9)
+	var bulb := OmniLight3D.new()
+	bulb.name = "StairwellBulb"
+	bulb.light_color = Color(1.0, 0.8, 0.55)
+	bulb.light_energy = 1.4
+	bulb.omni_range = 5.0
+	add_child(bulb)
+	bulb.global_position = top + Vector3(0.0, 1.6, -1.6)
+
+
 ## Which shadowed lights stay shadowed at lower quality (lower rank first): the back rooms
 ## where the horror happens before the kitchen.
 const SHADOW_RANK := {"corridor": 0, "storage": 1, "electrical": 2, "toilet": 3, "stairwell": 4, "kitchen": 5}

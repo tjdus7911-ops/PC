@@ -267,6 +267,10 @@
   "en": "Tue, Dec 2 · 9:55 p.m.",
   "ja": "12月2日（火）· 夜9時55分"
  },
+ "12월 2일에는 출근하지 마.\n\n나는 그날 나왔고, 그래서": {
+  "en": "Don't come in on December 2nd.\n\nI came in that day, and so",
+  "ja": "12月2日は出勤するな。\n\n俺はその日出てきて、それで"
+ },
  "13번 좌석": {
   "en": "Seat 13",
   "ja": "13番席"
@@ -302,6 +306,10 @@
  "1시간만 충전해 주세요. 나갈 때 계산할게요.": {
   "en": "Just top me up for one hour. I'll pay when I leave.",
   "ja": "1時間だけチャージしてください。帰りに払います。"
+ },
+ "2016년 12월 2일 CCTV 녹화본이 아직 어딘가 있대.\n사장님은 다 지웠다고 했는데, 거짓말 같아.\n\n그날 새벽 3시에 뭐가 찍혔는지\n알고 싶지 않은데, 알아야 할 것 같아.\n\n— 준호": {
+  "en": "They say the CCTV recording from December 2, 2016 is still around somewhere.\nThe boss says he erased everything. I think he's lying.\n\nI don't want to know what it caught at 3 a.m. that night,\nbut I think I have to.\n\n— Junho",
+  "ja": "2016年12月2日の防犯カメラの録画が、まだどこかにあるらしい。\n社長は全部消したって言うけど、嘘だと思う。\n\nあの夜の3時に何が映ってたのか\n知りたくないけど、知らなきゃいけない気がする。\n\n— ジュノ"
  },
  "20번 좌석": {
   "en": "Seat 20",
@@ -351,6 +359,10 @@
   "en": "Seat 27",
   "ja": "27番席"
  },
+ "27번 주문 알림 소리, 다른 거랑 다르지?\n항상 계란라면이야. 매번.\n\n민재 형이 제일 잘 끓이던 거래.\n민재 형이 누구냐고? 나도 몰라. 단골들이 그렇게 불러.\n\n— 준호": {
+  "en": "The order chime from 27 sounds different, right?\nIt's always egg ramyeon. Every time.\n\nThey say it's what Minjae made best.\nWho's Minjae? I don't know either. That's what the regulars call him.\n\n— Junho",
+  "ja": "27番の注文の通知音、他と違うだろ？\nいつも卵ラーメン。毎回だ。\n\nミンジェさんが一番うまく作ってたやつらしい。\nミンジェさんが誰かって？俺も知らない。常連がそう呼んでる。\n\n— ジュノ"
+ },
  "27번 쪽 불이 깜빡인다. …지금은 27번 가까이 가지 않는 게 좋겠다.": {
   "en": "The lights near 27 flicker. …Better stay away from 27 for now.",
   "ja": "27番の辺りの明かりが点滅する。…今は27番に近づかない方がいい。"
@@ -358,6 +370,10 @@
  "27번 쪽에서 무언가가 기다리고 있었다.": {
   "en": "Something was waiting by seat 27.",
   "ja": "27番の辺りで、何かが待っていた。"
+ },
+ "27번 책상 위에 메모지가 놓여 있다. 아까는 없었는데.": {
+  "en": "There's a note on desk 27. It wasn't there before.",
+  "ja": "27番の机の上にメモがある。さっきはなかったのに。"
  },
  "27번 책상 위에는 깨끗이 비운 라면 그릇이 놓여 있었다.": {
   "en": "On the desk at seat 27 sat a ramyeon bowl, eaten clean.",
@@ -722,6 +738,10 @@
  "…여보세요?": {
   "en": "…Hello?",
   "ja": "…もしもし？"
+ },
+ "…저기요. 주문 됐나요?": {
+  "en": "…Excuse me. Did my order go through?",
+  "ja": "…あの。注文、通ってますか？"
  },
  "…조용해졌다.": {
   "en": "…It's quiet again.",
@@ -1387,6 +1407,10 @@
   "en": "Add the rice cakes.",
   "ja": "餅を入れてください。"
  },
+ "뜨거워요. 뜨거워요. 뜨거워요.": {
+  "en": "It's hot. It's hot. It's hot.",
+  "ja": "熱い。熱い。熱い。"
+ },
  "라면": {
   "en": "Ramyeon",
   "ja": "ラーメン"
@@ -1410,6 +1434,10 @@
  "라면 스프": {
   "en": "Ramyeon soup powder",
   "ja": "ラーメンスープ"
+ },
+ "라면 아직이에요? 불어도 괜찮아요.": {
+  "en": "Is the ramyeon ready? I don't mind if it's soggy.",
+  "ja": "ラーメンまだですか？のびてても大丈夫です。"
  },
  "라면 정식": {
   "en": "Ramyeon set",
@@ -1487,6 +1515,26 @@
   "en": "Talk (hand-over)",
   "ja": "話しかける（引き継ぎ）"
  },
+ "메모지": {
+  "en": "Note",
+  "ja": "メモ"
+ },
+ "메모지 (27번 책상)": {
+  "en": "Note (desk 27)",
+  "ja": "メモ（27番の机）"
+ },
+ "메모지 (계산기 옆)": {
+  "en": "Note (by the calculator)",
+  "ja": "メモ（電卓の横）"
+ },
+ "메모지 (창고 바닥)": {
+  "en": "Note (storage room floor)",
+  "ja": "メモ（倉庫の床）"
+ },
+ "메모지 (카운터)": {
+  "en": "Note (counter)",
+  "ja": "メモ（カウンター）"
+ },
  "메시지": {
   "en": "Messages",
   "ja": "メッセージ"
@@ -1538,6 +1586,10 @@
  "문을 열다": {
   "en": "Opening the Door",
   "ja": "扉を開ける"
+ },
+ "문이 안 열려요. 누가 밖에서 잠갔어요.": {
+  "en": "The door won't open. Someone locked it from outside.",
+  "ja": "ドアが開きません。誰かが外から鍵をかけました。"
  },
  "물 받기": {
   "en": "Fill water",
@@ -1743,6 +1795,10 @@
   "en": "Start new shift",
   "ja": "新しい勤務を始める"
  },
+ "새로 온 사람에게.\n\n수칙은 지켜. 그게 제일 편해.\n근데 왜 그런 수칙인지는 사장님한테 묻지 마.\n\n— 준호": {
+  "en": "To whoever's new.\n\nFollow the rules. It's easiest that way.\nBut don't ask the boss why the rules are what they are.\n\n— Junho",
+  "ja": "新しく来た人へ。\n\n規則は守れ。それが一番楽だ。\nでも、なんでそんな規則なのかは社長に聞くな。\n\n— ジュノ"
+ },
  "새벽 3시 주문은 무시할 것": {
   "en": "Ignore any order at 3 a.m.",
   "ja": "深夜3時の注文は無視すること"
@@ -1818,6 +1874,10 @@
  "세면대와 거울을 확인하세요.": {
   "en": "Check the washbasin and mirror.",
   "ja": "洗面台と鏡を確認してください。"
+ },
+ "세븐 PC방": {
+  "en": "Seven PC Bang",
+  "ja": "セブンPC房"
  },
  "세븐 PC방 관리 프로그램  ·  카운터": {
   "en": "Seven PC Bang Admin Program  ·  Counter",
@@ -2135,6 +2195,10 @@
   "en": "Endings",
   "ja": "エンディング記録"
  },
+ "여기 너무 추워요. 문 좀 닫아 주세요.": {
+  "en": "It's so cold here. Please close the door.",
+  "ja": "ここ、すごく寒いです。ドアを閉めてください。"
+ },
  "여기 라면 진짜 맛있어요.": {
   "en": "The ramyeon here is really good.",
   "ja": "ここのラーメン、本当に美味しいです。"
@@ -2398,6 +2462,10 @@
  "일주일 뒤, 7년 전 화재가 재조사되었다. 사장은 비상구 불법 폐쇄 혐의로 입건되었다.": {
   "en": "A week later, the fire from seven years ago was reinvestigated. The owner was charged with illegally blocking the emergency exit.",
   "ja": "一週間後、7年前の火災が再調査された。店長は非常口の違法な閉鎖の容疑で立件された。"
+ },
+ "읽기": {
+  "en": "Read",
+  "ja": "読む"
  },
  "자리 있어요? {0}시간이요.": {
   "en": "Got a seat? {0} hours.",
@@ -2799,6 +2867,14 @@
   "en": "Storage room door",
   "ja": "倉庫のドア"
  },
+ "창고 문 앞 바닥에 메모지가 떨어져 있다.": {
+  "en": "A note lies on the floor by the storage room door.",
+  "ja": "倉庫のドアの前の床にメモが落ちている。"
+ },
+ "창고 선반 뒤는 벽이 아니야.\n문이야. 비상구.\n\n그날, 그 문이 잠겨 있었대.\n밖에서.\n\n— 준호": {
+  "en": "Behind the storage shelf isn't a wall.\nIt's a door. The emergency exit.\n\nThat day, it was locked.\nFrom the outside.\n\n— Junho",
+  "ja": "倉庫の棚の裏は壁じゃない。\nドアだ。非常口。\n\nあの日、そのドアには鍵がかかってたらしい。\n外から。\n\n— ジュノ"
+ },
  "창고 선반 뒤에서 쿵쿵 소리 나던데…": {
   "en": "There was a thumping from behind the storage shelf…",
   "ja": "倉庫の棚の裏からドンドン音がしてましたけど…"
@@ -2895,6 +2971,10 @@
   "en": "Check the counter CCTV monitor.",
   "ja": "カウンターのCCTVモニターを確認してください。"
  },
+ "카운터 계산기 옆에 메모지가 끼워져 있다.": {
+  "en": "A note is tucked beside the calculator on the counter.",
+  "ja": "カウンターの電卓の横にメモが挟まっている。"
+ },
  "카운터 손님": {
   "en": "Customer at the counter",
   "ja": "カウンターの客"
@@ -2939,6 +3019,10 @@
   "en": "Pick up the work notebook on the counter.",
   "ja": "カウンターの上の業務手帳を手に取ってください。"
  },
+ "카운터 위에 못 보던 메모지가 있다.": {
+  "en": "There's a note on the counter you haven't seen before.",
+  "ja": "カウンターの上に見慣れないメモがある。"
+ },
  "카운터 전화를 받으세요.": {
   "en": "Answer the counter phone.",
   "ja": "カウンターの電話に出てください。"
@@ -2950,6 +3034,10 @@
  "카운터로 돌아가세요.": {
   "en": "Go back to the counter.",
   "ja": "カウンターに戻ってください。"
+ },
+ "카운터에 젖은 메모지가 있다. 글씨가 번져 있다.": {
+  "en": "A wet note lies on the counter. The ink has run.",
+  "ja": "カウンターに濡れたメモがある。文字がにじんでいる。"
  },
  "카운터에서 행주를 집으세요.": {
   "en": "Pick up the rag at the counter.",
@@ -3002,6 +3090,10 @@
  "탄산음료": {
   "en": "Soda",
   "ja": "炭酸飲料"
+ },
+ "테스트 · 날짜 선택": {
+  "en": "Test · Pick a night",
+  "ja": "テスト · 日付を選択"
  },
  "튀기기": {
   "en": "Fry",

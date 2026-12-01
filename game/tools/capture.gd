@@ -15,6 +15,31 @@ func _ready() -> void:
 			await _looks(a.trim_prefix("--looks="))
 			get_tree().quit()
 			return
+	if "--title" in OS.get_cmdline_user_args():
+		main.hud.screens.show_title({"day": 2})
+		await _wait(0.8)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v0133_title.png"))
+		get_tree().quit()
+		return
+	if "--memos" in OS.get_cmdline_user_args():
+		await _memos()
+		get_tree().quit()
+		return
+	if "--targets" in OS.get_cmdline_user_args():
+		while not main.npcs.ready_done:
+			await get_tree().process_frame
+		for t in ["counter_pc", "ramen_shelf", "cctv", "storage", "desk_phone", "door_storage", "counter", "work_notebook", "bowl_shelf", "trash_counter", "egg_tray"]:
+			print("T ", t, " ", GuideManager.target_position(t) if GuideManager.has_target(t) else "none")
+		get_tree().quit()
+		return
+	if "--drinks" in OS.get_cmdline_user_args():
+		await _drinks()
+		get_tree().quit()
+		return
+	if "--commute" in OS.get_cmdline_user_args():
+		await _commute()
+		get_tree().quit()
+		return
 	if "--steam" in OS.get_cmdline_user_args():
 		await _steam()
 		get_tree().quit()
@@ -450,3 +475,85 @@ func _steam() -> void:
 		p.set_facing(deg_to_rad(-15.0 - 25.0 * k))
 		await RenderingServer.frame_post_draw
 	await _shot(out.path_join("steam_%s_turn.png" % tag))
+
+
+## v0.13.3: what you see when a night starts (지하 계단 안내) and the iced americano.
+func _commute() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	GameState.simple = true
+	var dd := 2
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--day="):
+			dd = int(a.trim_prefix("--day="))
+	var q := await _night(dd)
+	main.level.apply_day(dd)
+	GuideManager.clear()
+	q.phase = "commute"
+	GuideManager.add_task(GuideTask.make("commute", "출근하기", [
+		{"id": "stairs", "text": "지하 계단으로 내려가세요.", "target": "stairs_top", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4, "point": true},
+	], "work"), true)
+	var p: Player = main.player
+	p.global_transform = main.level.spawn
+	p.set_facing(main.level.spawn.basis.get_euler().y)
+	p._pitch = 0.0
+	p.head.rotation.x = 0.0
+	await _wait(1.5)
+	await _shot(out.path_join("v0133_commute_start_d%d.png" % dd))
+	p.set_facing(main.level.spawn.basis.get_euler().y + PI)
+	await _wait(0.8)
+	await _shot(out.path_join("v0133_commute_back.png"))
+	for i in 4:
+		p.set_facing(main.level.spawn.basis.get_euler().y + PI * 0.5 * i)
+		await _wait(0.6)
+		await _shot(out.path_join("v0133_commute_dir%d.png" % i))
+	print("spawn ", p.global_position, " stairs ", GuideManager.target_position("stairs_top"))
+
+
+func _drinks() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	while not main.npcs.ready_done:
+		await get_tree().process_frame
+	main.seats.running = false
+	var dp: DeliveryPoint = main.level.cooking.deliveries[5]
+	var top: Vector3 = dp.desk_top
+	var i := 0
+	for m in ["drink_americano", "drink_icetea", "state_cup_ice", "ingr_soda_can"]:
+		var v := Models.visual(m)
+		if v:
+			main.level.add_child(v)
+			v.global_position = top + Vector3(-0.18 + 0.13 * i, 0.002, 0.05)
+		i += 1
+	var p: Player = main.player
+	var cam_at := top + Vector3(0.0, 0.25, 0.75)
+	p.global_position = Vector3(cam_at.x, top.y - 1.35, cam_at.z)
+	p.set_facing(0.0)
+	p._pitch = deg_to_rad(-22)
+	p.head.rotation.x = p._pitch
+	p.flashlight.visible = true
+	await _wait(1.0)
+	await _shot(out.path_join("v0133_drinks.png"))
+	print("desk ", top)
+
+
+func _memos() -> void:
+	var out := ProjectSettings.globalize_path("res://").path_join("../renders")
+	GameState.simple = true
+	for d in [1, 3, 4]:
+		var q := await _night(maxi(d, 2))
+		q.day = d
+		q._memo()
+		var at: Vector3 = q.memo_spot.global_position
+		var p: Player = main.player
+		var from := at + Vector3(0.0, 0.0, 0.9) if d != 4 else at + Vector3(0.0, 0.0, -1.1)
+		p.global_position = Vector3(from.x, at.y - 0.06 - (1.55 if d != 4 else 0.0) + (0.0 if d != 4 else 0.0), from.z)
+		if d == 4:
+			p.global_position.y = 0.0
+		p.set_facing(0.0 if d != 4 else PI)
+		p._pitch = deg_to_rad(-35 if d != 4 else -55)
+		p.head.rotation.x = p._pitch
+		p.flashlight.visible = true
+		main.hud.visible = false
+		await _wait(1.0)
+		await _shot(out.path_join("v0133_memo_d%d.png" % d))
+		print("memo d%d at %s" % [d, at])
+		main.hud.visible = true

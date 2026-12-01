@@ -44,30 +44,30 @@ const NIGHTS := {
 const NIGHTS_SIMPLE := {
 	2: [
 		[0, "phone", "d2"], [5, "order", 12, "egg_ramen", []], [25, "order", 16, "hotdog", []],
-		[50, "walkin", "cust_puffer", 3], [75, "order", 8, "americano", []], [95, "logout", 20],
+		[40, "chat27"], [50, "walkin", "cust_puffer", 3], [75, "order", 8, "americano", []], [95, "logout", 20],
 		[115, "order", 26, "soda", []], [140, "wet27"], [170, "order", 16, "soda", []],
-		[200, "logout", 8], [230, "order", 12, "kimchi_rice", []], [270, "vanish27"],
-		[330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "soda", []], [480, "close"],
+		[200, "logout", 8], [215, "memo"], [230, "order", 12, "kimchi_rice", []], [250, "cctv27"], [270, "vanish27"],
+		[300, "follow_steps"], [330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "soda", []], [480, "close"],
 	],
 	3: [
 		[0, "phone", "d3"], [5, "order", 12, "egg_ramen", []], [30, "order", 19, "hotdog", []],
-		[55, "typing27"], [70, "order", 6, "americano", []], [100, "logout", 33],
+		[45, "monitors"], [55, "typing27"], [70, "order", 6, "americano", []], [90, "memo"], [100, "logout", 33],
 		[120, "order", 26, "soda", []], [140, "yunseo27"], [160, "walkin", "cust_late_f", 3],
-		[190, "order", 19, "kimchi_rice", []], [220, "order", 12, "soda", []], [250, "logout", 6],
-		[300, "ghost27", "soggy"], [340, "order", 26, "egg_ramen", []], [380, "whisper"],
+		[175, "phone_static"], [190, "order", 19, "kimchi_rice", []], [220, "order", 12, "soda", []], [250, "logout", 6],
+		[270, "chat27"], [300, "ghost27", "soggy"], [340, "order", 26, "egg_ramen", []], [380, "whisper"],
 		[420, "logout", 19], [480, "close"],
 	],
 	4: [
 		[0, "phone", "d4"], [5, "order", 8, "egg_ramen", []], [20, "order", 13, "hotdog", []],
-		[45, "order", 26, "soda", []], [70, "logout", 21], [100, "apron"],
-		[130, "order", 13, "americano", []], [150, "order", 8, "kimchi_rice", []],
-		[200, "order", 26, "egg_ramen", []], [230, "order", 13, "soda", []], [300, "flood"],
+		[35, "lights"], [45, "order", 26, "soda", []], [70, "logout", 21], [100, "apron"], [115, "memo"],
+		[130, "order", 13, "americano", []], [150, "order", 8, "kimchi_rice", []], [175, "chat27"],
+		[200, "order", 26, "egg_ramen", []], [215, "follow_steps"], [230, "order", 13, "soda", []], [260, "monitors"], [300, "flood"],
 		[360, "order", 8, "americano", []], [380, "order", 26, "soda", []], [430, "logout", 8], [480, "close"],
 	],
 	5: [
 		[0, "phone_static"], [5, "order", 9, "egg_ramen", []], [20, "order", 15, "hotdog", []],
-		[50, "smoke"], [60, "order", 26, "soda", []], [80, "order", 30, "americano", []],
-		[100, "wall_knock"], [130, "order", 9, "kimchi_rice", []], [150, "order", 15, "soda", []],
+		[35, "memo"], [50, "smoke"], [60, "order", 26, "soda", []], [70, "chat27"], [80, "order", 30, "americano", []],
+		[100, "wall_knock"], [115, "lights"], [130, "order", 9, "kimchi_rice", []], [150, "order", 15, "soda", []],
 		[190, "door_bang"], [210, "order", 26, "egg_ramen", []], [250, "logout", 30],
 		[280, "vanish_all"], [315, "finale"],
 	],
@@ -105,8 +105,8 @@ func start() -> void:
 	hud.set_clock("21:55")
 	GuideManager.set_tutorial(false)
 	GuideManager.add_task(GuideTask.make("commute", "출근하기", [
-		{"id": "stairs", "text": "지하 계단으로 내려가세요.", "target": "stairs_top", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4},
-		{"id": "enter", "text": "PC방으로 들어가세요.", "target": "entrance_door", "kind": "destination", "complete_on": "zone:counter"},
+		{"id": "stairs", "text": "지하 계단으로 내려가세요.", "target": "stairs_top", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4, "point": true},
+		{"id": "enter", "text": "PC방으로 들어가세요.", "target": "entrance_door", "kind": "destination", "complete_on": "zone:counter", "point": true},
 		{"id": "counter", "text": "카운터로 가세요.", "target": "counter", "kind": "destination", "complete_on": "reach", "reach_radius": 1.4},
 	], "work"), true)
 	GuideManager.task_finished.connect(_on_finished)
@@ -170,7 +170,11 @@ func _run(ev: Array) -> void:
 			horror.arm_mirror()
 		"cctv27":
 			_note("cctv27")
-			horror.cctv_sitter()
+			var sitter := horror.cctv_sitter()
+			if GameState.simple:              # 간단 버전: 잠시 뒤 CCTV에서도 사라진다
+				get_tree().create_timer(70.0).timeout.connect(func():
+					horror.remove(sitter)
+					hud.cctv.noise_level = 0.0)
 			hud.cctv.noise_level = 0.35
 			AudioDirector.play("cctv_static", Vector3(8.75, 1.0, -2.75), -6.0)
 			hud.toast("chat", "카운터", "CCTV 화면에 잡음이 낀다.")
@@ -209,6 +213,8 @@ func _run(ev: Array) -> void:
 			_spawn_apron()
 		"wall_knock":
 			_wall_knock()
+		"lights":
+			_lights_blink()
 		_:
 			super._run(ev)
 
@@ -666,3 +672,20 @@ func _wall_knock() -> void:
 	for i in 4:
 		await _knock_at(5, Vector3(13.4, 1.0, -14.8))
 		await get_tree().create_timer(6.0).timeout
+
+
+## 홀 불이 몇 초 깜빡이다 돌아온다 (경고 없이, 분위기만)
+func _lights_blink() -> void:
+	_note("lights")
+	var ls: Array = level.lights_by_zone.get("hall", [])
+	AudioDirector.play("amb_electric_hum", npcs.player.global_position + Vector3.UP * 2.0, -2.0)
+	for i in 10:
+		if not horror.power_on:
+			return
+		for l in ls:
+			if is_instance_valid(l):
+				(l as Light3D).visible = randf() > 0.5
+		await get_tree().create_timer(randf_range(0.08, 0.3)).timeout
+	for l in ls:
+		if is_instance_valid(l) and horror.power_on:
+			(l as Light3D).visible = true

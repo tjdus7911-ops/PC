@@ -113,6 +113,13 @@ func _ready() -> void:
 				get_tree().reload_current_scene()
 				return
 			GameState.reset()
+			if mode.begins_with("day:"):
+				# 테스트용 날짜 선택: 그 날 밤의 처음부터 (수칙 기록은 0에서)
+				GameState.day = clampi(int(mode.trim_prefix("day:")), 1, GameState.LAST_DAY)
+				if GameState.day > 1:
+					GameState.skip_title = true
+					get_tree().reload_current_scene()
+					return
 		GameState.skip_title = false
 		var night := GameState.day > 1
 		quest = (preload("res://scripts/quests/night.gd") if night else preload("res://scripts/quests/day1_intro.gd")).new()
