@@ -14,8 +14,8 @@ const CAMS := [
 	["CAM4 복도", Vector3(17.7, 12.9, 2.35), Vector3(5.0, 12.9, 0.9)],
 ]
 
-const TAPE_FROM := Vector3(14.6, 2.5, -9.4)
-const TAPE_AT := Vector3(10.2, 0.7, -4.8)
+const TAPE_FROM := Vector3(14.3, 2.45, -9.2)
+const TAPE_AT := Vector3(11.0, 0.75, -5.6)
 
 var viewports: Array[SubViewport] = []
 var cameras: Array[Camera3D] = []
@@ -154,6 +154,7 @@ func unfocus() -> void:
 		viewports[big_cam].size = Vector2i(480, 270)
 	big_cam = -1
 	_big.visible = false
+	_big.modulate = Color.WHITE
 	_grid.modulate.a = 1.0
 	_rec.text = ""
 	_hint.text = Loc.t("화면을 클릭하면 크게 · Esc  닫기")
@@ -196,6 +197,7 @@ func _play_recording() -> void:
 	_recording = true
 	_hide_now(true)                     # 2016: tonight's customers aren't on the tape
 	cameras[0].look_at_from_position(TAPE_FROM, TAPE_AT, Vector3.UP)   # the 2016 camera angle: over 27 toward the counter
+	cameras[0].fov = 52.0
 	focus_cam(0)
 	_big.modulate = Color(0.82, 0.82, 0.82)
 	var lines := [
@@ -218,6 +220,14 @@ func _play_recording() -> void:
 		if i == lines.size() - 1:
 			_big.modulate = Color(0.12, 0.12, 0.12)
 		await get_tree().create_timer(3.4).timeout
+	GameState.set_flag("watched_recording")
+	if horror and not GameState.flag("tape_scare"):
+		# 화면이 꺼지고 — 모니터에서 눈을 떼는 순간, 코앞에
+		GameState.set_flag("tape_scare")
+		close()
+		await get_tree().create_timer(0.35).timeout
+		horror.face_scare()
+		return
 	_big.modulate = Color.WHITE
 	_playback.text = ""
 	_rec.text = ""
@@ -225,27 +235,94 @@ func _play_recording() -> void:
 	_clear_staged()
 	_noise.set_shader_parameter("amount", 0.45)
 	_hint.text = Loc.t("클릭 / Esc  4분할로")
-	GameState.set_flag("watched_recording")
 
 
 func _stage(step: int) -> void:
 	if horror == null or npcs == null:
 		return
 	var g = npcs.graph
+	var p27: Vector3 = npcs.seat_point(27)
+	var desk := Vector3(0, 0, -1)
 	match step:
-		0:
-			var w = horror.spawn("ghost_worker", g.pos["counter_front"] + Vector3(0.3, 0, -0.9), {"cctv_only": true})
-			w.face_point(npcs.seat_point(27))
-			_staged.append(w)
-		2:
-			if not _staged.is_empty() and is_instance_valid(_staged[0]):
-				var p27: Vector3 = npcs.seat_point(27)
+		0:   # 03:02 — 27번 손님이 손을 들고, 카운터의 알바생이 고개를 끄덕인다. 2016년의 손님들.
+			_worker = horror.spawn("ghost_worker", g.pos["counter_front"] + Vector3(0.3, 0, -0.9), {"cctv_only": true})
+			_worker.face_point(p27)
+			_worker.play("talk")
+			_staged.append(_worker)
+			var c27 = horror.spawn("cust_jacket", p27, {"cctv_only": true})
+			c27.seat_at(p27, p27 + desk)
+			c27.play("sit_call")
+			_staged.append(c27)
+			_crowd.clear()
+			var i := 0
+			for num in [20, 21, 25, 26, 33]:
+				if not npcs.level.seats.has(num):
+					continue
+				var ids := ["cust_office", "cust_glasses", "cust_heavy", "cust_hoodie_f", "cust_puffer"]
+				var c = horror.spawn(ids[i % ids.size()], npcs.seat_point(num), {"cctv_only": true})
+				c.seat_at(npcs.seat_point(num), npcs.seat_point(num) + desk)
+				c.play("sit_type")
+				_staged.append(c)
+				_crowd.append([c, num])
+				i += 1
+		2:   # 03:09 — 쟁반에 라면을 담아 27번으로
+			if is_instance_valid(_worker):
+				var tray := Models.visual("serving_tray")
+				var bowl := Models.visual("dish_egg_ramen")
+				for v in [tray, bowl]:
+					if v == null:
+						continue
+					_worker.add_child(v)
+					v.position = Vector3(0, 1.02, 0.32) + (Vector3(0, 0.015, 0) if v == bowl else Vector3.ZERO)
+					for m in v.find_children("*", "MeshInstance3D", true, false):
+						(m as MeshInstance3D).layers = 2
 				var pts: PackedVector3Array = g.path("counter_front", g.nearest(p27))
-				pts.append(Vector3(p27.x, 0.0, p27.z + 0.6))
-				_staged[0].walk(pts, 1.3)
-		4:
-			if not _staged.is_empty() and is_instance_valid(_staged[0]):
-				_staged[0].walk(g.path(g.nearest(_staged[0].global_position), "c_end"), 3.0)
+				pts.append(Vector3(p27.x, 0.0, p27.z + 0.75))
+				_worker.walk(pts, 1.2)
+		3:   # 03:11 — 연기
+			var e: Environment = npcs.level.environment
+			if e:
+				_fog = [e.fog_enabled, e.fog_density, e.fog_light_color]
+				e.fog_enabled = true
+				_fog_tw = create_tween()
+				_fog_tw.tween_property(e, "fog_density", 0.045, 3.0)
+				_fog_tw.parallel().tween_property(e, "fog_light_color", Color(0.09, 0.085, 0.08), 3.0)
+			for c in _crowd:
+				if is_instance_valid(c[0]):
+					c[0].play("sit_nod")
+		4:   # 03:13 — 손님들은 출입문으로, 알바생은 반대로 복도 끝 비상구로
+			for c in _crowd:
+				if is_instance_valid(c[0]):
+					var from: String = g.nearest(c[0].global_position)
+					c[0].walk(g.path(from, "door_in"), 2.6)
+			if is_instance_valid(_worker):
+				for ch in _worker.get_children():
+					if ch is Node3D and String(ch.name).begins_with("VIS_"):
+						ch.queue_free()        # the tray is dropped
+				_worker.walk(g.path(g.nearest(_worker.global_position), "c_e1"), 3.2)
+		5:   # 03:14 — 복도 카메라: 철문을 두드린다
+			if is_instance_valid(_worker):
+				_worker.walk(PackedVector3Array(), 0.0)
+				_worker.global_position = g.pos["c_e1"] + Vector3(0, 0, -0.55)   # where the emergency door was, before the wall
+				_worker.face_point(g.pos["c_e1"] + Vector3(0, 0, -3.0))
+				_worker.play("talk", 0.1, 2.2)
+			focus_cam(3)
+			_big.modulate = Color(0.82, 0.82, 0.82)
+			_bang()
+
+
+var _worker: Node3D
+var _crowd: Array = []
+var _fog: Array = []
+var _fog_tw: Tween
+
+
+func _bang() -> void:
+	for i in 6:
+		if not _recording:
+			return
+		AudioDirector.play("metal_door_bang", null, -6.0)
+		await get_tree().create_timer(0.45).timeout
 
 
 var _hidden_now: Array = []
@@ -266,6 +343,14 @@ func _hide_now(on: bool) -> void:
 
 func _clear_staged() -> void:
 	_hide_now(false)
+	if not cameras.is_empty():
+		cameras[0].fov = 78.0
+	if _fog_tw and _fog_tw.is_valid():
+		_fog_tw.kill()
+	if not _fog.is_empty() and npcs and npcs.level.environment:
+		var e: Environment = npcs.level.environment
+		e.fog_enabled = _fog[0]; e.fog_density = _fog[1]; e.fog_light_color = _fog[2]
+		_fog = []
 	if horror:
 		for a in _staged:
 			if is_instance_valid(a):

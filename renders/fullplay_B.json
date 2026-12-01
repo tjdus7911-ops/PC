@@ -7,13 +7,13 @@
       "ending": false,
       "events": "11/11",
       "game_minutes_equiv": 2.9,
-      "max_nodes": 3020,
+      "max_nodes": 3014,
       "orders_late": 0,
       "orders_open": 5,
-      "real_ms": 1637,
+      "real_ms": 1817,
       "rules_broken": 0,
       "stars": 3,
-      "static_mem_mb": 429.7,
+      "static_mem_mb": 430.1,
       "steps_simulated": 43
     },
     "2": {
@@ -22,14 +22,14 @@
       "ending": false,
       "events": "20/20",
       "game_minutes_equiv": 14.7,
-      "max_nodes": 3030,
+      "max_nodes": 3029,
       "orders_late": 7,
       "orders_open": 5,
-      "real_ms": 8283,
+      "real_ms": 8843,
       "rules_broken": 0,
       "stars": 1,
-      "static_mem_mb": 442.3,
-      "steps_simulated": 61
+      "static_mem_mb": 442.7,
+      "steps_simulated": 66
     },
     "3": {
       "all_events": true,
@@ -37,13 +37,13 @@
       "ending": false,
       "events": "21/21",
       "game_minutes_equiv": 11.5,
-      "max_nodes": 3036,
+      "max_nodes": 3025,
       "orders_late": 7,
       "orders_open": 4,
-      "real_ms": 6300,
+      "real_ms": 6872,
       "rules_broken": 0,
       "stars": 1,
-      "static_mem_mb": 439,
+      "static_mem_mb": 439.4,
       "steps_simulated": 63
     },
     "4": {
@@ -52,13 +52,13 @@
       "ending": false,
       "events": "20/20",
       "game_minutes_equiv": 1.6,
-      "max_nodes": 3009,
+      "max_nodes": 3024,
       "orders_late": 0,
       "orders_open": 6,
-      "real_ms": 868,
+      "real_ms": 1061,
       "rules_broken": 0,
       "stars": 2,
-      "static_mem_mb": 442.3,
+      "static_mem_mb": 448.3,
       "steps_simulated": 64
     },
     "5": {
@@ -67,12 +67,12 @@
       "ending": true,
       "events": "17/17",
       "game_minutes_equiv": 1.7,
-      "max_nodes": 3002,
+      "max_nodes": 2998,
       "orders_late": 0,
       "orders_open": 0,
-      "real_ms": 2174,
+      "real_ms": 2687,
       "rules_broken": 0,
-      "static_mem_mb": 401.8,
+      "static_mem_mb": 402.1,
       "steps_simulated": 52
     }
   },
@@ -86,5 +86,5 @@
   "errors": [],
   "ok": true,
   "save_cleared": true,
-  "wall_seconds": 28.85
+  "wall_seconds": 31.351
 }

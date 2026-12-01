@@ -51,6 +51,9 @@ func _ready() -> void:
 	if opts.get("warp_face", false):
 		_warp = true
 		_head = skel.find_bone("head")
+	if opts.get("big_face", false):
+		_big = true
+		_head = skel.find_bone("head")
 	if opts.get("solid", false):
 		body = AnimatableBody3D.new()
 		body.sync_to_physics = false
@@ -104,7 +107,16 @@ func is_moving() -> bool:
 	return _pi < _path.size()
 
 
+var _big := false
+
+
 func _process(delta: float) -> void:
+	if _big and _head >= 0:
+		# 코앞의 얼굴: 머리가 부풀고, 고개가 꺾인 채 덜덜 떤다
+		var j := sin(Time.get_ticks_msec() * 0.09) * 0.05
+		skel.set_bone_pose_scale(_head, Vector3(1.75, 1.45, 1.6))
+		skel.set_bone_pose_rotation(_head, Quaternion(Vector3(0, 0, 1), 0.32 + j) * Quaternion(Vector3(1, 0, 0), -0.18))
+		return
 	if _warp and _head >= 0:
 		# a face that is wrong: squashed, stretched, tilted
 		skel.set_bone_pose_scale(_head, Vector3(1.25, 0.72, 1.45))

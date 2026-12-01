@@ -265,7 +265,7 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 			"burner", "cooker":
 				if hv and hv.is_cookware():
 					return "올리기"
-				if st.stype == "cooker" and held.kind == "ramen_pack":
+				if st.stype == "cooker" and held.kind in ["ramen_pack", "jjapa_pack"]:
 					return "조리기에 넣기"
 				var pv0 := _vessel_on(st)
 				if hv and hv.vtype in ["bowl", "plate"] and pv0 and not pv0.contents.is_empty():
@@ -291,6 +291,9 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 	if tv == null:
 		if hv and hv.vtype == "cup" and target is Pickable and (target as Pickable).kind == "icetea_powder":
 			return "분말 넣기"
+		if hv and hv.vtype == "bowl" and hv.has("noodle_jjapa") and not hv.has("jjapa_sauce") and target is Pickable \
+				and (target as Pickable).kind == "jjapa_sauce":
+			return "짜장 스프 넣기"
 		return ""
 	if held.kind == "ladle" and tv.vtype == "pot" and not tv.contents.is_empty():
 		return "국자로 젓기" + (" (계란이 터져요)" if tv.has("egg") else "")
@@ -546,8 +549,11 @@ func _cooker_start(st: Station, held: Pickable) -> bool:
 		pot.pickable.drop_at(snap, st.global_rotation.y)
 		pot.on_station = st
 	pot.water = true
-	pot.add("noodle_ramen")
-	pot.add("soup")
+	if held.kind == "jjapa_pack":
+		pot.add("noodle_jjapa")          # 짜파게티: 면만 (짜장 스프는 그릇에)
+	else:
+		pot.add("noodle_ramen")
+		pot.add("soup")
 	if not st.powered:
 		st.set_power(true)
 	_consume_held()
@@ -588,6 +594,18 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 		return false
 	if service and service.use_with(held, target):
 		return true
+	# 간단 버전: 짜파게티 그릇을 든 채 짜장 스프에 E → 그릇에 스프 (스프를 들고 그릇에 E도 됨)
+	var hb := Vessel.of(held)
+	if hb and hb.vtype == "bowl" and target is Pickable and (target as Pickable).kind == "jjapa_sauce" and hb.has("noodle_jjapa"):
+		var sp := target as Pickable
+		if hb.add("jjapa_sauce"):
+			if sp.has_meta("restock_hooked") and sp.picked.is_connected(_on_restock_pick):
+				sp.picked.disconnect(_on_restock_pick)
+				_on_restock_pick(sp)
+			level.pickables.erase(sp)
+			sp.item.queue_free()
+			return true
+		return false
 	if target is DeviceSpot:
 		return false
 	var hv := Vessel.of(held)
@@ -644,7 +662,7 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 
 
 func _use_station(held: Pickable, hv: Vessel, ing: String, tool: bool, st: Station) -> bool:
-	if st.stype == "cooker" and held.kind == "ramen_pack":
+	if st.stype == "cooker" and held.kind in ["ramen_pack", "jjapa_pack"]:
 		return _cooker_start(st, held)
 	if st.stype in ["burner", "cooker"] and hv and hv.vtype in ["bowl", "plate"]:
 		var src := _vessel_on(st)

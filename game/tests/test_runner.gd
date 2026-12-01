@@ -60,6 +60,10 @@ func _ready() -> void:
 		print("\n==== %d checks, %d failed ====" % [results.size(), f10.size()])
 		get_tree().quit(1 if f10.size() > 0 else 0)
 		return
+	if "--only-dbg4" in OS.get_cmdline_user_args():
+		await _dbg_day4()
+		get_tree().quit(0)
+		return
 	if "--only-nights13" in OS.get_cmdline_user_args():
 		await _test_simple_nights()
 		var f13 := results.filter(func(r): return not r[1])
@@ -3332,6 +3336,33 @@ func _test_jump() -> void:
 	check("meh: 탄 김치볶음밥도 받음 — '좀 탔네요. 그냥 먹을게요.', 주문 끝, 잘못 배달 아님(아쉬운 음식 1건)",
 		r1["ok"] and String(r1["line"]).contains(Loc.t("탔네요").substr(0, 2)) and main.orders.open_for_seat(12).is_empty() and OMf.meh == 1
 		and OMf.failed == f0 + 1, "%s %s meh=%d failed=%d" % [r1["ok"], r1["line"], OMf.meh, OMf.failed])
+	# 짜파게티: 봉지 → 조리기 → 익으면 그릇에 (물은 알아서) → 그릇 든 채 짜장 스프 → 배달
+	_empty_hands()
+	var oj: Dictionary = main.orders.create(12, "jjapaghetti")
+	main.orders.accept(oj["id"])
+	GM.select_task(oj["id"])
+	var cookr := _st("ramen_cooker")
+	var jok := await _aim_use(_fresh_of("jjapa_pack"), "pick_up") and await _aim_use(cookr)
+	var jpot: Vessel = CK._vessel_on(cookr)
+	await _wait_until(func(): return jpot and not jpot.contents.is_empty() and FoodDB.state_of("noodle_jjapa", jpot.contents[0]["cook"]) == "ok", 45.0)
+	jok = jok and await _aim_use(_fresh_of("ramen_bowl"), "pick_up")
+	var jb: Pickable = player.held
+	jok = jok and await _aim_use(cookr)
+	jok = jok and await _aim_use(_fresh_of("jjapa_sauce"))
+	var jd: Dictionary = Vessel.of(jb).dish if jb else {}
+	jok = jok and await _aim_use(CK.deliveries[12])
+	check("jjapa: 짜파게티 — 봉지 → 조리기 → 그릇에 담기(물 빠짐) → 짜장 스프 → 12번, 문제 없이 받음",
+		jok and jd.get("menu", "") == "jjapaghetti" and jd.get("problems", ["x"]).is_empty() and main.orders.open_for_seat(12).is_empty(),
+		"%s %s %s" % [jok, str(jd), str(aim_log.slice(-3))])
+	_empty_hands()
+	# 가이드 순서와 다르게 만들어 배달해도(커피 먼저 등) 그 주문의 가이드는 지워짐 → 다음 일이 막히지 않음
+	var am: Dictionary = main.orders.create(12, "americano")
+	main.orders.accept(am["id"])
+	var cupx: Pickable = _fresh_of("plastic_cup")
+	Vessel.of(cupx).dish = {"menu": "americano", "problems": [], "toppings": []}
+	var r2 := OMf.deliver(12, null, CK.deliveries[12].desk_top, [cupx])
+	check("serve: 단계를 건너뛰고 만든 아메리카노를 배달해도 주문 가이드가 사라짐 (남아서 다음 일을 막지 않음)",
+		r2["ok"] and GM.get_task(String(am["id"])) == null, str(GM.tasks.map(func(x): return x.id)))
 	# 주문을 남긴 채 손님이 나가면 주문은 취소 → 쟁반으로 자리 정리 가능
 	var SV2: ServiceSystem = main.service
 	var o16: Dictionary = main.orders.create(16, "hotdog")
@@ -3435,7 +3466,7 @@ func _test_simple_nights() -> void:
 	var SS2: SeatSystem = main.seats
 	check("s-day2: 5 customers incl. 광부123(12)·윤서(26); short menu only; bowl left at 27 last night is back, empty",
 		SS2.in_use_count() == 5 and SS2.seats[12]["nick"] == "광부123" and SS2.seats[26]["nick"] == "윤서" and "empty_bowl_27" in NQ.log_lines
-		and NQ.events.all(func(e): return e[1] != "order" or e[3] in ["egg_ramen", "hotdog", "kimchi_rice", "americano", "soda"])
+		and NQ.events.all(func(e): return e[1] != "order" or e[3] in ["egg_ramen", "hotdog", "kimchi_rice", "americano", "soda", "jjapaghetti"])
 		and not NQ.events.any(func(e): return e[1] in ["request", "toilet_check", "toilet_mirror"]), str(SS2.in_use_count()))
 	await _drive(0, 1)
 	await _answer_phone()
@@ -3512,6 +3543,28 @@ func _test_simple_nights() -> void:
 	check("s-day4: 창고에 그대로 있으면 잡힘", NQ.caught and main.hud.screens.is_ending_open(), "zone=%s" % player.current_zone)
 	main.hud.screens._ending.visible = false
 	GuideManager.pop_suppress("ending")
+	# ---- DAY 4 정전: 차단기 → 다시 떨어짐 → 창고 공구함 퓨즈 → 차단기 → 복구, 복도 끝 사람
+	GameState.reset()
+	await _simple_night(4)
+	NQ._flood()
+	await _wait_until(func(): return GM.get_task("power") != null, 40.0)
+	var pw: GuideTask = GM.get_task("power")
+	var dark: bool = not HD.power_on
+	var board: Interactable = Interactable.by_target["distribution_board"]
+	pw.complete_step("go")
+	board.use()
+	await _secs(1.2)
+	var tripped: bool = not HD.power_on and pw.current().get("id", "") == "fuse" and is_instance_valid(NQ._corridor_figure)
+	board.use()
+	await _frames(3)
+	var still_dark: bool = not HD.power_on
+	NQ._fuse_spot.use()
+	await _frames(3)
+	var got_fuse: bool = pw.current().get("id", "") == "board2"
+	board.use()
+	await _frames(5)
+	check("s-power: 정전 — 차단기를 올리면 잠깐 켜졌다 다시 꺼짐(복도 끝에 사람) → 퓨즈 없이는 안 올라감 → 창고 공구함 퓨즈 → 차단기 → 복구",
+		dark and tripped and still_dark and got_fuse and HD.power_on and pw.is_done(), "dark=%s tripped=%s still=%s fuse=%s on=%s" % [dark, tripped, still_dark, got_fuse, HD.power_on])
 	# ---- DAY 5 + 엔딩 조건
 	GameState.reset()
 	await _simple_night(5)
@@ -3547,13 +3600,28 @@ func _test_simple_nights() -> void:
 	cv.close()
 	cv.open(true)
 	await _secs(7.5)
-	var staged_ok: bool = cv.big_cam == 0 and cv._staged.size() == 1 and is_instance_valid(cv._staged[0]) \
+	var staged_ok: bool = cv.big_cam == 0 and cv._staged.size() >= 2 and is_instance_valid(cv._worker) \
 		and main.npcs.seated.values().all(func(n): return not n.visible)
 	cv.close()
 	await _frames(2)
 	check("s-cctv: 화면 클릭하면 크게·Esc로 4분할, 녹화본은 처음부터 크게 + 2016년 알바생이 CCTV에만 보이고 지금 손님은 숨김, 닫으면 원래대로",
 		big_ok and back_ok and staged_ok and cv._staged.is_empty() and main.npcs.seated.values().all(func(n): return n.visible),
 		"big=%s back=%s staged=%s" % [big_ok, back_ok, staged_ok])
+	# 녹화본 끝 → 화면이 꺼지고 CCTV가 닫히며 코앞에 얼굴 (한 번만), 불·안개는 원래대로
+	var fog0: float = level.environment.fog_density if level.environment else 0.0
+	cv.open(true)
+	var scared := await _wait_until(func(): return "face_scare" in HD.log_lines, 40.0)
+	var closed_ok: bool = not cv.visible
+	await _secs(1.6)
+	var lights_back := true
+	for z in level.lights_by_zone:
+		for l in level.lights_by_zone[z]:
+			lights_back = lights_back and (not is_instance_valid(l) or (l as Light3D).visible)
+	check("s-scare: 녹화본이 끝나면 CCTV가 닫히고 코앞에 그날의 알바생 얼굴(썸네일 점프스케어), 1초 뒤 사라지고 불·안개 복구, 다음엔 다시 안 나옴",
+		scared and closed_ok and lights_back and GameState.flag("tape_scare") and _apps("ghost_worker") == 0
+		and (level.environment == null or absf(level.environment.fog_density - fog0) < 0.001),
+		"scared=%s closed=%s lights=%s flag=%s apps=%d fog=%.4f/%.4f" % [scared, closed_ok, lights_back, GameState.flag("tape_scare"), _apps("ghost_worker"),
+			level.environment.fog_density if level.environment else 0.0, fog0])
 	var scr = main.hud.screens
 	var got := [""]
 	scr.started.connect(func(m): got[0] = m, CONNECT_ONE_SHOT)
@@ -3607,3 +3675,52 @@ func _test_ghost_accept() -> void:
 	var back: float = absf(wrapf(y.rotation.y - y0, -PI, PI))
 	check("glance: 앉은 윤서는 27번 쪽으로 살짝만 돌아보고(0.45 rad 이하) 다시 책상을 봄", turned > 0.05 and turned <= 0.46 and back < 0.05,
 		"turned %.2f back %.2f" % [turned, back])
+
+
+func _dbg_state(tag: String) -> void:
+	print("[dbg] %s m=%.0f orders=%s" % [tag, main.seats.shift_minutes(), str(main.orders.orders.map(func(o): return "%s/%d/%s/%s" % [o["id"], o["seat"], o["menu"], o["status"]]))])
+	for t in GuideManager.tasks:
+		print("[dbg]    task %s cat=%s done=%s step=%s" % [t.id, t.category, t.is_done(), str(t.current().get("text", ""))])
+
+
+func _dbg_day4() -> void:
+	await _simple_night(4)
+	CK = level.cooking
+	NQ.pacing = true
+	NQ.jump_ahead = true
+	main.seats.running = true
+	var served_am := 0
+	for k in 400:
+		await _secs(0.5)
+		if main.hud.is_dialogue_open():
+			main.hud._on_choice(0)
+		for o in main.orders.orders.duplicate():
+			if o.get("ghost", false):
+				continue
+			if o["status"] == "pending":
+				main.orders.accept(o["id"])
+				_dbg_state("accepted " + String(o["menu"]))
+				continue
+			if o["menu"] == "americano":
+				_empty_hands()
+				var cup := _fresh_of("plastic_cup")
+				var ok := await _aim_use(cup, "pick_up")
+				ok = ok and await _aim_use(_st("ice_maker"))
+				ok = ok and await _aim_use(_st("coffee_machine"))
+				ok = ok and await _aim_use(CK.deliveries[o["seat"]])
+				served_am += 1
+				_dbg_state("americano to %d ok=%s %s" % [o["seat"], ok, str(aim_log.slice(-2))])
+			else:
+				var v: Pickable = _fresh_of("ramen_bowl" if o["menu"] == "egg_ramen" else ("plastic_cup" if o["menu"] == "soda" else "plate"))
+				if o["menu"] == "soda":
+					v = _fresh_of("ingr_soda_can") if _fresh_of("ingr_soda_can") else v
+				Vessel.of(v).dish = {"menu": o["menu"], "problems": [], "toppings": ["egg"] if o["menu"] == "egg_ramen" else []}
+				var r: Dictionary = main.orders.deliver(o["seat"], null, CK.deliveries[o["seat"]].desk_top, [v])
+				GuideManager.notify("dish:" + String(o["menu"]))
+				_dbg_state("fake %s to %d ok=%s" % [o["menu"], o["seat"], r["ok"]])
+		for r in main.requests.requests:
+			if r["status"] != "done" and r.get("task"):
+				r["task"].complete_step(r["task"].current().get("id", ""))
+		if NQ.phase == "closing":
+			break
+	_dbg_state("end phase " + NQ.phase)

@@ -883,6 +883,10 @@
   "en": "The alley was quiet. Behind you, the iron door swung shut on its own.",
   "ja": "路地は静かだった。背後で鉄の扉がひとりでに閉まる音がした。"
  },
+ "공구함": {
+  "en": "Toolbox",
+  "ja": "工具箱"
+ },
  "공깃밥": {
   "en": "Bowl of rice",
   "ja": "ご飯"
@@ -1002,6 +1006,10 @@
  "그릇에 밥을 담으세요.": {
   "en": "Put rice in the bowl.",
   "ja": "器にご飯を盛ってください。"
+ },
+ "그릇을 든 채 소스 선반의 짜장 스프에 E. (스프를 들고 그릇에 E도 돼요)": {
+  "en": "Holding the bowl, press E on the jjajang sauce on the sauce shelf. (Or hold the sauce and press E on the bowl)",
+  "ja": "器を持ったままソース棚のジャージャーソースでE。（ソースを持って器にEでもOK）"
  },
  "그릇을 들고 E를 누르거나, 빈 그릇을 조리기 옆에 놓으세요": {
   "en": "Hold a bowl and press E, or set an empty bowl next to the cooker",
@@ -1703,6 +1711,10 @@
   "en": "Soggy, overcooked ramyeon. Like that day.",
   "ja": "のびきったラーメンを。あの日みたいに。"
  },
+ "불이 들어왔다가 다시 나갔다. 타는 냄새… 퓨즈가 나갔다.": {
+  "en": "The lights came on, then died again. A burning smell… the fuse blew.",
+  "ja": "明かりがついて、また消えた。焦げた匂い…ヒューズが飛んだ。"
+ },
  "비상구": {
   "en": "Emergency exit",
   "ja": "非常口"
@@ -1854,6 +1866,10 @@
  "선반에서 점보롤 휴지를 집으세요.": {
   "en": "Take a jumbo toilet roll from the shelf.",
   "ja": "棚からジャンボロールを取ってください。"
+ },
+ "선반에서 짜파게티 봉지를 집으세요.": {
+  "en": "Take a Jjapaghetti packet from the shelf.",
+  "ja": "棚からチャパゲティの袋を取ってください。"
  },
  "선반을 밀어 본다.": {
   "en": "Push the shelf.",
@@ -2287,6 +2303,14 @@
   "en": "The seat next to me is so loud… could you move me?",
   "ja": "隣の席がうるさすぎて…席を移ってもいいですか？"
  },
+ "예비 퓨즈 꺼내기": {
+  "en": "Take a spare fuse",
+  "ja": "予備のヒューズを取る"
+ },
+ "예비 퓨즈를 챙겼다.": {
+  "en": "Got a spare fuse.",
+  "ja": "予備のヒューズを手に入れた。"
+ },
  "오 됐다. 감사해요.": {
   "en": "Oh, it works. Thanks.",
   "ja": "お、直った。ありがとうございます。"
@@ -2603,6 +2627,10 @@
   "en": "There's a burning smell from the electrical room.",
   "ja": "電気室のほうから焦げ臭いにおいがする。"
  },
+ "전기실로 돌아가 퓨즈를 갈고 차단기를 올리세요.": {
+  "en": "Go back to the electrical room, change the fuse and flip the breaker.",
+  "ja": "電気室に戻ってヒューズを替え、ブレーカーを上げてください。"
+ },
  "전기실을 확인하세요.": {
   "en": "Check the electrical room.",
   "ja": "電気室を確認してください。"
@@ -2755,6 +2783,10 @@
   "en": "There's already ramyeon boiling in the cooker",
   "ja": "調理機ではもうラーメンが煮えています"
  },
+ "조리기의 면을 그릇에 담으세요. (물은 알아서 빠져요)": {
+  "en": "Scoop the noodles from the cooker into the bowl. (The water drains by itself)",
+  "ja": "調理器の麺を器に盛ってください。（お湯は自動で切れます）"
+ },
  "조준 광선 첫 충돌 : {0}": {
   "en": "Aim ray first hit : {0}",
   "ja": "照準レイ最初の衝突 : {0}"
@@ -2859,9 +2891,9 @@
   "en": "Pick up",
   "ja": "拾う"
  },
- "짜장라면 봉지": {
-  "en": "Jjajang ramyeon packet",
-  "ja": "ジャジャンラーメンの袋"
+ "짜장 스프 넣기": {
+  "en": "Add jjajang sauce",
+  "ja": "ジャージャーソースを入れる"
  },
  "짜장면 사리": {
   "en": "Jjajang noodles",
@@ -2874,6 +2906,10 @@
  "짜파게티": {
   "en": "Jjapaghetti",
   "ja": "チャパゲティ"
+ },
+ "짜파게티 봉지": {
+  "en": "Jjapaghetti packet",
+  "ja": "チャパゲティの袋"
  },
  "차단기 올리기": {
   "en": "Flip breaker",
@@ -3142,6 +3178,14 @@
  "팬이 아직 덜 달궈졌어요. 잠깐 뒤에 볶으세요": {
   "en": "The pan isn't hot yet. Stir-fry in a moment",
   "ja": "フライパンがまだ温まっていません。少し待ってから炒めてください"
+ },
+ "퓨즈가 나가서 올라가지 않아요. 창고에서 예비 퓨즈를 찾으세요.": {
+  "en": "The fuse is blown, it won't go up. Find a spare fuse in the storage room.",
+  "ja": "ヒューズが飛んでいて上がりません。倉庫で予備のヒューズを探してください。"
+ },
+ "퓨즈가 나갔다. 창고 공구함에서 예비 퓨즈를 찾으세요.": {
+  "en": "The fuse blew. Find a spare fuse in the storage room toolbox.",
+  "ja": "ヒューズが飛んだ。倉庫の工具箱で予備のヒューズを探してください。"
  },
  "프라이팬": {
   "en": "Frying pan",

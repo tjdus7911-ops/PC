@@ -203,6 +203,8 @@ func stir() -> bool:
 func pour_into(dst: Vessel) -> bool:
 	if not is_cookware() or contents.is_empty() or dst == null or not dst.vtype in ["bowl", "plate"]:
 		return false
+	if RecipeBook.QUICK and has("noodle_jjapa"):
+		water = false                    # 간단 버전: 짜파게티 물은 조리기가 알아서 버린다
 	for c in dst.contents:
 		if c["id"] != "rice":
 			return false   # only an empty dish or a bowl of rice (덮밥) can receive

@@ -162,6 +162,8 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3, carried: Array = []) ->
 			orders.erase(o)
 		orders_changed.emit()
 		GuideManager.notify("deliver:%d" % seat)
+		for o in mine:
+			_close_task(o)
 		AudioDirector.play("putdown", desk_top)
 		res["ok"] = true
 		last_line = ""
@@ -229,6 +231,8 @@ func deliver(seat: int, tray: Vessel, desk_top: Vector3, carried: Array = []) ->
 		order_served.emit(o)
 	orders_changed.emit()
 	GuideManager.notify("deliver:%d" % seat)
+	for o in res["served"]:
+		_close_task(o)                   # after the notify, so 'task finished' hooks still run
 	AudioDirector.play("putdown", desk_top)
 	res["ok"] = true
 	res["line"] = RecipeBook.line("ok")
@@ -251,6 +255,16 @@ func _take_off(p: Pickable, tray: Vessel) -> void:
 		if p.item.get_parent() != p.home_parent:
 			p.item.reparent(p.home_parent, true)
 		p.item.rotation = Vector3(0, p.item.rotation.y, 0)
+
+## The order is done: its guide task goes too, whatever steps were skipped or done out of order
+## (coffee before ice, a cup taken early…). A leftover task used to block the next job.
+func _close_task(o: Dictionary) -> void:
+	if not GameState.simple:
+		return                           # the old flow still has "카운터로 돌아가기" after delivering
+	var t: GuideTask = o.get("task")
+	if t and GuideManager.get_task(t.id) != null:
+		GuideManager.remove_task(t.id)
+
 
 func _finish(seat: int, res: Dictionary, count := true) -> Dictionary:
 	if not res["ok"] and count:

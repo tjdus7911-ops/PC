@@ -70,7 +70,7 @@ func _sfx_at_player(id: String, back := 1.6, side := 0.0, vol := 0.0) -> void:
 
 func spawn(id: String, at: Vector3, opts: Dictionary = {}) -> Apparition:
 	var a := Apparition.make(id, opts)
-	if opts.get("warp_face", false):
+	if opts.get("warp_face", false) or opts.get("big_face", false):
 		a.process_priority = 100        # after the AnimationPlayer: the wrong face wins
 	level.add_child(a)
 	a.global_position = at
@@ -198,6 +198,51 @@ func _mirror_scare() -> void:
 	_note("mirror_scare")
 	await get_tree().create_timer(0.55).timeout
 	remove(a)
+	_pre_scare(false)
+	GameState.set_flag("saw_minjae")
+
+
+## 썸네일감 점프스케어: 녹화본이 꺼지는 순간, 코앞에 그날의 알바생 얼굴 (머리가 부푼 채, 아래서 비추는 초록 빛)
+func face_scare() -> void:
+	_note("face_scare")
+	_pre_scare(true)
+	var cam := player.camera
+	var fwd := -cam.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var at := Vector3(player.global_position.x, player.global_position.y - 0.2, player.global_position.z) + fwd * 0.4
+	var a := spawn("ghost_worker", at, {"big_face": true})
+	# 그 순간 불이 나간다: 얼굴만, 아래에서
+	var lit: Array = []
+	for z in level.lights_by_zone:
+		for l in level.lights_by_zone[z]:
+			if is_instance_valid(l) and (l as Light3D).visible:
+				(l as Light3D).visible = false
+				lit.append(l)
+	var amb: float = level.environment.ambient_light_energy if level.environment else 0.0
+	if level.environment:
+		level.environment.ambient_light_energy = 0.05
+	a.face_point(player.global_position)
+	a.play("idle", 0.0)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.5, 0.95, 0.55)
+	glow.light_energy = 3.5
+	glow.omni_range = 1.3
+	glow.shadow_enabled = true
+	level.add_child(glow)
+	glow.global_position = at + Vector3(0, 1.2, 0) - fwd * 0.22
+	_jolt()
+	AudioDirector.play("hor_stinger", cam.global_position, 6.0)
+	AudioDirector.play("scream_distant", at + Vector3.UP * 1.5, 4.0)
+	scare.emit("face")
+	await get_tree().create_timer(1.15).timeout
+	remove(a)
+	glow.queue_free()
+	for l in lit:
+		if is_instance_valid(l) and power_on:
+			(l as Light3D).visible = true
+	if level.environment:
+		level.environment.ambient_light_energy = amb
 	_pre_scare(false)
 	GameState.set_flag("saw_minjae")
 

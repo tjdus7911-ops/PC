@@ -25,7 +25,11 @@ func _ready() -> void:
 		await _shot(o.path_join("v0133_cctv_grid.png"))
 		main.hud.cctv.close()
 		main.hud.cctv.open(true)
-		await _wait(8.0)
+		await _wait(1.5)
+		await _shot(o.path_join("v0137_tape_0302.png"))
+		await _wait(5.5)
+		await _shot(o.path_join("v0137_tape_0309.png"))
+		await _wait(1.0)
 		for a in main.hud.cctv._staged:
 			print("staged ", a.global_position, " layers ", a.model.find_children("*", "MeshInstance3D", true, false).map(func(m): return m.layers).slice(0, 2))
 		var cam0: Camera3D = main.hud.cctv.cameras[0]
@@ -33,8 +37,23 @@ func _ready() -> void:
 			print("proj ", cam0.unproject_position(a.global_position + Vector3.UP), " behind ", cam0.is_position_behind(a.global_position), " vis ", a.visible, " model ", a.model != null)
 		print("cam ", main.hud.cctv.cameras[0].global_position, " seat27 ", main.npcs.seat_point(27), " path ", main.npcs.graph.path("counter_front", "seat_27").size())
 		await _shot(o.path_join("v0133_cctv_tape1.png"))
-		await _wait(7.5)
-		await _shot(o.path_join("v0133_cctv_tape2.png"))
+		await _wait(2.0)
+		await _shot(o.path_join("v0137_tape_0313.png"))
+		await _wait(3.4)
+		await _shot(o.path_join("v0137_tape_0314.png"))
+		get_tree().quit()
+		return
+	if "--scare" in OS.get_cmdline_user_args():
+		while not main.npcs.ready_done:
+			await get_tree().process_frame
+		main.seats.running = false
+		var pp: Player = main.player
+		_place(pp, Vector3(9.0, 0.0, -1.95), 0.35, -5.0)
+		main.hud.visible = false
+		await _wait(0.8)
+		main.horror.face_scare()
+		await _wait(0.35)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v0137_face_scare.png"))
 		get_tree().quit()
 		return
 	if "--title" in OS.get_cmdline_user_args():

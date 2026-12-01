@@ -204,6 +204,12 @@ func _work_tasks(m: Node) -> void:
 			# a person to talk to (김 사장's hand-over): walk up to them — it starts by itself
 			_go(m, GuideManager.target_position(String(st.get("target", ""))))
 			return
+		elif (on.begins_with("board:") or on.begins_with("fuse:")) and _stuck[key] <= 2:
+			var bt: Interactable = Interactable.by_target.get(String(st.get("target", "")))
+			if bt and is_instance_valid(bt):
+				_go(m, bt.global_position)
+				bt.use()
+				return
 		elif on.begins_with("answer:"):
 			var ph: Interactable = Interactable.by_target.get("desk_phone")
 			if ph and _stuck[key] <= 3:

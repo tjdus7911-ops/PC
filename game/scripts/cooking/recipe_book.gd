@@ -63,7 +63,7 @@ static func identify(v) -> Dictionary:
 				menu = "jjapaghetti"
 				cook_items = ["noodle_jjapa"]
 				if not has.call("jjapa_sauce"):
-					problems.append("wrong")
+					problems.append("missing:jjapa_sauce" if QUICK else "wrong")
 				if v.broth:
 					problems.append("watery")
 			elif has.call("noodle_buldak"):
@@ -197,7 +197,7 @@ static var QUICK := true
 
 ## Guide steps for one order (seat number, menu, extra toppings).
 static func steps_for(menu: String, seat: int, extras: Array) -> Array:
-	if QUICK and menu in ["egg_ramen", "hotdog", "soda", "americano"]:
+	if QUICK and menu in ["egg_ramen", "hotdog", "soda", "americano", "jjapaghetti"]:
 		return quick_steps(menu, seat, extras)
 	var s: Array = [{"id": "accept", "text": "관리 PC에서 주문을 접수하세요.", "target": "counter_pc"}]
 	var extra_steps: Array = []
@@ -300,6 +300,13 @@ static func quick_steps(menu: String, seat: int, extras: Array) -> Array:
 			s += [_st("frozen", "냉동고에서 핫도그를 꺼내세요.", "freezer", "pickup:hotdog_frozen"),
 				_st("micro", "전자레인지에 데우세요.", "microwave", "heated:hotdog"),
 				_st("plate", "접시에 올리세요. (케첩은 이미 뿌려져 있어요)", "plate_shelf", "dish:hotdog")]
+		"jjapaghetti":
+			s += [_st("pack", "선반에서 짜파게티 봉지를 집으세요.", "noodle_shelf", "pickup:jjapa_pack"),
+				_st("cooker", "라면 조리기에 넣으세요. (물·불은 자동)", "ramen_cooker", "add:noodle_jjapa"),
+				_st("wait", "면이 익을 때까지 기다리세요.", "ramen_cooker", "cooked:noodle_jjapa"),
+				_st("bowl", "그릇을 집으세요.", "bowl_shelf", "pickup:ramen_bowl"),
+				_st("serve", "조리기의 면을 그릇에 담으세요. (물은 알아서 빠져요)", "ramen_cooker", "pour:pot"),
+				_st("sauce", "그릇을 든 채 소스 선반의 짜장 스프에 E. (스프를 들고 그릇에 E도 돼요)", "sauce_shelf", "add:jjapa_sauce")]
 		"americano":
 			s += [_st("cup", "컵을 집으세요.", "cup_stack", "pickup:plastic_cup"),
 				_st("ice", "제빙기에서 얼음을 담으세요.", "ice_maker", "ice:cup"),

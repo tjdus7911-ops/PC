@@ -47,28 +47,28 @@ const NIGHTS_SIMPLE := {
 		[40, "chat27"], [50, "walkin", "cust_puffer", 3], [75, "order", 8, "americano", []], [95, "logout", 20],
 		[115, "order", 26, "soda", []], [140, "wet27"], [170, "order", 16, "soda", []],
 		[200, "logout", 8], [215, "memo"], [230, "order", 12, "kimchi_rice", []], [250, "cctv27"], [270, "vanish27"],
-		[300, "follow_steps"], [330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "soda", []], [480, "close"],
+		[300, "follow_steps"], [330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "jjapaghetti", []], [480, "close"],
 	],
 	3: [
 		[0, "phone", "d3"], [5, "order", 12, "egg_ramen", []], [30, "order", 19, "hotdog", []],
 		[45, "monitors"], [55, "typing27"], [70, "order", 6, "americano", []], [90, "memo"], [100, "logout", 33],
 		[120, "order", 26, "soda", []], [140, "yunseo27"], [160, "walkin", "cust_late_f", 3],
 		[175, "phone_static"], [190, "order", 19, "kimchi_rice", []], [220, "order", 12, "soda", []], [250, "logout", 6],
-		[270, "chat27"], [300, "ghost27", "soggy"], [340, "order", 26, "egg_ramen", []], [380, "whisper"],
+		[270, "chat27"], [300, "ghost27", "soggy"], [340, "order", 26, "jjapaghetti", []], [380, "whisper"],
 		[420, "logout", 19], [480, "close"],
 	],
 	4: [
 		[0, "phone", "d4"], [5, "order", 8, "egg_ramen", []], [20, "order", 13, "hotdog", []],
 		[35, "lights"], [45, "order", 26, "soda", []], [70, "logout", 21], [100, "apron"], [115, "memo"],
 		[130, "order", 13, "americano", []], [150, "order", 8, "kimchi_rice", []], [175, "chat27"],
-		[200, "order", 26, "egg_ramen", []], [215, "follow_steps"], [230, "order", 13, "soda", []], [260, "monitors"], [300, "flood"],
+		[200, "order", 26, "jjapaghetti", []], [215, "follow_steps"], [230, "order", 13, "soda", []], [260, "monitors"], [300, "flood"],
 		[360, "order", 8, "americano", []], [380, "order", 26, "soda", []], [430, "logout", 8], [480, "close"],
 	],
 	5: [
 		[0, "phone_static"], [5, "order", 9, "egg_ramen", []], [20, "order", 15, "hotdog", []],
 		[35, "memo"], [50, "smoke"], [60, "order", 26, "soda", []], [70, "chat27"], [80, "order", 30, "americano", []],
 		[100, "wall_knock"], [115, "lights"], [130, "order", 9, "kimchi_rice", []], [150, "order", 15, "soda", []],
-		[190, "door_bang"], [210, "order", 26, "egg_ramen", []], [250, "logout", 30],
+		[190, "door_bang"], [210, "order", 26, "jjapaghetti", []], [250, "logout", 30],
 		[280, "vanish_all"], [315, "finale"],
 	],
 }
@@ -114,7 +114,7 @@ func start() -> void:
 	var dist: Interactable = Interactable.by_target.get("distribution_board")
 	if dist:
 		dist.verb = "차단기 올리기"
-		dist.used.connect(func(_id): if horror and not horror.power_on: horror.restore_power())
+		dist.used.connect(func(_id): _on_board_used())
 	horror.power_restored.connect(_on_power_restored)
 	if GameState.simple:
 		npcs.walkin_ready.connect(_on_walkin_ready)
@@ -264,10 +264,118 @@ func _on_stall(id: String) -> void:
 func _flood() -> void:
 	_note("flood")
 	await horror.order_flood()
+	if GameState.simple:
+		_fuse_state = 0
+		GuideManager.add_task(GuideTask.make("power", "정전 — 전기실 차단기", [
+			{"id": "go", "text": "손전등(F)을 켜고 전기실로 가세요.", "target": "electrical_room", "kind": "destination", "complete_on": "zone:electrical_room", "point": true},
+			{"id": "board", "text": "배전반의 차단기를 올리세요.", "target": "distribution_board", "complete_on": "board:tried", "point": true},
+			{"id": "fuse", "text": "퓨즈가 나갔다. 창고 공구함에서 예비 퓨즈를 찾으세요.", "target": "fuse_box", "complete_on": "fuse:taken", "point": true},
+			{"id": "board2", "text": "전기실로 돌아가 퓨즈를 갈고 차단기를 올리세요.", "target": "distribution_board", "complete_on": "board:fixed", "point": true},
+		], "story"), true)
+		_setup_fuse_box()
+		return
 	GuideManager.add_task(GuideTask.make("power", "정전 — 전기실 차단기", [
 		{"id": "go", "text": "손전등(F)을 켜고 전기실로 가세요.", "target": "electrical_room", "kind": "destination", "complete_on": "zone:electrical_room"},
 		{"id": "board", "text": "배전반의 차단기를 올리세요.", "target": "distribution_board", "complete_on": "interact:distribution_board"},
 	], "work"), true)
+
+
+# ------------------------------------------------------------------ v0.13.7 간단 버전 정전: 한 번에 안 끝난다
+var _fuse_state := 0                   ## 0 처음 · 1 차단기가 다시 떨어짐(퓨즈 필요) · 2 퓨즈를 챙김 · 3 복구
+var _fuse_spot: Interactable
+var _fuse_mesh: MeshInstance3D
+var _corridor_figure: Apparition
+
+
+func _on_board_used() -> void:
+	if horror == null or horror.power_on:
+		return
+	if not GameState.simple or day != 4:
+		horror.restore_power()
+		return
+	match _fuse_state:
+		0:
+			_fuse_state = 1
+			_note("board_tripped")
+			AudioDirector.play("power_up", npcs.player.global_position, -6.0)
+			_flash_power()
+			GuideManager.notify("board:tried")
+		1:
+			hud.flash_hint("퓨즈가 나가서 올라가지 않아요. 창고에서 예비 퓨즈를 찾으세요.")
+			AudioDirector.play("power_down", npcs.player.global_position, -10.0)
+		2:
+			_fuse_state = 3
+			_note("board_fixed")
+			GuideManager.notify("board:fixed")
+			horror.restore_power()
+
+
+## 잠깐 불이 들어왔다가 — 지직, 다시 꺼진다. 그 사이 복도 끝에 누가 서 있었다.
+func _flash_power() -> void:
+	var ls: Array = []
+	for z in level.lights_by_zone:
+		ls += level.lights_by_zone[z]
+	for l in ls:
+		if is_instance_valid(l):
+			(l as Light3D).visible = true
+			(l as Light3D).light_energy = float((l as Light3D).get_meta("base_energy", 0.5))
+	await get_tree().create_timer(0.7).timeout
+	AudioDirector.play("power_down", npcs.player.global_position, 0.0)
+	for l in ls:
+		if is_instance_valid(l):
+			(l as Light3D).visible = false
+	hud.toast("chat", "", "불이 들어왔다가 다시 나갔다. 타는 냄새… 퓨즈가 나갔다.", 5.0)
+	horror.whisper()
+	horror.follow_steps(30.0)
+	_corridor_figure = horror.spawn("ghost_worker", npcs.graph.pos["c_e1"] + Vector3(0, 0, 0), {})
+	_corridor_figure.face_point(npcs.graph.pos["c_storage"])
+
+
+func _setup_fuse_box() -> void:
+	var at: Vector3 = npcs.graph.pos["storage_in"] + Vector3(0.55, 0.0, -0.45)
+	var space: PhysicsDirectSpaceState3D = (level as Node3D).get_world_3d().direct_space_state
+	var rq := PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.2, 0), at - Vector3(0, 0.3, 0), 0xFFFFFFFF & ~Interactable.LAYER_INTERACT)
+	var hit: Dictionary = space.intersect_ray(rq)
+	if not hit.is_empty():
+		at = hit["position"]
+	_fuse_mesh = MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.32, 0.16, 0.2)
+	_fuse_mesh.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.75, 0.12, 0.08)
+	mat.roughness = 0.5
+	_fuse_mesh.material_override = mat
+	level.add_child(_fuse_mesh)
+	_fuse_mesh.global_position = at + Vector3(0, 0.08, 0)
+	_fuse_spot = Interactable.new()
+	_fuse_spot.name = "INT_fuse_box"
+	_fuse_spot.target_id = "fuse_box"
+	_fuse_spot.display_name = "공구함"
+	_fuse_spot.verb = "예비 퓨즈 꺼내기"
+	_fuse_spot.box_size = Vector3(0.5, 0.4, 0.4)
+	level.add_child(_fuse_spot)
+	_fuse_spot.global_position = at + Vector3(0, 0.12, 0)
+	_fuse_spot.used.connect(func(_id): _take_fuse())
+	GuideManager.register_target("fuse_box", _fuse_spot, {"label": "공구함"})
+
+
+func _take_fuse() -> void:
+	if _fuse_state != 1:
+		return
+	_fuse_state = 2
+	_note("fuse_taken")
+	AudioDirector.play("pickup_metal", _fuse_spot.global_position)
+	GuideManager.notify("fuse:taken")
+	GuideManager.unregister_target("fuse_box")
+	hud.toast("chat", "", "예비 퓨즈를 챙겼다.", 3.0)
+	if is_instance_valid(_corridor_figure):
+		horror.remove(_corridor_figure)
+	# 창고를 나서는 순간: 등 뒤 선반 쪽에서 쿵.
+	await get_tree().create_timer(1.6).timeout
+	_knock_at(3, Vector3(13.4, 1.0, -14.8))
+	await get_tree().create_timer(1.8).timeout
+	horror._sfx_at_player("breath_close", 0.5, 0.0, 0.0)
 
 
 func _on_power_restored() -> void:
@@ -386,6 +494,14 @@ func play_ending(code: String) -> void:
 # ================================================================== v0.13 간단 버전 DAY 2~5
 func _simple_process(delta: float) -> void:
 	var pl: Player = npcs.player
+	# 정전 중 복도 끝의 사람: 손전등으로 비추면 사라진다
+	if is_instance_valid(_corridor_figure) and horror.gaze(_corridor_figure.global_position + Vector3.UP * 1.4) > 0.97 \
+			and pl.global_position.distance_to(_corridor_figure.global_position) < 9.0 and pl.flashlight.visible:
+		AudioDirector.play("hor_stinger", pl.global_position, -2.0)
+		horror._jolt()
+		horror.remove(_corridor_figure)
+		_corridor_figure = null
+		_note("corridor_figure_gone")
 	# 젖은 손님 / 앞치마 청년: 다가가면 말을 건다 (Esc로 닫았으면 E로 다시)
 	if is_instance_valid(wet) and wet.state == "at_counter" and not _wet_talked and not hud.is_dialogue_open() \
 			and pl.global_position.distance_to(wet.global_position) < 2.2:

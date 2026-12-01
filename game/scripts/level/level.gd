@@ -28,7 +28,7 @@ const PICKABLES := [
 	["ramen_pack_", "ramen_pack", "라면 봉지", "ramen_shelf", "plastic_bag"],
 	["noodle_", "ramen_noodle", "라면 사리", "ramen_shelf", "plastic_bag"],
 	["soup_", "soup_packet", "라면 스프", "soup", "plastic_bag"],
-	["jjapa_pack_", "jjapa_pack", "짜장라면 봉지", "noodle_shelf", "plastic_bag"],
+	["jjapa_pack_", "jjapa_pack", "짜파게티 봉지", "noodle_shelf", "plastic_bag"],
 	["buldak_pack_", "buldak_pack", "불꽃볶음면 봉지", "noodle_shelf", "plastic_bag"],
 	["jjapa_sauce_", "jjapa_sauce", "짜장소스", "sauce_shelf", "plastic_bag"],
 	["buldak_sauce_", "buldak_sauce", "불꽃소스", "sauce_shelf", "plastic_bag"],
