@@ -60,6 +60,25 @@ func _ready() -> void:
 		print("\n==== %d checks, %d failed ====" % [results.size(), f10.size()])
 		get_tree().quit(1 if f10.size() > 0 else 0)
 		return
+	if "--only-dbgp" in OS.get_cmdline_user_args():
+		await _simple_night(4)
+		CK = level.cooking
+		NQ.pacing = true
+		NQ.jump_ahead = true
+		main.seats.running = true
+		var fl: Array = []
+		for i in NQ.events.size():
+			if int(NQ.events[i][0]) < 300:
+				fl.append(i)
+		NQ.fired = fl
+		NQ.phase = "work"
+		GM.clear()
+		for k in 60:
+			await _secs(0.5)
+			if k % 4 == 0:
+				print("[dbg] t%d m=%.1f power=%s fuse=%d tasks=%s" % [k, main.seats.shift_minutes(), HD.power_on, NQ._fuse_state, str(GuideManager.tasks.map(func(x): return "%s/%s/%s" % [x.id, x.category, x.current().get("id","")]))])
+		get_tree().quit(0)
+		return
 	if "--only-dbg4" in OS.get_cmdline_user_args():
 		await _dbg_day4()
 		get_tree().quit(0)
@@ -3493,7 +3512,7 @@ func _test_simple_nights() -> void:
 	check("s-day2: 5 customers incl. 광부123(12)·윤서(26); short menu only; bowl left at 27 last night is back, empty",
 		SS2.in_use_count() == 5 and SS2.seats[12]["nick"] == "광부123" and SS2.seats[26]["nick"] == "윤서" and "empty_bowl_27" in NQ.log_lines
 		and NQ.events.all(func(e): return e[1] != "order" or e[3] in ["egg_ramen", "hotdog", "kimchi_rice", "americano", "soda", "jjapaghetti"])
-		and not NQ.events.any(func(e): return e[1] in ["request", "toilet_check", "toilet_mirror"]), str(SS2.in_use_count()))
+		and not NQ.events.any(func(e): return e[1] in ["request", "toilet_mirror"]), str(SS2.in_use_count()))
 	await _drive(0, 1)
 	await _answer_phone()
 	check("s-day2: 사장님 전화 — 27번 비워 두라는 말", "answered:d2" in main.phone.log_lines)
@@ -3676,6 +3695,7 @@ func _test_simple_nights() -> void:
 	await _put(Vector3(9.6, 0.05, -3.4), PI)
 	NQ._all_stare()
 	await _secs(2.8)
+	var dark_ok: bool = NQ.scene_lock and level.environment.ambient_light_energy < 0.01
 	var faced := true
 	for n in who:
 		var to: Vector3 = player.global_position - n.global_position
@@ -3685,16 +3705,30 @@ func _test_simple_nights() -> void:
 	for k in who.size():
 		back = back and absf(wrapf(who[k].rotation.y - rot0[k], -PI, PI)) < 0.25
 	check("s-voices: 밤마다 알바생 혼잣말·손님 중얼거림이 시간표에, 혼잣말은 화면 아래 자막, 손님은 말풍선 / DAY 5 막판 전원이 나를 보고 웃다가 다시 모니터로",
-		voices_ok and self_ok and mut_ok and who.size() >= 3 and faced and back and "all_stare" in NQ.log_lines and AudioDirector.variants.has("giggle"),
+		voices_ok and self_ok and mut_ok and who.size() >= 3 and faced and back and "all_stare" in NQ.log_lines and AudioDirector.variants.has("giggle")
+		and dark_ok and not NQ.scene_lock,
 		"voices=%s self=%s mut=%s n=%d faced=%s back=%s" % [voices_ok, self_ok, mut_ok, who.size(), faced, back])
+	# 화장실 이야기 (DAY 2 맨 끝 칸, DAY 3 거울), 귀신 뒤 혼잣말, DAY 5 장면 중엔 시간·손님이 그대로
+	var toilet_ok: bool = NQ.NIGHTS_SIMPLE[2].any(func(e): return e[1] == "toilet_check") and NQ.NIGHTS_SIMPLE[3].any(func(e): return e[1] == "toilet_mirror")
+	NQ._start_toilet_check()
+	await _frames(2)
+	var tt: GuideTask = GM.get_task("toilet_check")
+	toilet_ok = toilet_ok and tt != null and tt.category == "request" and GM.selected_id == "toilet_check"
+	GM.remove_task("toilet_check")
+	NQ._scares_seen = 0
+	NQ._after_scare("mirror")
+	await _secs(1.4)
+	var after_ok: bool = main.hud.last_self_line == NQ.AFTER_SCARE[0]
+	check("s-toilet: DAY 2 '맨 끝 칸이 잠겨 있어요'(손님 채팅) → 화장실 확인, DAY 3 거울 / 귀신이 튀어나온 뒤 '헉… 헉… 방금 그건 뭐였지?'",
+		toilet_ok and after_ok, "toilet=%s after=%s %s" % [toilet_ok, after_ok, main.hud.last_self_line])
 	HD.chase("c_end")
 	await _put(main.npcs.graph.pos["c_mid"] + Vector3(0, 0.05, 0), 0.0)
 	await _frames(3)
 	var d0: float = HD._chaser.global_position.distance_to(player.global_position)
-	await _secs(2.0)
+	await _secs(3.6)
 	var d1: float = HD._chaser.global_position.distance_to(player.global_position) if is_instance_valid(HD._chaser) else 0.0
 	check("s-chase: DAY 5 추격자는 DAY 4·녹화본의 그 알바생(고개 꺾임), 2초 동안 실제로 다가옴(제자리걸음 아님)",
-		HD._chaser != null and HD._chaser.char_id == "ghost_worker" and d0 - d1 > 1.8, "d0=%.1f d1=%.1f" % [d0, d1])
+		HD._chaser != null and HD._chaser.char_id == "ghost_worker" and d0 - d1 > 1.2, "d0=%.1f d1=%.1f" % [d0, d1])
 	HD._chase_t = 999.0
 	await _secs(1.0)
 	GameState.set_flag("rules_broken", 3)

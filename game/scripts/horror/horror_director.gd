@@ -401,7 +401,7 @@ func power_cut() -> void:
 			L.visible = false            # off, not just black: frees the per-object light budget for the flashlight
 	if level.environment:
 		_base_energy["ambient"] = level.environment.ambient_light_energy
-		level.environment.ambient_light_energy = 0.012
+		level.environment.ambient_light_energy = 0.004
 	for num in seats.seats:
 		seats.set_screen(num, "monitor_off")
 	_set_tubes(false)
@@ -477,6 +477,11 @@ func vanish_all() -> void:
 
 
 ## The burnt figure comes up the back corridor. Hide in the storage room and shut the door.
+## 처음엔 걷듯이, 점점 빨라진다 (간단 버전)
+func _chase_speed() -> float:
+	return minf(2.8, 2.0 + _chase_t * 0.12) if GameState.simple else 2.8
+
+
 func chase(from_node := "c_toilet") -> void:
 	_note("chase")
 	GuideManager.set_chase(true)
@@ -489,6 +494,8 @@ func chase(from_node := "c_toilet") -> void:
 	var pant := AudioDirector.add_loop("panting", player, player.global_position, 3.0)
 	_chase_t = 0.0
 	var result := false
+	if GameState.simple:
+		await get_tree().create_timer(1.6).timeout       # 먼저 모습만 — 뛸 틈을 준다
 	while true:
 		await get_tree().create_timer(0.25).timeout
 		_chase_t += 0.25
@@ -505,7 +512,7 @@ func chase(from_node := "c_toilet") -> void:
 			break
 		# re-path toward the player (straight line when close)
 		if d < 3.0:
-			_chaser.walk(PackedVector3Array([Vector3(player.global_position.x, 0, player.global_position.z)]), 2.8)
+			_chaser.walk(PackedVector3Array([Vector3(player.global_position.x, 0, player.global_position.z)]), _chase_speed())
 		else:
 			var from := npcs.graph.nearest(_chaser.global_position)
 			var to := npcs.graph.nearest(player.global_position)
@@ -515,7 +522,7 @@ func chase(from_node := "c_toilet") -> void:
 			var here := _chaser.global_position
 			while pts.size() >= 2 and here.distance_to(pts[1]) <= pts[0].distance_to(pts[1]) + 0.05:
 				pts.remove_at(0)
-			_chaser.walk(pts, 2.8)
+			_chaser.walk(pts, _chase_speed())
 		if _chase_t > 90.0:
 			result = true          # it gives up eventually (accessibility: no endless chase)
 			break

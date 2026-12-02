@@ -46,14 +46,14 @@ const NIGHTS_SIMPLE := {
 		[0, "phone", "d2"], [5, "order", 12, "egg_ramen", []], [25, "order", 16, "hotdog", []],
 		[40, "chat27"], [50, "walkin", "cust_puffer", 3], [75, "order", 8, "americano", []], [95, "logout", 20],
 		[115, "order", 26, "soda", []], [140, "wet27"], [170, "order", 16, "soda", []],
-		[200, "logout", 8], [215, "memo"], [230, "order", 12, "kimchi_rice", []], [250, "cctv27"], [270, "vanish27"],
+		[180, "toilet_check"], [200, "logout", 8], [215, "memo"], [230, "order", 12, "kimchi_rice", []], [250, "cctv27"], [270, "vanish27"],
 		[300, "follow_steps"], [330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "jjapaghetti", []], [480, "close"],
 	],
 	3: [
 		[0, "phone", "d3"], [5, "order", 12, "egg_ramen", []], [30, "order", 19, "hotdog", []],
 		[45, "monitors"], [55, "typing27"], [70, "order", 6, "americano", []], [90, "memo"], [100, "logout", 33],
 		[120, "order", 26, "soda", []], [140, "yunseo27"], [160, "walkin", "cust_late_f", 3],
-		[175, "phone_static"], [190, "order", 19, "kimchi_rice", []], [220, "order", 12, "soda", []], [250, "logout", 6],
+		[175, "phone_static"], [190, "order", 19, "kimchi_rice", []], [205, "toilet_mirror"], [220, "order", 12, "soda", []], [250, "logout", 6],
 		[270, "chat27"], [300, "ghost27", "soggy"], [340, "order", 26, "jjapaghetti", []], [380, "whisper"],
 		[420, "logout", 19], [480, "close"],
 	],
@@ -118,6 +118,7 @@ func start() -> void:
 		dist.verb = "차단기 올리기"
 		dist.used.connect(func(_id): _on_board_used())
 	horror.power_restored.connect(_on_power_restored)
+	horror.scare.connect(_after_scare)
 	if GameState.simple:
 		npcs.walkin_ready.connect(_on_walkin_ready)
 		npcs.talk_hooks.append(_talk_hook)
@@ -412,7 +413,7 @@ func _run_chase() -> void:
 	GuideManager.add_task(GuideTask.make("escape", "도망치세요", [
 		{"id": "hide", "text": "창고에 숨어 문을 닫으세요.", "target": "storage", "kind": "destination", "complete_on": "chase:hidden"},
 	], "story"), true)
-	horror.chase("c_toilet")
+	horror.chase("toilet_in" if GameState.simple else "c_toilet")   # 간단 버전: 화장실 안쪽에서 — 숨을 틈이 있게
 	var ok: bool = await horror.chase_done
 	if not ok:
 		# caught: black, then back in the corridor's far end to try again
@@ -498,6 +499,9 @@ func play_ending(code: String) -> void:
 # ================================================================== v0.13 간단 버전 DAY 2~5
 func _simple_process(delta: float) -> void:
 	var pl: Player = npcs.player
+	# 정전 중엔 차단기 미션이 늘 맨 앞 (주문 폭주·자리 정리에 묻혀 '사라진' 것처럼 보이던 문제)
+	if not horror.power_on and GuideManager.get_task("power") != null and GuideManager.selected_id != "power":
+		GuideManager.select_task("power")
 	# 정전 중 복도 끝의 사람: 손전등으로 비추면 사라진다
 	if is_instance_valid(_corridor_figure) and horror.gaze(_corridor_figure.global_position + Vector3.UP * 1.4) > 0.97 \
 			and pl.global_position.distance_to(_corridor_figure.global_position) < 9.0 and pl.flashlight.visible:
@@ -506,6 +510,7 @@ func _simple_process(delta: float) -> void:
 		horror.remove(_corridor_figure)
 		_corridor_figure = null
 		_note("corridor_figure_gone")
+		_after_scare("corridor")
 	# 젖은 손님 / 앞치마 청년: 다가가면 말을 건다 (Esc로 닫았으면 E로 다시)
 	if is_instance_valid(wet) and wet.state == "at_counter" and not _wet_talked and not hud.is_dialogue_open() \
 			and pl.global_position.distance_to(wet.global_position) < 2.2:
@@ -819,13 +824,17 @@ var face_lights: Array = []
 func _all_stare() -> void:
 	_note("all_stare")
 	var pl: Player = npcs.player
+	scene_lock = true                    # 다음 일·손님 증발이 이 장면 도중에 끼어들지 않게
 	var who: Array = npcs.seated.values().filter(func(n): return is_instance_valid(n) and n.state == "seated")
-	var ls: Array = level.lights_by_zone.get("hall", [])
 	var energy: Dictionary = {}
-	for l in ls:
-		if is_instance_valid(l):
-			energy[l] = (l as Light3D).light_energy
-			(l as Light3D).light_energy *= 0.35
+	for z in level.lights_by_zone:
+		for l in level.lights_by_zone[z]:
+			if is_instance_valid(l) and (l as Light3D).visible:
+				energy[l] = (l as Light3D).light_energy
+				(l as Light3D).light_energy *= 0.12
+	var amb: float = level.environment.ambient_light_energy if level.environment else 0.0
+	if level.environment:
+		level.environment.ambient_light_energy = 0.006
 	AudioDirector.set_snapshot("silence")
 	for num in seats.seats:
 		if seats.seats[num]["status"] == "in_use":
@@ -849,6 +858,7 @@ func _all_stare() -> void:
 		AudioDirector.play("giggle", n.global_position + Vector3.UP * 1.2, 0.0)
 		i += 1
 		await get_tree().create_timer(0.18).timeout
+	hud.say_self("왜… 다들 나를 보고 있어.", 3.5)
 	await get_tree().create_timer(2.2).timeout
 	for n in who:
 		if is_instance_valid(n):
@@ -865,9 +875,28 @@ func _all_stare() -> void:
 	for l in energy:
 		if is_instance_valid(l):
 			(l as Light3D).light_energy = energy[l]
+	if level.environment:
+		level.environment.ambient_light_energy = amb
+	scene_lock = false
 	for num in seats.seats:
 		var s: Dictionary = seats.seats[num]
 		if s["status"] == "in_use" and int(s.get("screen", 0)) > 0:
 			seats.set_screen(num, SeatSystem.SCREEN_GAMES[int(s["screen"]) - 1])
 	AudioDirector.set_snapshot("normal")
 	hud.say_self("…방금 뭐였지.", 3.5)
+
+
+## v0.13.10 귀신이 튀어나온 뒤: 숨을 몰아쉬며 혼잣말 (처음엔 "헉… 헉… 방금 그건 뭐였지?")
+const AFTER_SCARE := ["헉… 헉… 방금 그건 뭐였지?", "…또야. 방금 분명히 있었어.", "숨이… 잘 안 쉬어져.", "보지 마. 아무것도 못 본 거야."]
+var _scares_seen := 0
+
+
+func _after_scare(kind: String) -> void:
+	if not GameState.simple or kind in ["stare"]:
+		return
+	await get_tree().create_timer(1.0).timeout
+	var pl: Player = npcs.player
+	AudioDirector.play("breath_close", pl.global_position, -2.0)
+	hud.say_self(AFTER_SCARE[mini(_scares_seen, AFTER_SCARE.size() - 1)], 3.5)
+	_scares_seen += 1
+	_note("after_scare:" + kind)

@@ -43,6 +43,7 @@ var day := 1
 const IDLE_SPEEDUP := 3.0
 const IDLE_JUMP := 2.5               ## 간단 버전: 할 일을 다 끝내고 이만큼 지나면 다음 일이 바로 온다
 var _idle_t := 0.0
+var scene_lock := false              ## 연출 장면 도중: 시간을 건너뛰지도, 다음 일을 내지도 않는다
 var jump_ahead := true               ## tests that drive the night by hand turn it off
 ## Pacing: new work (orders, requests, walk-ins, check-outs) only comes in when the player has
 ## room — at most MAX_OPEN jobs open at once, and at least MIN_GAP real seconds after the last
@@ -334,12 +335,12 @@ func _process(delta: float) -> void:
 		var busy := GuideManager.tasks.size() > 0 or (npcs and not npcs.walkers.is_empty())
 		if GameState.simple:
 			# 나가는 손님·자리로 돌아가는 손님은 일이 아니다: 할 일(주문·요청)이나 응대할 손님만 센다
-			busy = open_jobs() > 0 or GuideManager.tasks.any(func(x): return not x.is_done() and x.category in ["order", "request", "story"])
+			busy = scene_lock or open_jobs() > 0 or GuideManager.tasks.any(func(x): return not x.is_done() and x.category in ["order", "request", "story"])
 			if npcs:
 				for w in npcs.walkers:
 					if is_instance_valid(w) and w.state in ["at_counter", "complaining", "arguing"]:
 						busy = true
-		seats.time_scale = 1.0 if busy else IDLE_SPEEDUP
+		seats.time_scale = 0.0 if scene_lock else (1.0 if busy else IDLE_SPEEDUP)
 		# 간단 버전: 시간표대로 오되, 다 해 버렸으면 기다리지 않고 다음 일의 시각으로 바로 넘어간다
 		_idle_t = 0.0 if busy or not GameState.simple or (not ghost.is_empty() and ghost.get("status", "") == "pending") else _idle_t + delta
 		if _idle_t > IDLE_JUMP and jump_ahead:
@@ -442,8 +443,23 @@ static func task_toilet_check() -> GuideTask:
 
 
 func _start_toilet_check() -> void:
-	GuideManager.add_task(task_toilet_check(), false)
-	hud.toast("chat", "야간 근무 수칙 3", "화장실 2시간마다 점검")
+	if GameState.simple:
+		# 간단 버전: 수칙이 아니라 손님 채팅으로 — "맨 끝 칸이 잠겨 있어요"
+		var t := task_toilet_check()
+		t.title = "화장실 확인"
+		t.category = "request"
+		GuideManager.add_task(t, true)
+		var who := 0
+		for num in seats.seats:
+			if seats.seats[num]["status"] == "in_use":
+				who = num
+				break
+		if who > 0:
+			requests.post(who, "customer", "화장실 맨 끝 칸 계속 잠겨 있는데요… 안에서 아무 소리도 안 나요.")
+		hud.toast("chat", "%02d번 좌석" % who if who > 0 else "카운터", "화장실 맨 끝 칸이 잠겨 있대요.")
+	else:
+		GuideManager.add_task(task_toilet_check(), false)
+		hud.toast("chat", "야간 근무 수칙 3", "화장실 2시간마다 점검")
 	for i in [1, 2, 3]:
 		var it: Interactable = Interactable.by_target.get("stall_%d" % i)
 		if it and not it.used.is_connected(_on_stall):

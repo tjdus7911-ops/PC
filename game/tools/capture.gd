@@ -43,6 +43,18 @@ func _ready() -> void:
 		await _shot(o.path_join("v0137_tape_0314.png"))
 		get_tree().quit()
 		return
+	if "--blackout" in OS.get_cmdline_user_args():
+		GameState.simple = true
+		var q4 := await _night(4)
+		main.horror.power_cut()
+		var pp: Player = main.player
+		_place(pp, Vector3(12.0, 0.0, -4.6), 0.0, -6.0)
+		pp.flashlight.visible = true
+		main.hud.visible = false
+		await _wait(1.0)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v01310_blackout.png"))
+		get_tree().quit()
+		return
 	if "--stare" in OS.get_cmdline_user_args():
 		GameState.simple = true
 		var q5 := await _night(5)
