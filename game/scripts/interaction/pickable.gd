@@ -7,6 +7,7 @@ extends Interactable
 
 signal picked(item: Pickable)
 signal placed(item: Pickable)
+signal thrown_away(p: Pickable)   ## v0.13.9 쓰레기통에 던져 넣음
 
 @export var kind: String = ""          ## e.g. "ramen_pot", "soup_packet"
 @export var sound: String = "pickup"   ## pickup / pickup_metal / plastic_bag / paper_flip
@@ -55,6 +56,9 @@ func _set_physics(on: bool) -> void:
 
 
 func take(hand: Node3D) -> void:
+	if _arc_tw and _arc_tw.is_valid():
+		_arc_tw.kill()
+		_arc_reset()
 	if on_tray != null:                  # lifted off a tray: it is its own thing again
 		var tv := Vessel.of(on_tray)
 		if tv:
@@ -75,14 +79,93 @@ func take(hand: Node3D) -> void:
 
 
 ## Place at a world point on a surface, turned to face `yaw` (radians).
-func drop_at(point: Vector3, yaw: float) -> void:
+func drop_at(point: Vector3, yaw: float, soft := false) -> void:
+	held = false
+	var start := item.global_position
+	var start_rot := item.global_rotation
+	item.reparent(home_parent, false)
+	item.global_position = point
+	item.global_rotation = Vector3(0, yaw, 0)
+	if soft:
+		_arc(start, start_rot, point, yaw, 0.2, 0.07, 0.0)
+	_set_physics(true)
+	_sync_tray(true)
+	AudioDirector.play("putdown", point)
+	GuideManager.notify("place:" + kind)
+	placed.emit(self)
+
+
+## v0.13.9 손맛: 손에서 놓인 자리까지 짧은 포물선 → 톡, 살짝 통 튐. 놓인 자리(게임 로직)는 즉시 정해지고, 보이는 것만 따라간다.
+var _arc_tw: Tween
+
+
+func _arc(from: Vector3, from_rot: Vector3, to: Vector3, yaw: float, dur: float, height: float, spin: float) -> void:
+	# the prop itself is already where it lands (logic, colliders); only its look travels there
+	if _arc_tw and _arc_tw.is_valid():
+		_arc_tw.kill()
+		_arc_reset()
+	_arc_vis.clear()
+	for c in item.get_children():
+		if c is Node3D and not (c is CollisionObject3D) and c != self:
+			_arc_vis[c] = [(c as Node3D).position, (c as Node3D).rotation]
+	if _arc_vis.is_empty():
+		return
+	var inv := item.global_basis.inverse()
+	_arc_tw = item.create_tween()
+	_arc_tw.tween_method(func(t: float):
+		if not is_instance_valid(item) or held:
+			return
+		var off: Vector3 = inv * ((from.lerp(to, t) + Vector3.UP * sin(t * PI) * height) - to)
+		for v in _arc_vis:
+			if is_instance_valid(v):
+				(v as Node3D).position = _arc_vis[v][0] + off
+				(v as Node3D).rotation = _arc_vis[v][1] + Vector3(spin * (1.0 - t), 0, spin * 0.6 * (1.0 - t)),
+		0.0, 1.0, dur)
+	_arc_tw.tween_method(func(t: float):
+		if not is_instance_valid(item) or held:
+			return
+		for v in _arc_vis:
+			if is_instance_valid(v):
+				(v as Node3D).position = _arc_vis[v][0] + Vector3.UP * sin(t * PI) * minf(0.02, height * 0.25)
+				(v as Node3D).rotation = _arc_vis[v][1],
+		0.0, 1.0, 0.13)
+	_arc_tw.tween_callback(_arc_reset)
+
+
+var _arc_vis: Dictionary = {}
+
+
+func _arc_reset() -> void:
+	for v in _arc_vis:
+		if is_instance_valid(v):
+			(v as Node3D).position = _arc_vis[v][0]
+			(v as Node3D).rotation = _arc_vis[v][1]
+
+
+## 던지기: 더 높은 포물선 + 빙글. into_trash면 쓰레기통 속으로 쏙 사라진다.
+func throw_to(point: Vector3, yaw: float, into_trash: bool) -> void:
+	var start := item.global_position
+	var start_rot := item.global_rotation
 	held = false
 	item.reparent(home_parent, false)
+	var d := start.distance_to(point)
+	var dur := clampf(0.25 + d * 0.09, 0.3, 0.7)
+	if into_trash:
+		_set_physics(false)
+		item.global_position = point
+		_arc(start, start_rot, point, yaw, dur, 0.35 + d * 0.12, 4.0)
+		await get_tree().create_timer(dur + 0.1).timeout
+		AudioDirector.play("putdown", point, -2.0)
+		GuideManager.notify("throw:trash")
+		thrown_away.emit(self)
+		return
 	item.global_position = point
 	item.global_rotation = Vector3(0, yaw, 0)
 	_set_physics(true)
 	_sync_tray(true)
-	AudioDirector.play("putdown", point)
+	_arc(start, start_rot, point, yaw, dur, 0.35 + d * 0.12, 6.0)
+	await get_tree().create_timer(dur).timeout
+	AudioDirector.play("putdown", point, 2.0)
 	GuideManager.notify("place:" + kind)
 	placed.emit(self)
 

@@ -43,6 +43,52 @@ func _ready() -> void:
 		await _shot(o.path_join("v0137_tape_0314.png"))
 		get_tree().quit()
 		return
+	if "--stare" in OS.get_cmdline_user_args():
+		GameState.simple = true
+		var q5 := await _night(5)
+		var pp: Player = main.player
+		_place(pp, Vector3(11.6, 0.0, -5.3), 0.15, -6.0)
+		main.hud.visible = true
+		main.hud.visible = false
+		await _wait(0.5)
+		for n in main.npcs.seated.values():
+			print("seated ", n.seat, " ", n.global_position)
+		q5._all_stare()
+		await _wait(3.2)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v0139_stare.png"))
+		get_tree().quit()
+		return
+	if "--jjapa" in OS.get_cmdline_user_args():
+		while not main.npcs.ready_done:
+			await get_tree().process_frame
+		main.seats.running = false
+		var dp: DeliveryPoint = main.level.cooking.deliveries[5]
+		var top: Vector3 = dp.desk_top
+		var cv := []
+		for k in 2:
+			var bw: Pickable = null
+			for pk in main.level.pickables:
+				if pk.kind == "ramen_bowl" and not pk in cv:
+					bw = pk
+					break
+			cv.append(bw)
+			bw.drop_at(top + Vector3(-0.12 + 0.24 * k, 0.0, 0.05), 0.0)
+			var v := Vessel.of(bw)
+			v.add("noodle_jjapa")
+			v.contents[0]["cook"] = 60.0
+			if k == 1:
+				v.add("jjapa_sauce")
+			v._refresh()
+		var pp: Player = main.player
+		pp.global_position = Vector3(top.x, top.y - 1.35, top.z + 0.7)
+		pp.set_facing(0.0)
+		pp._pitch = deg_to_rad(-30)
+		pp.head.rotation.x = pp._pitch
+		main.hud.visible = false
+		await _wait(1.0)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v0139_jjapa.png"))
+		get_tree().quit()
+		return
 	if "--scare" in OS.get_cmdline_user_args():
 		while not main.npcs.ready_done:
 			await get_tree().process_frame

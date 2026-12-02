@@ -69,7 +69,7 @@ const NIGHTS_SIMPLE := {
 		[35, "memo"], [50, "smoke"], [60, "order", 26, "soda", []], [70, "chat27"], [80, "order", 30, "americano", []],
 		[100, "wall_knock"], [115, "lights"], [130, "order", 9, "kimchi_rice", []], [150, "order", 15, "soda", []],
 		[190, "door_bang"], [210, "order", 26, "jjapaghetti", []], [250, "logout", 30],
-		[280, "vanish_all"], [315, "finale"],
+		[262, "all_stare"], [280, "vanish_all"], [315, "finale"],
 	],
 }
 const DANGER_S := {"27": 25.0, "storage": 12.0}   ## 수칙을 어긴 뒤 경고가 이어지는 시간
@@ -97,6 +97,8 @@ var _knock_loop: Node
 func start() -> void:
 	day = GameState.day
 	events = (NIGHTS_SIMPLE if GameState.simple else NIGHTS).get(day, [])
+	if GameState.simple:
+		events = with_voices(events, day)
 	phase = "commute"
 	seats.running = false
 	var card: Array = Story.DAY_CARDS[day]
@@ -215,6 +217,8 @@ func _run(ev: Array) -> void:
 			_wall_knock()
 		"lights":
 			_lights_blink()
+		"all_stare":
+			_all_stare()
 		_:
 			super._run(ev)
 
@@ -585,7 +589,7 @@ func _caught(kind: String) -> void:
 	var pl: Player = npcs.player
 	var fwd := -pl.camera.global_basis.z
 	fwd.y = 0.0
-	var a := horror.spawn("burnt_figure", pl.global_position + fwd.normalized() * 0.8, {})
+	var a := horror.spawn("ghost_worker", pl.global_position + fwd.normalized() * 0.55, {"big_face": true})
 	a.face_point(pl.global_position)
 	horror._jolt()
 	AudioDirector.play("hor_stinger", pl.global_position, 4.0)
@@ -805,3 +809,65 @@ func _lights_blink() -> void:
 	for l in ls:
 		if is_instance_valid(l) and horror.power_on:
 			(l as Light3D).visible = true
+
+
+## v0.13.9 DAY 5 막판: 불이 어두워지고, 손님 전원이 의자째 돌아 나를 본다. 낄낄 웃고, 이상한 말을 하고 —
+## 몇 초 뒤 아무 일 없었다는 듯 다시 모니터를 본다.
+var face_lights: Array = []
+
+
+func _all_stare() -> void:
+	_note("all_stare")
+	var pl: Player = npcs.player
+	var who: Array = npcs.seated.values().filter(func(n): return is_instance_valid(n) and n.state == "seated")
+	var ls: Array = level.lights_by_zone.get("hall", [])
+	var energy: Dictionary = {}
+	for l in ls:
+		if is_instance_valid(l):
+			energy[l] = (l as Light3D).light_energy
+			(l as Light3D).light_energy *= 0.35
+	AudioDirector.set_snapshot("silence")
+	for num in seats.seats:
+		if seats.seats[num]["status"] == "in_use":
+			seats.set_screen(num, "monitor_off")
+	await get_tree().create_timer(1.2).timeout
+	var i := 0
+	for n in who:
+		if not is_instance_valid(n):
+			continue
+		n.face(pl.global_position - n.global_position)       # 의자째, 천천히가 아니라 한꺼번에
+		var fl := OmniLight3D.new()                           # 꺼진 모니터 대신 얼굴만 희미하게
+		fl.light_color = Color(0.75, 0.8, 0.9)
+		fl.light_energy = 0.9
+		fl.omni_range = 1.3
+		level.add_child(fl)
+		var tp: Vector3 = (pl.global_position - n.global_position)
+		tp.y = 0.0
+		fl.global_position = n.global_position + Vector3.UP * 1.25 + tp.normalized() * 0.55
+		face_lights.append(fl)
+		n.say(String(Story.STARE_LINES[i % Story.STARE_LINES.size()]), 5.5)
+		AudioDirector.play("giggle", n.global_position + Vector3.UP * 1.2, 0.0)
+		i += 1
+		await get_tree().create_timer(0.18).timeout
+	await get_tree().create_timer(2.2).timeout
+	for n in who:
+		if is_instance_valid(n):
+			AudioDirector.play("giggle", n.global_position + Vector3.UP * 1.2, 2.0)
+	await get_tree().create_timer(3.2).timeout
+	# 아무 일 없었다는 듯
+	for fl in face_lights:
+		if is_instance_valid(fl):
+			fl.queue_free()
+	face_lights.clear()
+	for n in who:
+		if is_instance_valid(n) and n.state == "seated":
+			n.face(Vector3(0, 0, -1))
+	for l in energy:
+		if is_instance_valid(l):
+			(l as Light3D).light_energy = energy[l]
+	for num in seats.seats:
+		var s: Dictionary = seats.seats[num]
+		if s["status"] == "in_use" and int(s.get("screen", 0)) > 0:
+			seats.set_screen(num, SeatSystem.SCREEN_GAMES[int(s["screen"]) - 1])
+	AudioDirector.set_snapshot("normal")
+	hud.say_self("…방금 뭐였지.", 3.5)

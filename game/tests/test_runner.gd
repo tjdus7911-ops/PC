@@ -1531,7 +1531,7 @@ func _test_day5() -> void:
 	await _secs(2.6)
 	await _put(Vector3(8.6, 0.05, -12.9), -PI / 2)
 	await _secs(1.5)
-	check("day5: leaving the room — the burnt figure in the corridor, chase mode (minimal guide)", "chase" in HD.log_lines and _apps("burnt_figure") == 1 and GM.chase_mode)
+	check("day5: leaving the room — the burnt figure in the corridor, chase mode (minimal guide)", "chase" in HD.log_lines and _apps("ghost_worker") >= 1 and GM.chase_mode)
 	var sd: Door = level.doors["door_storage"]
 	sd.set_open(true, true)
 	await _put(Vector3(11.4, 0.05, -14.3))
@@ -3103,7 +3103,7 @@ func _test_day1_simple() -> void:
 	await _frames(3)
 	var t: GuideTask = GM.get_task("commute")
 	check("simple: commute without the cooking-manual step; events = the short night", not t.steps.any(func(s): return s["id"] == "manual")
-		and q.events == q.EVENTS_SIMPLE, str(t.steps.map(func(s): return s["id"])))
+		and q.events.filter(func(e): return not e[1] in ["self", "mutter"]) == q.EVENTS_SIMPLE, str(t.steps.map(func(s): return s["id"])))
 	t.complete_step("stairs"); t.complete_step("enter")
 	await _face_npc(main.npcs.boss, 2.0, Vector3(-1, 0, 0))
 	await _frames(4)
@@ -3361,6 +3361,26 @@ func _test_jump() -> void:
 		jok and jd.get("menu", "") == "jjapaghetti" and jd.get("problems", ["x"]).is_empty() and main.orders.open_for_seat(12).is_empty(),
 		"%s %s %s" % [jok, str(jd), str(aim_log.slice(-3))])
 	_empty_hands()
+	# 내려놓기: 자리는 바로 정해지고 손에서 포물선으로 내려감 / 빈 봉지는 우클릭 길게 → 쓰레기통 근처면 쏙
+	_empty_hands()
+	var pk: Pickable = _fresh_of("jjapa_pack")
+	await _aim_use(pk, "pick_up")
+	var bin_st: Station = _st("trash_counter")
+	var bspot = _stand_spot(bin_st)
+	player.global_position = bspot
+	var to_bin: Vector3 = bin_st.global_position - player.camera.global_position
+	player.set_facing(atan2(-to_bin.x, -to_bin.z))
+	player._pitch = atan2(to_bin.y, Vector2(to_bin.x, to_bin.z).length())
+	player.head.rotation.x = player._pitch
+	await _frames(2)
+	var n_before: int = level.pickables.size()
+	var can_t: bool = player._throwable(player.held)
+	var thrown: bool = can_t and player.throw_held()
+	await _secs(1.0)
+	var tray_ok: bool = not player._throwable(_fresh_of("serving_tray")) and not player._throwable(level.get_pickable("cleaning_rag_01"))
+	check("throw: 빈 봉지를 쓰레기통 쪽으로 던지면 쏙 들어가 사라짐, 쟁반·행주·음식 그릇은 안 던짐",
+		thrown and player.held == null and not is_instance_valid(pk) and level.pickables.size() == n_before - 1 and tray_ok,
+		"thrown=%s held=%s valid=%s" % [thrown, player.held, is_instance_valid(pk)])
 	# 가이드 순서와 다르게 만들어 배달해도(커피 먼저 등) 그 주문의 가이드는 지워짐 → 다음 일이 막히지 않음
 	var am: Dictionary = main.orders.create(12, "americano")
 	main.orders.accept(am["id"])
@@ -3638,6 +3658,45 @@ func _test_simple_nights() -> void:
 		and not scr.is_title_open(), got[0])
 	check("s-day5: 벽 두드림·손님 증발·03:15 추격까지 그대로, 선반도 있음", NQ.events.any(func(e): return e[1] == "wall_knock") and NQ.events.back()[1] == "finale"
 		and NQ.shelf_spot != null)
+	# ---- 혼잣말·중얼거림, DAY 5 막판 전원 응시, 추격은 제자리걸음 없이 다가옴
+	var voices_ok := true
+	for dd in [2, 3, 4, 5]:
+		var evs: Array = NQ.with_voices(NQ.NIGHTS_SIMPLE[dd], dd)
+		voices_ok = voices_ok and evs.any(func(e): return e[1] == "self") and evs.any(func(e): return e[1] == "mutter")
+		for k in range(1, evs.size()):
+			voices_ok = voices_ok and int(evs[k][0]) >= int(evs[k - 1][0])
+	main.hud.say_self("테스트")
+	await _frames(30)
+	var self_ok: bool = main.hud._self.modulate.a > 0.5 and main.hud._self.text.contains(Loc.t("테스트"))
+	NQ._mutter()
+	await _frames(2)
+	var mut_ok: bool = main.npcs.seated.values().any(func(n): return n.bubble.visible and n.bubble.text != "")
+	var who: Array = main.npcs.seated.values()
+	var rot0: Array = who.map(func(n): return n.rotation.y)
+	await _put(Vector3(9.6, 0.05, -3.4), PI)
+	NQ._all_stare()
+	await _secs(2.8)
+	var faced := true
+	for n in who:
+		var to: Vector3 = player.global_position - n.global_position
+		faced = faced and absf(wrapf(n.rotation.y - atan2(to.x, to.z), -PI, PI)) < 0.25
+	await _secs(6.5)
+	var back := true
+	for k in who.size():
+		back = back and absf(wrapf(who[k].rotation.y - rot0[k], -PI, PI)) < 0.25
+	check("s-voices: 밤마다 알바생 혼잣말·손님 중얼거림이 시간표에, 혼잣말은 화면 아래 자막, 손님은 말풍선 / DAY 5 막판 전원이 나를 보고 웃다가 다시 모니터로",
+		voices_ok and self_ok and mut_ok and who.size() >= 3 and faced and back and "all_stare" in NQ.log_lines and AudioDirector.variants.has("giggle"),
+		"voices=%s self=%s mut=%s n=%d faced=%s back=%s" % [voices_ok, self_ok, mut_ok, who.size(), faced, back])
+	HD.chase("c_end")
+	await _put(main.npcs.graph.pos["c_mid"] + Vector3(0, 0.05, 0), 0.0)
+	await _frames(3)
+	var d0: float = HD._chaser.global_position.distance_to(player.global_position)
+	await _secs(2.0)
+	var d1: float = HD._chaser.global_position.distance_to(player.global_position) if is_instance_valid(HD._chaser) else 0.0
+	check("s-chase: DAY 5 추격자는 DAY 4·녹화본의 그 알바생(고개 꺾임), 2초 동안 실제로 다가옴(제자리걸음 아님)",
+		HD._chaser != null and HD._chaser.char_id == "ghost_worker" and d0 - d1 > 1.8, "d0=%.1f d1=%.1f" % [d0, d1])
+	HD._chase_t = 999.0
+	await _secs(1.0)
 	GameState.set_flag("rules_broken", 3)
 	var a3 := GameState.ending_for(true)
 	GameState.set_flag("rules_broken", 2)

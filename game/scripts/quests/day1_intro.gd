@@ -147,7 +147,7 @@ static func task_mouse_request(seat := 8) -> GuideTask:
 
 func start() -> void:
 	if GameState.simple and day == 1 and events == EVENTS:
-		events = EVENTS_SIMPLE
+		events = with_voices(EVENTS_SIMPLE, 1)
 	seats.running = false
 	hud.set_clock("")
 	if not skip_title:
@@ -419,6 +419,10 @@ func _run(ev: Array) -> void:
 			_ghost_order(String(ev[2]) if ev.size() > 2 else "late")
 		"memo":
 			_memo()
+		"self":
+			hud.say_self(String(ev[2]))
+		"mutter":
+			_mutter()
 		"chat27":
 			_chat27()
 		"monitors":
@@ -556,6 +560,38 @@ func _read_memo(note: Node3D) -> void:
 		note.queue_free()
 	memo_spot.queue_free()
 	_note("memo_read")
+
+
+const MUTTER_AT := {1: [90, 210], 2: [60, 190, 360], 3: [80, 230, 350], 4: [60, 160, 250], 5: [30, 90, 150, 230]}
+
+
+## 시간표에 알바생 혼잣말과 손님 중얼거림을 끼워 넣는다 (시각 순)
+static func with_voices(evs: Array, d: int) -> Array:
+	var out: Array = evs.duplicate()
+	for line in Story.SELF_TALK.get(d, []):
+		out.append([int(line[0]), "self", String(line[1])])
+	for m in MUTTER_AT.get(d, []):
+		out.append([int(m), "mutter"])
+	out.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
+	return out
+
+
+## 앉아 있는 손님 한 명이 혼잣말 (오늘 밤의 목록에서)
+func _mutter() -> void:
+	var lines: Array = Story.MUTTER.get(day, [])
+	if lines.is_empty() or npcs == null:
+		return
+	var who: Array = npcs.seated.values().filter(func(n): return is_instance_valid(n) and n.state == "seated")
+	if who.is_empty():
+		return
+	var n: NPC = who[randi() % who.size()]
+	_mutter_i += 1
+	n.say(String(lines[_mutter_i % lines.size()]), 4.0)
+	AudioDirector.play("npc_hmm", n.global_position + Vector3.UP * 1.2, -6.0)
+	_note("mutter")
+
+
+var _mutter_i := -1
 
 
 ## 빈 27번 좌석에서 채팅이 온다.

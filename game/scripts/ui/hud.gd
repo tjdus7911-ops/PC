@@ -60,6 +60,17 @@ func _ready() -> void:
 	_hold.add_theme_font_size_override("font_size", 16)
 	_hold.add_theme_color_override("font_color", Color(0.85, 0.84, 0.8))
 	root.add_child(_hold)
+	_self = Label.new()                  # v0.13.9 알바생의 혼잣말 (속마음 자막)
+	_self.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_self.offset_left = -520; _self.offset_right = 520; _self.offset_top = -168; _self.offset_bottom = -128
+	_self.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_self.add_theme_font_size_override("font_size", 21)
+	_self.add_theme_color_override("font_color", Color(0.86, 0.85, 0.8))
+	_self.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_self.add_theme_constant_override("outline_size", 6)
+	_self.modulate.a = 0.0
+	_self.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_self)
 	_flash = Label.new()
 	_flash.set_anchors_preset(Control.PRESET_CENTER)
 	_flash.position = Vector2(-200, 80)
@@ -177,8 +188,30 @@ func show_prompt(name_text: String, verb: String) -> void:
 	_key_hint.visible = name_text != ""
 
 
-func show_hold_hint(item_name: String) -> void:
-	_hold.text = "" if item_name == "" else Loc.t("들고 있음: %s   ·   우클릭  내려놓기" % item_name)
+func show_hold_hint(item_name: String, throwable := false) -> void:
+	if item_name == "":
+		_hold.text = ""
+	elif throwable:
+		_hold.text = Loc.t("들고 있음: %s   ·   우클릭  내려놓기 (길게: 던지기)" % item_name)
+	else:
+		_hold.text = Loc.t("들고 있음: %s   ·   우클릭  내려놓기" % item_name)
+
+
+var _self: Label
+var _self_tw: Tween
+var last_self_line := ""
+
+
+## 알바생의 혼잣말: 화면 아래 괄호 자막으로 잠깐
+func say_self(text: String, seconds := 4.0) -> void:
+	last_self_line = text
+	_self.text = "(" + Loc.t(text) + ")"
+	if _self_tw and _self_tw.is_valid():
+		_self_tw.kill()
+	_self_tw = create_tween()
+	_self_tw.tween_property(_self, "modulate:a", 1.0, 0.35)
+	_self_tw.tween_interval(seconds)
+	_self_tw.tween_property(_self, "modulate:a", 0.0, 0.8)
 
 
 func flash_hint(text: String) -> void:

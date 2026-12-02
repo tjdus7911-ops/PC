@@ -243,6 +243,10 @@
   "en": "Tue, Dec 2 · 9:55 p.m.",
   "ja": "12月2日（火）· 夜9時55分"
  },
+ "12월 2일. 준호 씨 메모에 적혀 있던 날이야.": {
+  "en": "December 2nd. The date on Junho's note.",
+  "ja": "12月2日。ジュノさんのメモに書いてあった日だ。"
+ },
  "12월 2일에는 출근하지 마.\n\n나는 그날 나왔고, 그래서": {
   "en": "Don't come in on December 2nd.\n\nI came in that day, and so",
   "ja": "12月2日は出勤するな。\n\n俺はその日出てきて、それで"
@@ -315,6 +319,10 @@
   "en": "Seat 26",
   "ja": "26番席"
  },
+ "27번 오늘 켜져 있었어?": {
+  "en": "Was 27 on today?",
+  "ja": "27番、今日ついてた？"
+ },
  "27번 의자에 앉자, 바닥에 물이 고인다.": {
   "en": "As they sit at 27, water pools on the floor.",
   "ja": "27番の椅子に座ると、床に水が溜まっていく。"
@@ -370,6 +378,10 @@
  "27번은 고장이라 안 돼요. 다른 자리 드릴게요.": {
   "en": "27 is out of order. I'll give you another seat.",
   "ja": "27番は故障中なんです。別の席にしますね。"
+ },
+ "27번은 왜 계속 꺼져 있지. 고장이라고 했나.": {
+  "en": "Why is 27 always off? Did they say it's broken?",
+  "ja": "27番はなんでずっと消えてるんだ。故障って言ってたっけ。"
  },
  "28번 좌석": {
   "en": "Seat 28",
@@ -667,6 +679,10 @@
   "en": "…I'll be waiting.",
   "ja": "…待ってます。"
  },
+ "…꺼진 자리에서 주문이 왜 들어와.": {
+  "en": "…Why is an order coming from a dead seat?",
+  "ja": "…消えてる席からなんで注文が来るんだ。"
+ },
  "…네, 27번에 앉으세요.": {
   "en": "…Okay, take seat 27.",
   "ja": "…はい、27番にどうぞ。"
@@ -686,6 +702,14 @@
  "…됐어요. 여기 다신 안 와요.": {
   "en": "…Forget it. I'm never coming back here.",
   "ja": "…もういいです。二度と来ません。"
+ },
+ "…라면, 다 불었네.": {
+  "en": "…The ramyeon's all soggy.",
+  "ja": "…ラーメン、全部のびてる。"
+ },
+ "…방금 뭐였지.": {
+  "en": "…What was that just now?",
+  "ja": "…今の、何だったんだ。"
  },
  "…새로 오셨어요? 수칙은… 읽어 보셨어요?": {
   "en": "…Are you new? Have you… read the rules?",
@@ -723,6 +747,10 @@
   "en": "…Excuse me. Did my order go through?",
   "ja": "…あの。注文、通ってますか？"
  },
+ "…정전이야. 손전등부터 켜자.": {
+  "en": "…A blackout. Flashlight first.",
+  "ja": "…停電だ。まず懐中電灯だ。"
+ },
  "…조용해졌다.": {
   "en": "…It's quiet again.",
   "ja": "…静かになった。"
@@ -739,9 +767,21 @@
   "en": "…Don't touch the storage room. Especially behind the shelf.",
   "ja": "…倉庫には触るな。棚の裏は特にだ。"
  },
+ "…추워.": {
+  "en": "…It's cold.",
+  "ja": "…寒い。"
+ },
  "…특히 27번. 거긴 고장이야. 새벽 3시에 주문이 떠도 그냥 둬.": {
   "en": "…Especially 27. It's broken. If an order pops up at 3 a.m., just leave it.",
   "ja": "…特に27番。あそこは故障中だ。夜中の3時に注文が来ても放っておけ。"
+ },
+ "…히히.": {
+  "en": "…Hehe.",
+  "ja": "…ひひ。"
+ },
+ "…히히히.": {
+  "en": "…Hehehe.",
+  "ja": "…ひひひ。"
  },
  "▼ 카운터 · 출입구": {
   "en": "▼ Counter · Entrance",
@@ -943,6 +983,10 @@
   "en": "Miner123",
   "ja": "鉱夫123"
  },
+ "광부123 씨가 오늘은 안 왔네. 매일 오던 사람인데.": {
+  "en": "Miner123 didn't come today. He comes every day.",
+  "ja": "鉱夫123さん、今日は来てないな。毎日来てた人なのに。"
+ },
  "괜찮아요.": {
   "en": "I'm fine.",
   "ja": "大丈夫です。"
@@ -974,6 +1018,10 @@
  "그 외엔 편하게 해도 돼.  — 사장": {
   "en": "Other than that, take it easy.  — The boss",
   "ja": "それ以外は気楽にやっていい。 — 店長"
+ },
+ "그날도 이렇게 조용했어.": {
+  "en": "It was this quiet that day too.",
+  "ja": "あの日も、こんなに静かだった。"
  },
  "그냥 가지 마.": {
   "en": "Don't just leave.",
@@ -1267,6 +1315,14 @@
   "en": "High",
   "ja": "高"
  },
+ "누가 27번 키보드를 치고 있어. …아무도 없는데.": {
+  "en": "Someone's typing at 27. …There's nobody there.",
+  "ja": "誰かが27番のキーボードを叩いてる。…誰もいないのに。"
+ },
+ "누가 자꾸 뒤에서 쳐다봐.": {
+  "en": "Someone keeps watching me from behind.",
+  "ja": "誰かがずっと後ろから見てる。"
+ },
  "늦지 않게 와 주세요.": {
   "en": "Please don't be late.",
   "ja": "遅れないで来てください。"
@@ -1278,6 +1334,10 @@
  "다 안 나왔는데요?": {
   "en": "This isn't everything I ordered?",
   "ja": "全部来てないんですけど？"
+ },
+ "다들… 왜 이렇게 조용해.": {
+  "en": "Why is everyone… so quiet?",
+  "ja": "みんな…なんでこんなに静かなんだ。"
  },
  "다시 만들어 주세요 · {0}번 {1}": {
   "en": "Please make it again · Seat {0} {1}",
@@ -1371,6 +1431,10 @@
   "en": "Holding: {0}   ·   Right-click  Put down",
   "ja": "手に持っている：{0}   ·   右クリック  置く"
  },
+ "들고 있음: {0}   ·   우클릭  내려놓기 (길게: 던지기)": {
+  "en": "Holding: {0}   ·   Right-click  put down (hold: throw)",
+  "ja": "所持中: {0}   ·   右クリック  置く（長押し: 投げる）"
+ },
  "들어온 주문이 없습니다.": {
   "en": "No orders yet.",
   "ja": "注文はありません。"
@@ -1407,13 +1471,25 @@
   "en": "Add the rice cakes.",
   "ja": "餅を入れてください。"
  },
+ "뜨거워요.": {
+  "en": "It's hot.",
+  "ja": "熱いです。"
+ },
  "뜨거워요. 뜨거워요. 뜨거워요.": {
   "en": "It's hot. It's hot. It's hot.",
   "ja": "熱い。熱い。熱い。"
  },
+ "뜨겁다…": {
+  "en": "So hot…",
+  "ja": "熱い…"
+ },
  "라면": {
   "en": "Ramyeon",
   "ja": "ラーメン"
+ },
+ "라면 냄새 좋다.": {
+  "en": "Smells like ramyeon. Nice.",
+  "ja": "ラーメンのいい匂い。"
  },
  "라면 맛있어요": {
   "en": "The ramyeon is good",
@@ -1434,6 +1510,10 @@
  "라면 스프": {
   "en": "Ramyeon soup powder",
   "ja": "ラーメンスープ"
+ },
+ "라면 아직이에요?": {
+  "en": "Is my ramyeon ready yet?",
+  "ja": "ラーメンまだですか？"
  },
  "라면 아직이에요? 불어도 괜찮아요.": {
   "en": "Is the ramyeon ready? I don't mind if it's soggy.",
@@ -1587,6 +1667,14 @@
   "en": "Beyond the door was a narrow emergency stairwell. You climbed it without looking back.",
   "ja": "扉の向こうは狭い非常階段だった。あなたは振り返らずに上った。"
  },
+ "문 열어 줘.": {
+  "en": "Open the door.",
+  "ja": "ドア開けて。"
+ },
+ "문 잠겼어요.": {
+  "en": "The door's locked.",
+  "ja": "ドア、鍵かかってますよ。"
+ },
  "문을 연다.": {
   "en": "Open the door.",
   "ja": "扉を開ける。"
@@ -1635,6 +1723,10 @@
   "en": "That customer who just left called me. Why'd you shut off someone's PC mid-game? Get it together.",
   "ja": "今出てったお客さんから電話があった。普通にゲームしてる人のPCをなんで切るんだ？しっかりしろ。"
  },
+ "방금… 누가 내 이름을 부른 것 같은데.": {
+  "en": "Did… someone just call my name?",
+  "ja": "今…誰かが俺の名前を呼んだ気がする。"
+ },
  "배달 완료": {
   "en": "Delivered",
   "ja": "配達完了"
@@ -1658,6 +1750,14 @@
  "버릴 것을 들고 사용하세요": {
   "en": "Use it while holding something to throw away",
   "ja": "捨てるものを持って使ってください"
+ },
+ "벌써 몇 시야.": {
+  "en": "What time is it already?",
+  "ja": "もう何時だ。"
+ },
+ "벽 너머에서 누가 두드려. …사람이야, 저건.": {
+  "en": "Someone's knocking behind the wall. …That's a person.",
+  "ja": "壁の向こうで誰かが叩いてる。…人だ、あれは。"
  },
  "벽 너머에서 누가 두드린다. …창고에서 나가야 한다.": {
   "en": "Someone knocks from behind the wall. …I have to get out of the storage room.",
@@ -1699,6 +1799,10 @@
   "en": "Add powder",
   "ja": "粉を入れる"
  },
+ "불 나면 어디로 나가요?": {
+  "en": "Where do we get out if there's a fire?",
+  "ja": "火事になったらどこから出るんですか？"
+ },
  "불꽃볶음면 봉지": {
   "en": "Fire stir-fry noodle packet",
   "ja": "激辛炒め麺の袋"
@@ -1706,6 +1810,10 @@
  "불꽃소스": {
   "en": "Fire sauce",
   "ja": "激辛ソース"
+ },
+ "불어 터진 라면… '그날처럼'이 무슨 뜻이야.": {
+  "en": "Soggy ramyeon… what does 'like that day' mean?",
+  "ja": "のびきったラーメン…『あの日みたいに』ってどういう意味だ。"
  },
  "불어 터진 라면이요. 그날처럼.": {
   "en": "Soggy, overcooked ramyeon. Like that day.",
@@ -1722,6 +1830,10 @@
  "비상구 철문": {
   "en": "Emergency exit iron door",
   "ja": "非常口の鉄扉"
+ },
+ "비상구가 어디였더라…": {
+  "en": "Where was the emergency exit again…",
+  "ja": "非常口、どこだったっけ…"
  },
  "비회원": {
   "en": "Guest",
@@ -2035,6 +2147,10 @@
   "en": "Pour the water out at the sink.",
   "ja": "シンクでお湯を捨ててください。"
  },
+ "쏙!": {
+  "en": "In!",
+  "ja": "スポッ！"
+ },
  "쓰레기 담고 책상 닦기": {
   "en": "Collect trash & wipe desk",
   "ja": "ゴミを集めて机を拭く"
@@ -2071,6 +2187,10 @@
   "en": "Ugh, what… it froze.",
   "ja": "うわ、なんだよ…固まった。"
  },
+ "아 이 판 졌네…": {
+  "en": "Ugh, lost this round…",
+  "ja": "あー、負けた…"
+ },
  "아 잠깐만, 한 판 하던 중인데?!": {
   "en": "Wait, I was in the middle of a match?!",
   "ja": "ちょっと待って、試合中だったのに?!"
@@ -2082,6 +2202,10 @@
  "아… 계란 터뜨리지 말라니까요.": {
   "en": "Ugh… I said don't break the egg.",
   "ja": "あー…卵崩さないでって言ったのに。"
+ },
+ "아까 그 사람, 27번 앉았지?": {
+  "en": "That guy earlier sat at 27, right?",
+  "ja": "さっきの人、27番に座ったよね？"
  },
  "아니, 시간 아직 {0}이나 남았는데 컴퓨터가 갑자기 꺼졌어요. 한창 하고 있었는데!": {
   "en": "I still had {0} left and my PC just shut off. I was right in the middle of it!",
@@ -2119,6 +2243,10 @@
   "en": "Is it ready yet?",
   "ja": "まだですか？"
  },
+ "알바 바뀌었네. 저번 알바는…": {
+  "en": "New part-timer, huh. The last one…",
+  "ja": "バイト替わったんだ。前のバイトは…"
+ },
  "알바 새로 오셨어요? 전에 있던 분은 갑자기 안 나오던데.": {
   "en": "Are you the new part-timer? The last one just stopped showing up.",
   "ja": "新しいバイトさんですか？前の人、急に来なくなっちゃって。"
@@ -2130,6 +2258,10 @@
  "알바님…?": {
   "en": "Hello…?",
   "ja": "バイトさん…？"
+ },
+ "알바생, 오늘은 끝까지 있어요?": {
+  "en": "Hey, are you staying till the end tonight?",
+  "ja": "バイトさん、今日は最後までいるんですか？"
  },
  "알바생이 쟁반에 라면을 담아 27번으로 간다.": {
   "en": "The clerk puts ramyeon on a tray and walks to seat 27.",
@@ -2178,6 +2310,10 @@
  "어묵을 넣으세요.": {
   "en": "Add the fish cake.",
   "ja": "おでんを入れてください。"
+ },
+ "어제 그 주문, 진짜 오류였을까.": {
+  "en": "Was last night's order really a glitch?",
+  "ja": "昨日のあの注文、本当にエラーだったのか。"
  },
  "어제 화장실에서 누가 문 두드리지 않았어요?": {
   "en": "Didn't someone knock on the toilet door last night?",
@@ -2254,6 +2390,10 @@
  "여기 옛날에 불났던 거 알아요? 서류 같은 거 창고에 있을걸요.": {
   "en": "Did you know there was a fire here once? There should be papers about it in the storage room.",
   "ja": "ここ、昔火事があったの知ってます？書類みたいなのが倉庫にあると思いますよ。"
+ },
+ "여기 원래 이렇게 추웠나.": {
+  "en": "Was it always this cold in here?",
+  "ja": "ここ、こんなに寒かったっけ。"
  },
  "여기 의자 좀 삐걱거려요.": {
   "en": "This chair creaks a bit.",
@@ -2347,6 +2487,10 @@
   "en": "What's the date today? …December 2.",
   "ja": "今日って何日でしたっけ？…12月2日。"
  },
+ "오늘이야, 오늘.": {
+  "en": "It's today. Today.",
+  "ja": "今日だよ、今日。"
+ },
  "오늘이에요. 12월 2일. …오늘은 끝까지 있을 거예요.": {
   "en": "It's today. December 2nd. …I'm staying until the end tonight.",
   "ja": "今日です。12月2日。…今日は最後までいます。"
@@ -2378,6 +2522,10 @@
  "완성된 라면을 쟁반에 담으세요.": {
   "en": "Put the finished ramyeon on a tray.",
   "ja": "できあがったラーメンをトレーに載せてください。"
+ },
+ "왜 다들 나를 보고 있어.": {
+  "en": "Why is everyone looking at me?",
+  "ja": "なんでみんな俺を見てるんだ。"
  },
  "왜요?": {
   "en": "Why?",
@@ -2426,6 +2574,10 @@
  "음식을 들고 {0}번 책상에 내려놓으세요. (E)": {
   "en": "Carry the food and put it on desk {0}. (E)",
   "ja": "料理を持って{0}番の机に置いてください。(E)"
+ },
+ "의자만 젖어 있어. 분명히 누가 앉아 있었는데.": {
+  "en": "Only the chair is wet. Someone was definitely sitting there.",
+  "ja": "椅子だけ濡れてる。確かに誰か座ってたのに。"
  },
  "이 밤 다시 하기": {
   "en": "Retry this night",
@@ -2579,6 +2731,10 @@
   "en": "I come here around this time every year. …My brother worked here.",
   "ja": "私、毎年この時期に来るんです。…兄がここで働いてたから。"
  },
+ "저 사람… 바닥에 계속 물이 떨어져.": {
+  "en": "That person… water keeps dripping on the floor.",
+  "ja": "あの人…床にずっと水が落ちてる。"
+ },
  "저 주문 안 했는데요?": {
   "en": "I didn't order this?",
   "ja": "これ、注文してないんですけど？"
@@ -2674,6 +2830,10 @@
  "전화 받기": {
   "en": "Answer phone",
   "ja": "電話に出る"
+ },
+ "전화가 왜 저렇게 끊기지.": {
+  "en": "Why does the call keep cutting out?",
+  "ja": "電話、なんであんなに途切れるんだ。"
  },
  "전화가 울립니다.": {
   "en": "The phone is ringing.",
@@ -2939,6 +3099,10 @@
   "en": "Behind the storage shelf isn't a wall.\nIt's a door. The emergency exit.\n\nThat day, it was locked.\nFrom the outside.\n\n— Junho",
   "ja": "倉庫の棚の裏は壁じゃない。\nドアだ。非常口。\n\nあの日、そのドアには鍵がかかってたらしい。\n外から。\n\n— ジュノ"
  },
+ "창고 선반 뒤에… 뭐가 있다는 거야.": {
+  "en": "Behind the storage shelf… what's supposed to be there?",
+  "ja": "倉庫の棚の裏に…何があるっていうんだ。"
+ },
  "창고 선반 뒤에서 쿵쿵 소리 나던데…": {
   "en": "There was a thumping from behind the storage shelf…",
   "ja": "倉庫の棚の裏からドンドン音がしてましたけど…"
@@ -2986,6 +3150,10 @@
  "철제 선반": {
   "en": "Steel shelf",
   "ja": "スチール棚"
+ },
+ "첫날인데… 생각보다 조용하네.": {
+  "en": "First night… quieter than I thought.",
+  "ja": "初日だけど…思ったより静かだな。"
  },
  "첫차까지만 있을게요.": {
   "en": "I'll just stay until the first train.",

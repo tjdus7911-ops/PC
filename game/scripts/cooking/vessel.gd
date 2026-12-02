@@ -291,6 +291,14 @@ func _rebuild_visual() -> void:
 			_place_contents(0.008, 0.06)
 		"bowl", "plate":
 			var model: String = RecipeBook.MENUS.get(dish.get("menu", ""), {}).get("model", "")
+			if dish.get("menu", "") == "jjapaghetti" and not has("jjapa_sauce"):
+				# 스프 넣기 전: 그릇에 하얀 면만 (짜장 그릇 모델은 스프를 넣은 뒤)
+				var plain := Models.visual("state_noodle_cooked")
+				if plain:
+					_holder.add_child(plain)
+					plain.position.y = 0.025
+					plain.scale = Vector3.ONE * 0.9
+				model = ""
 			if model != "":
 				var vis := Models.visual(model)
 				if vis:

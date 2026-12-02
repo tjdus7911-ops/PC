@@ -111,7 +111,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not pick_up():
 			use_focused()
 	elif event.is_action_pressed("put_down"):
-		put_down()
+		_put_t = Time.get_ticks_msec()
+		if not _throwable(held):
+			put_down()                   # food etc.: placed at once (never thrown)
+			_put_t = -1
+	elif event.is_action_released("put_down") and _put_t >= 0:
+		var hold_ms := Time.get_ticks_msec() - _put_t
+		_put_t = -1
+		if held != null:
+			if hold_ms >= THROW_HOLD_MS:
+				throw_held()
+			else:
+				put_down()
 	elif event.is_action_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
 		AudioDirector.play("flashlight_click")
@@ -164,8 +175,72 @@ func pick_up() -> bool:
 	focused = null
 	held.take(hand)
 	if hud:
-		hud.show_hold_hint(held.display_name)
+		hud.show_hold_hint(held.display_name, _throwable(held))
 	return true
+
+
+const THROW_HOLD_MS := 350          ## 우클릭을 이만큼 누르고 있다 놓으면 던진다
+var _put_t := -1
+
+
+## 던질 수 있는 것: 빈 봉지·빈 컵·캔·행주·쓰레기 — 음식이 든 그릇, 쟁반, 단서는 안 던진다
+func _throwable(p: Pickable) -> bool:
+	if p == null or p.kind in ["serving_tray", "cleaning_rag"] or p.kind.begins_with("clue_") or p.has_meta("clue"):
+		return false
+	var v := Vessel.of(p)
+	if v and not v.contents.is_empty():
+		return false
+	if v and v.vtype == "tray":
+		return false
+	return true
+
+
+## 우클릭 길게 → 바라보는 쪽으로 던진다. 쓰레기통 가까이 떨어지면 쏙.
+func throw_held() -> bool:
+	if held == null or not _throwable(held):
+		return put_down()
+	var fwd := -camera.global_transform.basis.z
+	var from := camera.global_position
+	var q := PhysicsRayQueryParameters3D.create(from, from + fwd * 5.0, 1)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var land: Vector3
+	if not hit.is_empty() and (hit["normal"] as Vector3).y >= 0.6:
+		land = hit["position"]
+	else:
+		var end: Vector3 = (hit["position"] as Vector3) - fwd * 0.25 if not hit.is_empty() else from + fwd * 4.0
+		end.y = from.y                   # look down from eye height (a far point can be below the floor)
+		var dq := PhysicsRayQueryParameters3D.create(end, end + Vector3.DOWN * 4.0, 1)
+		dq.exclude = [get_rid()]
+		var dh := get_world_3d().direct_space_state.intersect_ray(dq)
+		if dh.is_empty():
+			return put_down()
+		land = dh["position"]
+	var item := held
+	held = null
+	if hud:
+		hud.show_hold_hint("")
+	var ck := _cooking()
+	var bin: Station = null
+	if ck:
+		for st in ck.stations:
+			if st.stype == "trash" and Vector2(st.global_position.x - land.x, st.global_position.z - land.z).length() < 0.7:
+				bin = st
+	if bin:
+		item.thrown_away.connect(func(p): _on_thrown_in(p), CONNECT_ONE_SHOT)
+		item.throw_to(bin.global_position + Vector3.UP * 0.25, randf() * TAU, true)
+		if hud:
+			hud.flash_hint("쏙!")
+	else:
+		item.throw_to(land + Vector3.UP * 0.002, randf() * TAU, false)
+	return true
+
+
+func _on_thrown_in(p: Pickable) -> void:
+	if level:
+		level.pickables.erase(p)
+	if is_instance_valid(p) and p.item:
+		p.item.queue_free()
 
 
 ## Put the held prop on the surface under the crosshair. Fails safely (keeps holding).
@@ -207,7 +282,7 @@ func put_down() -> bool:
 	var at: Vector3 = hit["position"] + Vector3.UP * 0.002
 	if _cooking():
 		at = _cooking().adjust_drop(item, at)
-	item.drop_at(at, yaw)
+	item.drop_at(at, yaw, true)
 	if hud:
 		hud.show_hold_hint("")
 	return true

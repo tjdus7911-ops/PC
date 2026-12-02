@@ -94,9 +94,10 @@ func walk(points: PackedVector3Array, spd: float) -> void:
 	_path = points
 	_pi = 0
 	speed = spd
+	var was := _walking
 	_walking = points.size() > 0
-	if _walking:
-		play("walk", 0.2, spd / NPC.WALK_SPEED)
+	if _walking and not (was and anim.current_animation == "walk"):
+		play("walk", 0.2, spd / NPC.WALK_SPEED)   # re-paths keep the stride going instead of restarting it
 
 
 func stop() -> void:

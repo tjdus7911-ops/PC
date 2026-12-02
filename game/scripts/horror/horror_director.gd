@@ -480,7 +480,8 @@ func vanish_all() -> void:
 func chase(from_node := "c_toilet") -> void:
 	_note("chase")
 	GuideManager.set_chase(true)
-	_chaser = spawn("burnt_figure", npcs.graph.pos[from_node], {"solid": true, "anim": "idle"})
+	# DAY 4 복도 끝에 서 있던, 녹화본 끝에 코앞에 있던 — 그 알바생이 쫓아온다
+	_chaser = spawn("ghost_worker", npcs.graph.pos[from_node], {"solid": true, "anim": "idle", "warp_face": true})
 	_chaser.face_point(player.global_position)
 	await get_tree().create_timer(1.0).timeout
 	AudioDirector.play("hor_stinger", null, -4.0)
@@ -504,13 +505,17 @@ func chase(from_node := "c_toilet") -> void:
 			break
 		# re-path toward the player (straight line when close)
 		if d < 3.0:
-			_chaser.walk(PackedVector3Array([Vector3(player.global_position.x, 0, player.global_position.z)]), 2.6)
+			_chaser.walk(PackedVector3Array([Vector3(player.global_position.x, 0, player.global_position.z)]), 2.8)
 		else:
 			var from := npcs.graph.nearest(_chaser.global_position)
 			var to := npcs.graph.nearest(player.global_position)
 			var pts := npcs.graph.path(from, to)
 			pts.append(Vector3(player.global_position.x, 0, player.global_position.z))
-			_chaser.walk(pts, 2.6)
+			# don't walk back to a waypoint it has already passed (that was the walking-on-the-spot)
+			var here := _chaser.global_position
+			while pts.size() >= 2 and here.distance_to(pts[1]) <= pts[0].distance_to(pts[1]) + 0.05:
+				pts.remove_at(0)
+			_chaser.walk(pts, 2.8)
 		if _chase_t > 90.0:
 			result = true          # it gives up eventually (accessibility: no endless chase)
 			break

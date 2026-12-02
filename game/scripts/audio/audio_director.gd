@@ -68,6 +68,7 @@ var bank := {
 	# ---- horror (DAY 2~5)
 	"glass_tap": {"bus": "Horror", "vol": -6.0, "pitch_jitter": 0.05},
 	"whisper": {"bus": "Horror", "vol": -10.0, "pitch_jitter": 0.05, "min_interval": 1.0},
+	"giggle": {"bus": "Horror", "vol": -9.0, "pitch_jitter": 0.12, "max_distance": 24.0},
 	"breath_close": {"bus": "Horror", "vol": -9.0},
 	"scream_distant": {"bus": "Horror", "vol": -8.0},
 	"fire_crackle": {"bus": "Horror", "vol": -10.0, "loop": true},
