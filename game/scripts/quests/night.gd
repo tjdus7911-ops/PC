@@ -459,7 +459,10 @@ func _exit_choice() -> void:
 	if ending != "":
 		return
 	AudioDirector.play("metal_door_bang", exit_spot.global_position, -6.0)
-	hud.show_dialogue("비상구 철문", "철문 너머에서 누군가 두드린다. 손잡이가 차갑다.", ["문을 연다.", "돌아선다."])
+	var knock := "철문 너머에서 누군가 두드린다. 손잡이가 차갑다."
+	if GameState.simple and GameState.rules_broken() >= 3:
+		knock = "철문 너머에서 누군가 두드린다. 27번에서, 새벽 3시에, 선반 뒤에서 — 일주일 내내 나를 부르던 그 소리다."
+	hud.show_dialogue("비상구 철문", knock, ["문을 연다.", "돌아선다."])
 	var c: int = await hud.dialogue_choice
 	await play_ending(GameState.ending_for(c == 0))
 
@@ -472,15 +475,53 @@ func play_ending(code: String) -> void:
 	var door: Door = level.doors.get("door_emergency")
 	if code != "stay":
 		door.locked = false
+		if absf(door.open_yaw - door.closed_yaw) < 0.1:
+			door.open_yaw = door.closed_yaw + deg_to_rad(100.0)   # 열린 각도가 없어 문이 안 움직였다 — 밖으로 연다
 		door.set_open(true)
 		AudioDirector.set_snapshot("silence")
+		# 문 너머에서 새벽빛이 들어온다 — 이게 없으면 마지막 장면이 깜깜해서 아무것도 안 보였다
+		var gate: Vector3 = door.leaf.global_position
+		gate.y = 0.0
+		var dawn := OmniLight3D.new()
+		dawn.light_color = Color(0.72, 0.8, 0.95)
+		dawn.omni_range = 6.0
+		dawn.light_energy = 0.0
+		level.add_child(dawn)
+		dawn.global_position = gate + Vector3(0.5, 1.7, 0.35)
+		create_tween().tween_property(dawn, "light_energy", 1.4, 1.2)
+		var glow := MeshInstance3D.new()          # 문틈 너머가 하얗게 밝다
+		var qm := QuadMesh.new()
+		qm.size = Vector2(1.0, 2.1)
+		glow.mesh = qm
+		var gm := StandardMaterial3D.new()
+		gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gm.albedo_color = Color(0.0, 0.0, 0.0)
+		glow.material_override = gm
+		level.add_child(glow)
+		glow.global_position = gate + Vector3(0.5, 1.05, 0.04)
+		create_tween().tween_property(gm, "albedo_color", Color(0.78, 0.84, 0.95), 1.4)
 		if code == "true_open":
-			# 민재 walks past you and out of the door
-			var m := horror.spawn("ghost_worker", npcs.player.global_position + Vector3(-0.8, 0.0, 0.3), {"anim": "idle"})
+			# 그 알바생이 문 앞에 서서 나를 본다 — 그리고 돌아서서 문 밖으로 걸어 나간다
+			var m := horror.spawn("ghost_worker", gate + Vector3(0.5, 0.0, 0.45), {"anim": "idle"})
 			m.face_point(npcs.player.global_position)
-			await get_tree().create_timer(1.6).timeout
-			m.walk(PackedVector3Array([door.leaf.global_position + Vector3(0.5, -door.leaf.global_position.y, -1.2)]), 1.0)
-			await get_tree().create_timer(3.0).timeout
+			var rim := OmniLight3D.new()
+			rim.light_color = Color(0.8, 0.85, 0.9)
+			rim.omni_range = 2.2
+			rim.light_energy = 0.7
+			m.add_child(rim)
+			rim.position = Vector3(0, 1.5, 0.9)
+			await get_tree().create_timer(2.4).timeout
+			hud.say_self("…이제, 가는 거야?", 2.5)
+			await get_tree().create_timer(1.2).timeout
+			rim.light_energy = 0.45
+			m.walk(PackedVector3Array([gate + Vector3(0.5, 0.0, 0.1)]), 0.6)
+			await get_tree().create_timer(2.6).timeout
+			horror.remove(m)                      # 빛 속으로
+			await get_tree().create_timer(1.4).timeout
+		else:
+			await get_tree().create_timer(2.0).timeout
+		dawn.queue_free()
+		glow.queue_free()
 	else:
 		AudioDirector.set_snapshot("silence")
 		await get_tree().create_timer(1.5).timeout

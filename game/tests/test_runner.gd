@@ -1573,7 +1573,8 @@ func _test_day5() -> void:
 	await _frames(2)
 	check("day5: at the iron door — knocking, a choice: 문을 연다 / 돌아선다", main.hud.is_dialogue_open() and main.hud._dlg_choices.get_child_count() == 2)
 	(main.hud._dlg_choices.get_child(0) as Button).pressed.emit()
-	await _secs(6.0)
+	await _wait_until(func(): return main.hud.screens.is_ending_open(), 14.0)
+	await _secs(0.5)
 	check("day5: 문을 연다 with the truth → ending A: the door opens, 민재 walks out",
 		NQ.ending == "true_open" and not ed.locked and ed.is_open and GameState.flag("opened_exit") and main.hud.screens.is_ending_open())
 	check("ending A: heading + the fed-27 line, recorded in the endings file",
@@ -3631,6 +3632,29 @@ func _test_simple_nights() -> void:
 	check("s-beats: 밤마다 준호의 메모·27번 채팅이 있음, 메모는 가이드가 가리키고 E로 읽으면 수첩처럼 열림, 27번에서 채팅이 옴",
 		beats_ok and m_ok and doc_ok and GameState.flag("memo_day5") and GM.get_task("memo") == null
 		and main.requests.chats.has(27), "beats=%s memo=%s doc=%s" % [beats_ok, m_ok, doc_ok])
+	# ---- v0.13.11 DAY 3 메모 → 녹화본 찾기(선택) / 추격 귀신은 벽을 뚫고 오지 않음 / 엔딩 마지막 줄에 수칙 결과
+	GameState.set_flag("watched_recording", false)
+	NQ.day = 3
+	NQ._memo()
+	await _frames(3)
+	NQ.memo_spot.use()
+	await _frames(3)
+	main.hud.doc.close()
+	var tape: GuideTask = GM.get_task("tape")
+	var tape_ok: bool = tape != null and tape.category == "work" and GM.targets.has("hard_disk")
+	var through_wall: bool = HD._clear_line(HD.spawn("ghost_worker", main.npcs.graph.pos["toilet_in"], {"solid": true}), Vector3(6.6, 0, -12.9))
+	HD.clear_all()
+	var rn: int = int(GameState.flag("rules_broken", 0))
+	GameState.set_flag("rules_broken", 1)
+	var esc_note: String = Endings.lines("escape").back()
+	GameState.set_flag("rules_broken", 3)
+	var a_note: String = Endings.lines("true_open").back()
+	GameState.set_flag("rules_broken", rn)
+	if tape:
+		GM.remove_task("tape")
+	check("s-ending-hints: DAY 3 메모 뒤 녹화본(선택) 일이 하드디스크를 가리킴 · 추격 귀신은 화장실 벽 너머로 직진하지 않음 · 엔딩 끝줄에 어긴 수칙 수",
+		tape_ok and not through_wall and esc_note.contains("1") and esc_note.contains(Loc.t("철문")) and a_note.contains("3"),
+		"tape=%s wall=%s esc=%s a=%s" % [tape_ok, through_wall, esc_note, a_note])
 	# ---- CCTV: 화면 클릭 → 크게, Esc → 4분할 / 녹화본은 처음부터 크게 + 2016년 알바생(CCTV에만 보임), 지금 손님은 안 보임
 	var cv: CctvView = main.hud.cctv
 	cv.open(false)

@@ -55,6 +55,38 @@ func _ready() -> void:
 		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v01310_blackout.png"))
 		get_tree().quit()
 		return
+	if "--ending" in OS.get_cmdline_user_args():
+		GameState.simple = true
+		var q5e := await _night(5)
+		var pp: Player = main.player
+		await main.horror.reveal_hidden_exit()
+		q5e.setup_exit()
+		var door: Door = main.level.doors.get("door_emergency")
+		print("leaf ", door.leaf.global_position, " basis z ", door.leaf.global_transform.basis.z)
+		_place(pp, Vector3(15.7, 0.0, -14.2), 0.0, -2.0)
+		pp.look_at_point(door.leaf.global_position) if pp.has_method("look_at_point") else null
+		main.hud.visible = false
+		q5e.test_mode = true
+		q5e.play_ending("true_open")
+		for i in 6:
+			await _wait(0.8)
+			await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/end_%d.png" % i))
+		get_tree().quit()
+		return
+	if "--chase" in OS.get_cmdline_user_args():
+		GameState.simple = true
+		var q5c := await _night(5)
+		var pp: Player = main.player
+		_place(pp, Vector3(6.6, 0.0, -12.9), PI / 2.0, -4.0)
+		pp.current_zone = "corridor"
+		main.hud.visible = true
+		main.horror.chase("toilet_in")
+		for i in 5:
+			await _wait(0.9)
+			await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/chase_%d.png" % i))
+			print("chaser ", main.horror._chaser.global_position if is_instance_valid(main.horror._chaser) else "-")
+		get_tree().quit()
+		return
 	if "--stare" in OS.get_cmdline_user_args():
 		GameState.simple = true
 		var q5 := await _night(5)

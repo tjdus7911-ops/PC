@@ -44,7 +44,19 @@ static func lines(code: String) -> Array:
 		out.insert(3, FED_27)
 	if code == "escape" and GameState.clues_found() >= 1:
 		out.append(KEPT_CLUE)
+	if GameState.simple:
+		out.append(rules_note(code))
 	return out
+
+
+## v0.13.11 간단 버전: 결말이 무엇으로 갈렸는지 마지막 줄에 알려 준다 (다시 할 때의 길잡이).
+static func rules_note(code: String) -> String:
+	var n := GameState.rules_broken()
+	if code == "true_open":
+		return Loc.t("— 이번 주에 어긴 수칙 {0}번. 당신은 수칙 너머를 봤다.").format([n])
+	if code == "escape":
+		return Loc.t("— 이번 주에 어긴 수칙 {0}번. 수칙을 3번 이상 어기고 철문을 열면, 다른 결말이 있다.").format([n])
+	return Loc.t("— 철문을 열면, 다른 결말이 있다.")
 
 
 static func heading(code: String) -> String:

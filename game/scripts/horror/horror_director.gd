@@ -511,7 +511,7 @@ func chase(from_node := "c_toilet") -> void:
 			result = false
 			break
 		# re-path toward the player (straight line when close)
-		if d < 3.0:
+		if d < 3.0 and _clear_line(_chaser, player.global_position):
 			_chaser.walk(PackedVector3Array([Vector3(player.global_position.x, 0, player.global_position.z)]), _chase_speed())
 		else:
 			var from := npcs.graph.nearest(_chaser.global_position)
@@ -551,6 +551,15 @@ func chase(from_node := "c_toilet") -> void:
 
 
 ## The steel shelf in the storage room tips over and shows the gap to the sealed exit room.
+## Straight at the player only when nothing is in between — otherwise it went through walls.
+func _clear_line(a: Apparition, to: Vector3) -> bool:
+	var space := player.get_world_3d().direct_space_state
+	var rq := PhysicsRayQueryParameters3D.create(a.global_position + Vector3(0, 1.2, 0), to + Vector3(0, 1.2, 0), 1)
+	if a.body:
+		rq.exclude = [a.body.get_rid()]
+	return space.intersect_ray(rq).is_empty()
+
+
 func reveal_hidden_exit() -> void:
 	_note("reveal")
 	var shelf: Node3D = level.scene.find_child("steel_shelf_storage", true, false)

@@ -576,6 +576,20 @@ func _read_memo(note: Node3D) -> void:
 		note.queue_free()
 	memo_spot.queue_free()
 	_note("memo_read")
+	if GameState.simple and day == 3 and not GameState.flag("watched_recording"):
+		_tape_task()
+
+
+## v0.13.11 DAY 3 메모를 읽으면: 녹화본을 어디서 찾는지 알려 주는 (선택) 일 — 안 해도 밤은 계속된다
+func _tape_task() -> void:
+	var hd: Pickable = level.get_pickable("CLUE_hard_disk")
+	if hd == null or GuideManager.get_task("tape") != null:
+		return
+	GuideManager.register_target("hard_disk", hd, {"label": "하드디스크"})
+	GuideManager.add_task(GuideTask.make("tape", "2016년 녹화본 (선택)", [
+		{"id": "find", "text": "창고 선반에서 CCTV 하드디스크를 찾으세요.", "target": "hard_disk", "kind": "object", "complete_on": "pickup:clue_hard_disk", "point": true},
+		{"id": "play", "text": "하드디스크를 든 채 카운터 CCTV 모니터에 사용하세요 (E).", "target": "cctv", "complete_on": "interact:cctv"},
+	], "work"), false)
 
 
 const MUTTER_AT := {1: [90, 210], 2: [60, 190, 360], 3: [80, 230, 350], 4: [60, 160, 250], 5: [30, 90, 150, 230]}
