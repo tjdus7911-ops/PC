@@ -276,9 +276,9 @@ func _stage(step: int) -> void:
 					v.position = Vector3(0, 1.02, 0.32) + (Vector3(0, 0.015, 0) if v == bowl else Vector3.ZERO)
 					for m in v.find_children("*", "MeshInstance3D", true, false):
 						(m as MeshInstance3D).layers = 2
-				var pts: PackedVector3Array = g.path("counter_front", g.nearest(p27))
-				pts.append(Vector3(p27.x, 0.0, p27.z + 0.75))
+				var pts: PackedVector3Array = g.path("counter_front", g.nearest(p27))   # stop in the aisle, not into the pillar
 				_worker.walk(pts, 1.2)
+				_worker.set_meta("face_at_end", p27)
 		3:   # 03:11 — 연기
 			var e: Environment = npcs.level.environment
 			if e:

@@ -260,7 +260,7 @@ func _take_off(p: Pickable, tray: Vessel) -> void:
 ## (coffee before ice, a cup taken early…). A leftover task used to block the next job.
 func _close_task(o: Dictionary) -> void:
 	if not GameState.simple:
-		return                           # the old flow still has "카운터로 돌아가기" after delivering
+		return                           # the old flow still has its back-to-the-counter step after delivering
 	var t: GuideTask = o.get("task")
 	if t and GuideManager.get_task(t.id) != null:
 		GuideManager.remove_task(t.id)

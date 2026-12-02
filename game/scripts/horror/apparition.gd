@@ -94,7 +94,9 @@ func walk(points: PackedVector3Array, spd: float) -> void:
 	_path = points
 	_pi = 0
 	speed = spd
-	play("walk", 0.2, spd / NPC.WALK_SPEED)
+	_walking = points.size() > 0
+	if _walking:
+		play("walk", 0.2, spd / NPC.WALK_SPEED)
 
 
 func stop() -> void:
@@ -108,6 +110,7 @@ func is_moving() -> bool:
 
 
 var _big := false
+var _walking := false
 
 
 func _process(delta: float) -> void:
@@ -122,6 +125,11 @@ func _process(delta: float) -> void:
 		skel.set_bone_pose_scale(_head, Vector3(1.25, 0.72, 1.45))
 		skel.set_bone_pose_rotation(_head, Quaternion(Vector3(0, 0, 1), 0.6) * Quaternion(Vector3(1, 0, 0), -0.35))
 	if _pi >= _path.size():
+		if _walking:
+			_walking = false             # arrived: stand still (no walking on the spot)
+			play("idle", 0.25)
+			if has_meta("face_at_end"):
+				face_point(get_meta("face_at_end"))
 		return
 	var target := _path[_pi]
 	var to := target - global_position

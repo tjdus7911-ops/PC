@@ -526,7 +526,31 @@ func _servable(v: Vessel) -> bool:
 
 ## v0.12 ramen cooker: a ramen pack goes in → a pot (the one already there, or a free one from
 ## the storage) gets water, noodles and soup, and the cooker switches on. Then egg, wait, bowl.
+const PACK_FOR := {"egg_ramen": "ramen_pack", "ramen": "ramen_pack", "jjapaghetti": "jjapa_pack", "buldak": "buldak_pack"}
+
+
+## 간단 버전: 지금 주문에 안 맞는 봉지는 조리기가 받지 않는다 (짜파게티 주문에 라면 봉지 → 안내가 영영 안 넘어가던 문제)
+func _pack_needed(kind: String) -> String:
+	if not GameState.simple or orders == null:
+		return ""
+	var need: Array = []
+	for o in orders.orders:
+		if o.get("ghost", false) or not o.get("status", "") in ["pending", "accepted"]:
+			continue
+		var pk: String = PACK_FOR.get(String(o["menu"]), "")
+		if pk != "" and not need.has(pk):
+			need.append(pk)
+	if need.is_empty() or kind in need:
+		return ""
+	return String(need[0])
+
+
 func _cooker_start(st: Station, held: Pickable) -> bool:
+	var want := _pack_needed(held.kind)
+	if want != "":
+		if hud:
+			hud.flash_hint("지금 주문은 짜파게티예요. 짜파게티 봉지를 넣으세요." if want == "jjapa_pack" else "지금 주문은 라면이에요. 라면 봉지를 넣으세요.")
+		return true                      # the pack stays in the hand
 	var pot := _vessel_on(st)
 	if pot and not pot.contents.is_empty():
 		if hud:

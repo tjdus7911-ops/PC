@@ -2879,6 +2879,14 @@
   "en": "Instant rice",
   "ja": "レトルトご飯"
  },
+ "지금 주문은 라면이에요. 라면 봉지를 넣으세요.": {
+  "en": "This order is ramyeon. Put in a ramyeon packet.",
+  "ja": "今の注文はラーメンです。ラーメンの袋を入れてください。"
+ },
+ "지금 주문은 짜파게티예요. 짜파게티 봉지를 넣으세요.": {
+  "en": "This order is Jjapaghetti. Put in a Jjapaghetti packet.",
+  "ja": "今の注文はチャパゲティです。チャパゲティの袋を入れてください。"
+ },
  "지하 계단": {
   "en": "Basement stairs",
   "ja": "地下への階段"
