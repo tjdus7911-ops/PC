@@ -671,6 +671,10 @@
   "en": "— Open the iron door, and there is another ending.",
   "ja": "— 鉄の扉を開ければ、別の結末がある。"
  },
+ "…2016년? 이게 왜 지금 나와.": {
+  "en": "…2016? Why is this printing now?",
+  "ja": "…2016年？なんで今これが出てくるの。"
+ },
  "…27번 자리, 비어 있죠?": {
   "en": "…Seat 27 is free, right?",
   "ja": "…27番の席、空いてますよね？"
@@ -723,6 +727,10 @@
   "en": "…Click.",
   "ja": "…カチッ。"
  },
+ "…또 그 영수증이야. 오늘이 그날이라서?": {
+  "en": "…That receipt again. Because today is the day?",
+  "ja": "…またあのレシートだ。今日が“あの日”だから？"
+ },
  "…또야. 방금 분명히 있었어.": {
   "en": "…Again. It was definitely there.",
   "ja": "…またか。今、確かにいた。"
@@ -730,6 +738,10 @@
  "…라면, 다 불었네.": {
   "en": "…The ramyeon's all soggy.",
   "ja": "…ラーメン、全部のびてる。"
+ },
+ "…방금 27번 모니터 켜졌던 거 보셨어요? 누가 라면 시키는 화면이었는데.": {
+  "en": "…Did you see monitor 27 turn on just now? Someone was ordering ramen on it.",
+  "ja": "…今27番のモニター点いたの見ました？誰かがラーメンを頼む画面でしたけど。"
  },
  "…방금 뭐였지.": {
   "en": "…What was that just now?",
@@ -798,6 +810,10 @@
  "…죄송합니다.": {
   "en": "…I'm sorry.",
   "ja": "…申し訳ありません。"
+ },
+ "…지금은 선반이 아니야. 숨어야 해.": {
+  "en": "…Not the shelf, not now. I have to hide.",
+  "ja": "…今は棚じゃない。隠れなきゃ。"
  },
  "…창고는 건드리지 마. 선반 뒤는 특히.": {
   "en": "…Don't touch the storage room. Especially behind the shelf.",
@@ -1091,6 +1107,10 @@
   "en": "Put rice in the bowl.",
   "ja": "器にご飯を盛ってください。"
  },
+ "그릇을 든 채 소스 선반 아래칸의 빨간 불꽃소스에 E.": {
+  "en": "Holding the bowl, press E on the red fire sauce on the bottom of the sauce shelf.",
+  "ja": "器を持ったまま、ソース棚の下段の赤いファイヤーソースにE。"
+ },
  "그릇을 든 채 소스 선반의 짜장 스프에 E. (스프를 들고 그릇에 E도 돼요)": {
   "en": "Holding the bowl, press E on the jjajang sauce on the sauce shelf. (Or hold the sauce and press E on the bowl)",
   "ja": "器を持ったままソース棚のジャージャーソースでE。（ソースを持って器にEでもOK）"
@@ -1271,6 +1291,10 @@
   "en": "Nuggets",
   "ja": "ナゲット"
  },
+ "너겟도 꺼내 튀김기에 넣으세요.": {
+  "en": "Take out the nuggets too and put them in the fryer.",
+  "ja": "ナゲットも出してフライヤーに入れてください。"
+ },
  "너겟도 튀김기에 넣으세요.": {
   "en": "Put the nuggets in the fryer too.",
   "ja": "ナゲットもフライヤーに入れてください。"
@@ -1346,6 +1370,10 @@
  "노릇하게 튀기세요.": {
   "en": "Fry until golden.",
   "ja": "きつね色に揚げてください。"
+ },
+ "노릇해질 때까지 기다리세요.": {
+  "en": "Wait until they turn golden.",
+  "ja": "きつね色になるまで待ってください。"
  },
  "높음": {
   "en": "High",
@@ -1520,7 +1548,7 @@
   "ja": "熱い…"
  },
  "라면": {
-  "en": "Ramyeon",
+  "en": "Ramen",
   "ja": "ラーメン"
  },
  "라면 냄새 좋다.": {
@@ -1715,6 +1743,10 @@
   "en": "The door's locked.",
   "ja": "ドア、鍵かかってますよ。"
  },
+ "문을 닫았다. …숨죽인다.": {
+  "en": "I shut the door. …Hold your breath.",
+  "ja": "扉を閉めた。…息を殺す。"
+ },
  "문을 연다.": {
   "en": "Open the door.",
   "ja": "扉を開ける。"
@@ -1811,6 +1843,10 @@
   "en": "Medium",
   "ja": "中"
  },
+ "복도의 창고로 뛰어 들어가세요. 안쪽까지 들어가면 문을 닫고 숨어요.": {
+  "en": "Run into the storage room off the corridor. Get all the way inside and the door shuts — hide.",
+  "ja": "廊下の倉庫に駆け込んでください。奥まで入れば扉を閉めて隠れます。"
+ },
  "복숭아 아이스티": {
   "en": "Peach iced tea",
   "ja": "ピーチアイスティー"
@@ -1846,6 +1882,10 @@
  "불 나면 어디로 나가요?": {
   "en": "Where do we get out if there's a fire?",
   "ja": "火事になったらどこから出るんですか？"
+ },
+ "불꽃볶음면": {
+  "en": "Fire stir-fried noodles",
+  "ja": "ファイヤー焼きそば麺"
  },
  "불꽃볶음면 봉지": {
   "en": "Fire stir-fry noodle packet",
@@ -1939,6 +1979,10 @@
   "en": "Boss?",
   "ja": "店長？"
  },
+ "사장님… 27번 의자 누가 자꾸 돌려 놔요. 아까는 이쪽 보고 있었는데.": {
+  "en": "Excuse me… someone keeps turning chair 27. Earlier it was facing this way.",
+  "ja": "すみません…27番の椅子、誰かがずっと回してるんです。さっきはこっちを向いてたのに。"
+ },
  "사장님에게 다시 말을 걸면 이어서 들을 수 있습니다.": {
   "en": "Talk to the boss again to hear the rest.",
   "ja": "店長にもう一度話しかけると続きを聞けます。"
@@ -1974,6 +2018,10 @@
  "새 근무 시작": {
   "en": "Start new shift",
   "ja": "新しい勤務を始める"
+ },
+ "새 메뉴": {
+  "en": "New menu",
+  "ja": "新メニュー"
  },
  "새로 온 사람에게.\n\n수칙은 지켜. 그게 제일 편해.\n근데 왜 그런 수칙인지는 사장님한테 묻지 마.\n\n— 준호": {
   "en": "To whoever's new.\n\nFollow the rules. It's easiest that way.\nBut don't ask the boss why the rules are what they are.\n\n— Junho",
@@ -2023,6 +2071,10 @@
   "en": "Add noodles from the shelf.",
   "ja": "棚から麺を入れてください。"
  },
+ "선반에서 불꽃볶음면 봉지를 집으세요.": {
+  "en": "Pick up a pack of fire noodles from the shelf.",
+  "ja": "棚からファイヤー麺の袋を取ってください。"
+ },
  "선반에서 점보롤 휴지를 집으세요.": {
   "en": "Take a jumbo toilet roll from the shelf.",
   "ja": "棚からジャンボロールを取ってください。"
@@ -2063,6 +2115,10 @@
   "en": "Seven PC Bang",
   "ja": "セブンPC房"
  },
+ "세븐 PC방\n2016-12-02  03:09\n\n27번 좌석\n계란라면 ×1 ······ 4,000\n\n결제: 미결제\n담당: 민재\n\n(영수증 아래쪽이 검게 그을려 있다)": {
+  "en": "Seven PC Bang\n2016-12-02  03:09\n\nSeat 27\nEgg ramen ×1 ······ 4,000\n\nPayment: unpaid\nStaff: Minjae\n\n(The bottom of the receipt is scorched black)",
+  "ja": "セブンPC房\n2016-12-02  03:09\n\n27番席\n卵ラーメン ×1 ······ 4,000\n\n支払い：未払い\n担当：ミンジェ\n\n（レシートの下の方が黒く焦げている）"
+ },
  "세븐 PC방 관리 프로그램  ·  카운터": {
   "en": "Seven PC Bang Admin Program  ·  Counter",
   "ja": "セブンPC房 管理プログラム  ·  カウンター"
@@ -2070,6 +2126,10 @@
  "세븐 PC방은 다시 문을 열지 않았다.": {
   "en": "Seven PC Bang never reopened.",
   "ja": "セブンPC房が再び店を開けることはなかった。"
+ },
+ "소스 넣기": {
+  "en": "Add sauce",
+  "ja": "ソースを入れる"
  },
  "소스 선반": {
   "en": "Sauce shelf",
@@ -2267,6 +2327,10 @@
   "en": "Sit anywhere you like.",
   "ja": "お好きな席にどうぞ。"
  },
+ "아무도 안 건드렸는데 영수증 프린터가 혼자 출력한다.": {
+  "en": "Nobody touched it, but the receipt printer starts printing on its own.",
+  "ja": "誰も触っていないのに、レシートプリンターが勝手に印刷を始める。"
+ },
  "아이스 아메리카노": {
   "en": "Iced Americano",
   "ja": "アイスアメリカーノ"
@@ -2302,6 +2366,10 @@
  "알바 새로 오셨어요? 전에 있던 분은 갑자기 안 나오던데.": {
   "en": "Are you the new part-timer? The last one just stopped showing up.",
   "ja": "新しいバイトさんですか？前の人、急に来なくなっちゃって。"
+ },
+ "알바님 뒤에 누구 서 있어요? …아, 아니에요. 잘못 봤나 봐요.": {
+  "en": "Is someone standing behind you? …Oh, never mind. I must have seen wrong.",
+  "ja": "バイトさんの後ろに誰か立ってます？…あ、いえ。見間違いかな。"
  },
  "알바님 마우스가 자꾸 끊겨요. 바꿔주실 수 있어요?": {
   "en": "Excuse me, my mouse keeps cutting out. Could you swap it?",
@@ -2447,6 +2515,10 @@
   "en": "Was it always this cold in here?",
   "ja": "ここ、こんなに寒かったっけ。"
  },
+ "여기 원래 이렇게 추웠어요? 숨이 하얗게 나와요.": {
+  "en": "Was it always this cold in here? My breath is coming out white.",
+  "ja": "ここってこんなに寒かったですっけ？息が白いんですけど。"
+ },
  "여기 의자 좀 삐걱거려요.": {
   "en": "This chair creaks a bit.",
   "ja": "この椅子ちょっとギシギシします。"
@@ -2490,6 +2562,10 @@
  "열기": {
   "en": "Open",
   "ja": "開ける"
+ },
+ "영수증": {
+  "en": "Receipt",
+  "ja": "レシート"
  },
  "옆자리가 너무 시끄러워서요… 자리 좀 옮겨 주실 수 있어요?": {
   "en": "The seat next to me is so loud… could you move me?",
@@ -2915,6 +2991,10 @@
   "en": "Plate",
   "ja": "皿"
  },
+ "접시를 들고 튀김기에 E로 건지세요.": {
+  "en": "Hold a plate and press E on the fryer to scoop them out.",
+  "ja": "皿を持ってフライヤーにEで引き上げてください。"
+ },
  "접시를 들고 튀김기에서 건지세요.": {
   "en": "Hold a plate and scoop it out of the fryer.",
   "ja": "皿を持ってフライヤーからすくってください。"
@@ -3091,13 +3171,9 @@
   "en": "Instant rice",
   "ja": "レトルトご飯"
  },
- "지금 주문은 라면이에요. 라면 봉지를 넣으세요.": {
-  "en": "This order is ramyeon. Put in a ramyeon packet.",
-  "ja": "今の注文はラーメンです。ラーメンの袋を入れてください。"
- },
- "지금 주문은 짜파게티예요. 짜파게티 봉지를 넣으세요.": {
-  "en": "This order is Jjapaghetti. Put in a Jjapaghetti packet.",
-  "ja": "今の注文はチャパゲティです。チャパゲティの袋を入れてください。"
+ "지금 주문에는 {0} 봉지가 필요해요.": {
+  "en": "This order needs a {0} pack.",
+  "ja": "今の注文には{0}の袋が必要です。"
  },
  "지하 계단": {
   "en": "Basement stairs",
@@ -3110,10 +3186,6 @@
  "집기": {
   "en": "Pick up",
   "ja": "拾う"
- },
- "짜장 스프 넣기": {
-  "en": "Add jjajang sauce",
-  "ja": "ジャージャーソースを入れる"
  },
  "짜장면 사리": {
   "en": "Jjajang noodles",
@@ -3175,10 +3247,6 @@
   "en": "Go to the storage room.",
   "ja": "倉庫へ行ってください。"
  },
- "창고에 숨어 문을 닫으세요.": {
-  "en": "Hide in the storage room and close the door.",
-  "ja": "倉庫に隠れてドアを閉めてください。"
- },
  "책상 닦기": {
   "en": "Wipe desk",
   "ja": "机を拭く"
@@ -3186,6 +3254,10 @@
  "처리 중": {
   "en": "Processing",
   "ja": "処理中"
+ },
+ "처음 들어온 메뉴예요: {0}. 업무수첩 안내를 따라 하면 돼요.": {
+  "en": "A menu item you haven't made yet: {0}. Just follow the guide in your work notebook.",
+  "ja": "初めての注文です：{0}。業務手帳の案内どおりにやればOKです。"
  },
  "처음부터 다시": {
   "en": "Start over",
@@ -3319,6 +3391,10 @@
   "en": "Answer the counter phone.",
   "ja": "カウンターの電話に出てください。"
  },
+ "카운터로 가서 출력된 영수증을 보세요.": {
+  "en": "Go to the counter and look at the printed receipt.",
+  "ja": "カウンターに行って、印刷されたレシートを見てください。"
+ },
  "카운터로 가세요.": {
   "en": "Go to the counter.",
   "ja": "カウンターへ行ってください。"
@@ -3350,6 +3426,10 @@
  "컴퓨터가 멈췄어요. 아무것도 안 눌려요.": {
   "en": "My computer froze. Nothing responds.",
   "ja": "パソコンが固まりました。何も押せません。"
+ },
+ "컵을 든 채 선반의 아이스티 분말에 E.": {
+  "en": "Holding the cup, press E on the iced tea powder on the shelf.",
+  "ja": "カップを持ったまま、棚のアイスティーの粉にE。"
  },
  "컵을 들고 사용하세요": {
   "en": "Use it while holding a cup",

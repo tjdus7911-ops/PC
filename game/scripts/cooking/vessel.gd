@@ -203,7 +203,7 @@ func stir() -> bool:
 func pour_into(dst: Vessel) -> bool:
 	if not is_cookware() or contents.is_empty() or dst == null or not dst.vtype in ["bowl", "plate"]:
 		return false
-	if RecipeBook.QUICK and has("noodle_jjapa"):
+	if RecipeBook.QUICK and (has("noodle_jjapa") or has("noodle_buldak")):
 		water = false                    # 간단 버전: 짜파게티 물은 조리기가 알아서 버린다
 	for c in dst.contents:
 		if c["id"] != "rice":
@@ -291,7 +291,7 @@ func _rebuild_visual() -> void:
 			_place_contents(0.008, 0.06)
 		"bowl", "plate":
 			var model: String = RecipeBook.MENUS.get(dish.get("menu", ""), {}).get("model", "")
-			if dish.get("menu", "") == "jjapaghetti" and not has("jjapa_sauce"):
+			if (dish.get("menu", "") == "jjapaghetti" and not has("jjapa_sauce")) or (dish.get("menu", "") == "buldak" and not has("buldak_sauce")):
 				# 스프 넣기 전: 그릇에 하얀 면만 (짜장 그릇 모델은 스프를 넣은 뒤)
 				var plain := Models.visual("state_noodle_cooked")
 				if plain:

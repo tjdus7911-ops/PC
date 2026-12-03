@@ -42,33 +42,38 @@ const NIGHTS := {
 ##   DAY 4  "창고는 건드리지 마" · 앞치마 청년 "선반 뒤에 제 물건이"(수칙 3) · 주문 폭주 → 정전
 ##   DAY 5  숨소리 전화 · 연기 · 선반 뒤 벽 두드림(수칙 3) · 손님이 모두 사라짐 → 03:15 추격 → 철문
 const NIGHTS_SIMPLE := {
+	# v0.13.13 날마다 메뉴가 조금씩 바뀌고(기본: 계란라면·핫도그·음료), DAY 2부터 사건이 더 촘촘하다
 	2: [
 		[0, "phone", "d2"], [5, "order", 12, "egg_ramen", []], [25, "order", 16, "hotdog", []],
 		[40, "chat27"], [50, "walkin", "cust_puffer", 3], [75, "order", 8, "americano", []], [95, "logout", 20],
-		[115, "order", 26, "soda", []], [140, "wet27"], [170, "order", 16, "soda", []],
+		[100, "glass_tap"], [115, "order", 26, "soda", []], [125, "say", 12, "사장님… 27번 의자 누가 자꾸 돌려 놔요. 아까는 이쪽 보고 있었는데."],
+		[140, "wet27"], [170, "order", 16, "icetea", []],
 		[180, "toilet_check"], [200, "logout", 8], [215, "memo"], [230, "order", 12, "kimchi_rice", []], [250, "cctv27"], [270, "vanish27"],
-		[300, "follow_steps"], [330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "jjapaghetti", []], [480, "close"],
+		[290, "receipt"], [300, "follow_steps"], [330, "order", 26, "americano", []], [380, "logout", 16], [420, "order", 12, "fries_nugget", []], [480, "close"],
 	],
 	3: [
 		[0, "phone", "d3"], [5, "order", 12, "egg_ramen", []], [30, "order", 19, "hotdog", []],
-		[45, "monitors"], [55, "typing27"], [70, "order", 6, "americano", []], [90, "memo"], [100, "logout", 33],
+		[45, "monitors"], [55, "typing27"], [70, "order", 6, "icetea", []], [90, "memo"], [100, "logout", 33],
 		[120, "order", 26, "soda", []], [140, "yunseo27"], [160, "walkin", "cust_late_f", 3],
-		[175, "phone_static"], [190, "order", 19, "kimchi_rice", []], [205, "toilet_mirror"], [220, "order", 12, "soda", []], [250, "logout", 6],
+		[175, "phone_static"], [190, "scene_a", 19, "egg_ramen"], [205, "toilet_mirror"], [220, "order", 12, "buldak", []], [250, "logout", 6],
+		[255, "say", 26, "…방금 27번 모니터 켜졌던 거 보셨어요? 누가 라면 시키는 화면이었는데."],
 		[270, "chat27"], [300, "ghost27", "soggy"], [340, "order", 26, "jjapaghetti", []], [380, "whisper"],
 		[420, "logout", 19], [480, "close"],
 	],
 	4: [
-		[0, "phone", "d4"], [5, "order", 8, "egg_ramen", []], [20, "order", 13, "hotdog", []],
-		[35, "lights"], [45, "order", 26, "soda", []], [70, "logout", 21], [100, "apron"], [115, "memo"],
-		[130, "order", 13, "americano", []], [150, "order", 8, "kimchi_rice", []], [175, "chat27"],
-		[200, "order", 26, "jjapaghetti", []], [215, "follow_steps"], [230, "order", 13, "soda", []], [260, "monitors"], [300, "flood"],
-		[360, "order", 8, "americano", []], [380, "order", 26, "soda", []], [430, "logout", 8], [480, "close"],
+		[0, "phone", "d4"], [5, "order", 8, "egg_ramen", []], [20, "order", 13, "fries_nugget", []],
+		[35, "lights"], [45, "order", 26, "soda", []], [60, "stare"], [70, "logout", 21], [100, "apron"], [115, "memo"],
+		[130, "order", 13, "icetea", []], [150, "order", 8, "kimchi_rice", []], [175, "chat27"],
+		[200, "order", 26, "buldak", []], [215, "follow_steps"], [230, "order", 13, "soda", []],
+		[245, "say", 13, "알바님 뒤에 누구 서 있어요? …아, 아니에요. 잘못 봤나 봐요."], [260, "monitors"], [300, "flood"],
+		[360, "order", 8, "americano", []], [380, "order", 26, "hotdog", []], [430, "logout", 8], [480, "close"],
 	],
 	5: [
 		[0, "phone_static"], [5, "order", 9, "egg_ramen", []], [20, "order", 15, "hotdog", []],
-		[35, "memo"], [50, "smoke"], [60, "order", 26, "soda", []], [70, "chat27"], [80, "order", 30, "americano", []],
-		[100, "wall_knock"], [115, "lights"], [130, "order", 9, "kimchi_rice", []], [150, "order", 15, "soda", []],
-		[190, "door_bang"], [210, "order", 26, "jjapaghetti", []], [250, "logout", 30],
+		[35, "memo"], [50, "smoke"], [60, "order", 26, "icetea", []], [70, "chat27"], [80, "order", 30, "americano", []],
+		[100, "wall_knock"], [115, "lights"], [130, "order", 9, "fries_nugget", []], [150, "order", 15, "soda", []],
+		[160, "say", 15, "여기 원래 이렇게 추웠어요? 숨이 하얗게 나와요."], [175, "receipt"],
+		[190, "door_bang"], [210, "order", 26, "buldak", []], [250, "logout", 30],
 		[262, "all_stare"], [280, "vanish_all"], [315, "finale"],
 	],
 }
@@ -138,6 +143,8 @@ func _on_finished(task: GuideTask) -> void:
 		_note("work")
 	elif task.id == "toilet_check":
 		_note("toilet_checked")
+	elif task.id == "receipt":
+		_read_receipt()
 
 
 func _run(ev: Array) -> void:
@@ -220,6 +227,13 @@ func _run(ev: Array) -> void:
 			_lights_blink()
 		"all_stare":
 			_all_stare()
+		"say":
+			var who: int = int(ev[2]) if seats.seats.get(ev[2], {}).get("status", "") == "in_use" else _any_customer()
+			if who > 0:
+				_note("say:%d" % who)
+				requests.post(who, "customer", String(ev[3]))
+		"receipt":
+			_receipt()
 		_:
 			super._run(ev)
 
@@ -411,7 +425,7 @@ func _finale() -> void:
 func _run_chase() -> void:
 	_chase_tries += 1
 	GuideManager.add_task(GuideTask.make("escape", "도망치세요", [
-		{"id": "hide", "text": "창고에 숨어 문을 닫으세요.", "target": "storage", "kind": "destination", "complete_on": "chase:hidden"},
+		{"id": "hide", "text": "복도의 창고로 뛰어 들어가세요. 안쪽까지 들어가면 문을 닫고 숨어요.", "target": "storage", "kind": "destination", "complete_on": "chase:hidden"},
 	], "story"), true)
 	horror.chase("toilet_in" if GameState.simple else "c_toilet")   # 간단 버전: 화장실 안쪽에서 — 숨을 틈이 있게
 	var ok: bool = await horror.chase_done
@@ -586,6 +600,8 @@ func _on_rule_broken(idx: int) -> void:
 
 
 func start_danger(kind: String) -> void:
+	if phase == "finale":
+		return                     # 마지막 추격 중에는 수칙 경고로 잡히지 않는다
 	danger = kind
 	_danger_t = float(DANGER_S.get(kind, 20.0))
 	_danger_age = 0.0
@@ -818,6 +834,9 @@ func _setup_shelf() -> void:
 func _shelf_dialogue() -> void:
 	if hud.is_dialogue_open() or caught:
 		return
+	if phase == "finale":
+		hud.flash_hint("…지금은 선반이 아니야. 숨어야 해.")   # 추격 중엔 수칙 3 선택지가 나오지 않는다
+		return
 	if GameState.flag("rule3_broken_day%d" % day):
 		hud.flash_hint("선반이 조금 비틀어져 있다.")
 		return
@@ -829,6 +848,26 @@ func _shelf_dialogue() -> void:
 	AudioDirector.play("shelf_fall", shelf_spot.global_position, -8.0)
 	GameState.break_rule(2)
 	_on_rule_broken(2)
+
+
+# ------------------------------------------------------------------ 영수증 (DAY 2·5)
+const RECEIPT := "세븐 PC방\n2016-12-02  03:09\n\n27번 좌석\n계란라면 ×1 ······ 4,000\n\n결제: 미결제\n담당: 민재\n\n(영수증 아래쪽이 검게 그을려 있다)"
+
+
+func _receipt() -> void:
+	_note("receipt")
+	AudioDirector.play("ui_order_alert_distorted", Vector3(8.75, 1.0, -2.75), -4.0)
+	hud.toast("chat", "카운터", "아무도 안 건드렸는데 영수증 프린터가 혼자 출력한다.", 5.0)
+	GuideManager.add_task(GuideTask.make("receipt", "영수증", [
+		{"id": "look", "text": "카운터로 가서 출력된 영수증을 보세요.", "target": "counter", "kind": "destination", "complete_on": "reach", "reach_radius": 1.5},
+	], "work"), false)
+
+
+func _read_receipt() -> void:
+	_note("receipt_read")
+	hud.doc.show_doc("영수증", RECEIPT)
+	await get_tree().create_timer(1.2).timeout
+	hud.say_self("…2016년? 이게 왜 지금 나와." if day < 5 else "…또 그 영수증이야. 오늘이 그날이라서?", 4.0)
 
 
 # ------------------------------------------------------------------ DAY 5 벽 두드림

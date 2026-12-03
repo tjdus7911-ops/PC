@@ -397,6 +397,7 @@ func _run(ev: Array) -> void:
 	match ev[1]:
 		"order":
 			if seats.seats.get(ev[2], {}).get("status", "") == "in_use":
+				_menu_intro(String(ev[3]))
 				orders.create(ev[2], ev[3], ev[4])
 		"order_walkin":
 			for num in seats.seats:
@@ -440,6 +441,16 @@ static func task_toilet_check() -> GuideTask:
 		{"id": "s2", "text": "2번 칸을 확인하세요.", "target": "stall_2", "complete_on": "interact:stall_2"},
 		{"id": "s3", "text": "3번 칸을 확인하세요.", "target": "stall_3", "complete_on": "interact:stall_3"},
 	], "work")
+
+
+## v0.13.13 날마다 메뉴가 조금씩 다르다: 처음 나오는 메뉴는 한 번 알려 준다
+func _menu_intro(menu: String) -> void:
+	if not GameState.simple:
+		return
+	var key := "menu_seen_" + menu
+	if day >= 2 and not GameState.flag(key) and RecipeBook.MENUS.has(menu):
+		hud.toast("chat", "새 메뉴", Loc.t("처음 들어온 메뉴예요: {0}. 업무수첩 안내를 따라 하면 돼요.").format([Loc.t(RecipeBook.MENUS[menu]["name"])]), 6.0)
+	GameState.set_flag(key)
 
 
 func _start_toilet_check() -> void:

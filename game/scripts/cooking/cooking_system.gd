@@ -265,7 +265,7 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 			"burner", "cooker":
 				if hv and hv.is_cookware():
 					return "올리기"
-				if st.stype == "cooker" and held.kind in ["ramen_pack", "jjapa_pack"]:
+				if st.stype == "cooker" and held.kind in COOKER_PACKS:
 					return "조리기에 넣기"
 				var pv0 := _vessel_on(st)
 				if hv and hv.vtype in ["bowl", "plate"] and pv0 and not pv0.contents.is_empty():
@@ -291,9 +291,8 @@ func verb_for(held: Pickable, target: Interactable) -> String:
 	if tv == null:
 		if hv and hv.vtype == "cup" and target is Pickable and (target as Pickable).kind == "icetea_powder":
 			return "분말 넣기"
-		if hv and hv.vtype == "bowl" and hv.has("noodle_jjapa") and not hv.has("jjapa_sauce") and target is Pickable \
-				and (target as Pickable).kind == "jjapa_sauce":
-			return "짜장 스프 넣기"
+		if hv and hv.vtype == "bowl" and target is Pickable and _bowl_sauce(hv) == (target as Pickable).kind:
+			return "소스 넣기"
 		return ""
 	if held.kind == "ladle" and tv.vtype == "pot" and not tv.contents.is_empty():
 		return "국자로 젓기" + (" (계란이 터져요)" if tv.has("egg") else "")
@@ -526,6 +525,11 @@ func _servable(v: Vessel) -> bool:
 
 ## v0.12 ramen cooker: a ramen pack goes in → a pot (the one already there, or a free one from
 ## the storage) gets water, noodles and soup, and the cooker switches on. Then egg, wait, bowl.
+const COOKER_PACKS := ["ramen_pack", "jjapa_pack", "buldak_pack"]
+## 비빔면: 면만 끓이고 소스는 그릇에서 (봉지 → 면, 그릇에 넣는 소스)
+const DRY_NOODLE := {"jjapa_pack": "noodle_jjapa", "buldak_pack": "noodle_buldak"}
+const SAUCE_FOR := {"noodle_jjapa": "jjapa_sauce", "noodle_buldak": "buldak_sauce"}
+const PACK_NAME := {"ramen_pack": "라면", "jjapa_pack": "짜파게티", "buldak_pack": "불꽃볶음면"}
 const PACK_FOR := {"egg_ramen": "ramen_pack", "ramen": "ramen_pack", "jjapaghetti": "jjapa_pack", "buldak": "buldak_pack"}
 
 
@@ -549,7 +553,7 @@ func _cooker_start(st: Station, held: Pickable) -> bool:
 	var want := _pack_needed(held.kind)
 	if want != "":
 		if hud:
-			hud.flash_hint("지금 주문은 짜파게티예요. 짜파게티 봉지를 넣으세요." if want == "jjapa_pack" else "지금 주문은 라면이에요. 라면 봉지를 넣으세요.")
+			hud.flash_hint(Loc.t("지금 주문에는 {0} 봉지가 필요해요.").format([Loc.t(PACK_NAME.get(want, "라면"))]))
 		return true                      # the pack stays in the hand
 	var pot := _vessel_on(st)
 	if pot and not pot.contents.is_empty():
@@ -573,8 +577,8 @@ func _cooker_start(st: Station, held: Pickable) -> bool:
 		pot.pickable.drop_at(snap, st.global_rotation.y)
 		pot.on_station = st
 	pot.water = true
-	if held.kind == "jjapa_pack":
-		pot.add("noodle_jjapa")          # 짜파게티: 면만 (짜장 스프는 그릇에)
+	if DRY_NOODLE.has(held.kind):
+		pot.add(DRY_NOODLE[held.kind])   # 짜파게티·불닭: 면만 (소스는 그릇에)
 	else:
 		pot.add("noodle_ramen")
 		pot.add("soup")
@@ -612,6 +616,14 @@ func _vessel_on(st: Station) -> Vessel:
 	return null
 
 
+## 그릇의 면에 아직 안 넣은 소스 (없으면 "")
+func _bowl_sauce(v: Vessel) -> String:
+	for n in SAUCE_FOR:
+		if v.has(n) and not v.has(SAUCE_FOR[n]):
+			return String(SAUCE_FOR[n])
+	return ""
+
+
 ## Hold `held`, use on `target`. Returns true when handled.
 func use_with(held: Pickable, target: Interactable) -> bool:
 	if held == null or target == null:
@@ -620,9 +632,9 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 		return true
 	# 간단 버전: 짜파게티 그릇을 든 채 짜장 스프에 E → 그릇에 스프 (스프를 들고 그릇에 E도 됨)
 	var hb := Vessel.of(held)
-	if hb and hb.vtype == "bowl" and target is Pickable and (target as Pickable).kind == "jjapa_sauce" and hb.has("noodle_jjapa"):
+	if hb and hb.vtype == "bowl" and target is Pickable and _bowl_sauce(hb) != "" and (target as Pickable).kind == _bowl_sauce(hb):
 		var sp := target as Pickable
-		if hb.add("jjapa_sauce"):
+		if hb.add(sp.kind):
 			if sp.has_meta("restock_hooked") and sp.picked.is_connected(_on_restock_pick):
 				sp.picked.disconnect(_on_restock_pick)
 				_on_restock_pick(sp)
@@ -686,7 +698,7 @@ func use_with(held: Pickable, target: Interactable) -> bool:
 
 
 func _use_station(held: Pickable, hv: Vessel, ing: String, tool: bool, st: Station) -> bool:
-	if st.stype == "cooker" and held.kind in ["ramen_pack", "jjapa_pack"]:
+	if st.stype == "cooker" and held.kind in COOKER_PACKS:
 		return _cooker_start(st, held)
 	if st.stype in ["burner", "cooker"] and hv and hv.vtype in ["bowl", "plate"]:
 		var src := _vessel_on(st)

@@ -506,6 +506,13 @@ func chase(from_node := "c_toilet") -> void:
 		if not is_instance_valid(_chaser):
 			break
 		var storage_door: Door = level.doors.get("door_storage")
+		# v0.13.13 창고 안쪽까지 뛰어 들어가면 문을 쾅 닫는다 (무엇을 눌러야 할지 몰라 계속 잡혔다)
+		if GameState.simple and player.current_zone == "storage" and storage_door and storage_door.is_open \
+				and player.global_position.z < -14.15 and is_instance_valid(_chaser) and not _in_storage(_chaser.global_position):
+			storage_door.set_open(false)
+			AudioDirector.play("door_metal", storage_door.leaf.global_position, 2.0)
+			if hud:
+				hud.flash_hint("문을 닫았다. …숨죽인다.")
 		var hidden := player.current_zone == "storage" and storage_door and not storage_door.is_open
 		if hidden:
 			result = true
@@ -555,6 +562,10 @@ func chase(from_node := "c_toilet") -> void:
 
 
 ## The steel shelf in the storage room tips over and shows the gap to the sealed exit room.
+func _in_storage(p: Vector3) -> bool:
+	return p.x > 9.4 and p.x < 13.8 and p.z < -13.75
+
+
 ## Straight at the player only when nothing is in between — otherwise it went through walls.
 func _clear_line(a: Apparition, to: Vector3) -> bool:
 	var space := player.get_world_3d().direct_space_state

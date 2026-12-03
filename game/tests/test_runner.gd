@@ -3385,6 +3385,51 @@ func _test_jump() -> void:
 		jok and jd.get("menu", "") == "jjapaghetti" and jd.get("problems", ["x"]).is_empty() and main.orders.open_for_seat(12).is_empty(),
 		"%s %s %s" % [jok, str(jd), str(aim_log.slice(-3))])
 	_empty_hands()
+	# v0.13.13 새 메뉴: 불꽃볶음면 (짜파게티처럼) · 아이스티 (컵→얼음→분말→물) · 감자튀김·너겟 (튀김기)
+	var ob: Dictionary = main.orders.create(12, "buldak")
+	main.orders.accept(ob["id"])
+	GM.select_task(ob["id"])
+	var bok := await _aim_use(_fresh_of("buldak_pack"), "pick_up") and await _aim_use(cookr)
+	var bpot: Vessel = CK._vessel_on(cookr)
+	await _wait_until(func(): return bpot and not bpot.contents.is_empty() and FoodDB.state_of("noodle_buldak", bpot.contents[0]["cook"]) == "ok", 45.0)
+	bok = bok and await _aim_use(_fresh_of("ramen_bowl"), "pick_up")
+	var bb: Pickable = player.held
+	bok = bok and await _aim_use(cookr)
+	bok = bok and await _aim_use(_fresh_of("buldak_sauce"))
+	var bd: Dictionary = Vessel.of(bb).dish if bb else {}
+	bok = bok and await _aim_use(CK.deliveries[12])
+	check("menu: 불꽃볶음면 — 봉지 → 조리기 → 그릇(물 빠짐) → 불꽃소스 → 배달, 문제 없음",
+		bok and bd.get("menu", "") == "buldak" and bd.get("problems", ["x"]).is_empty() and main.orders.open_for_seat(12).is_empty(), "%s %s %s" % [bok, str(bd), str(aim_log.slice(-3))])
+	_empty_hands()
+	var oi: Dictionary = main.orders.create(12, "icetea")
+	main.orders.accept(oi["id"])
+	GM.select_task(oi["id"])
+	var iok := await _aim_use(_fresh_of("plastic_cup"), "pick_up")
+	var ic: Pickable = player.held
+	iok = iok and await _aim_use(_st("ice_maker")) and await _aim_use(level.get_pickable("ingr_icetea_powder_01") if level.get_pickable("ingr_icetea_powder_01") else _fresh_of("icetea_powder"))
+	iok = iok and await _aim_use(_st("sink"))
+	var idish: Dictionary = Vessel.of(ic).dish if ic else {}
+	iok = iok and await _aim_use(CK.deliveries[12])
+	check("menu: 아이스티 — 컵 → 얼음 → 분말 → 물 (젓기 없이) → 배달",
+		iok and idish.get("menu", "") == "icetea" and idish.get("problems", ["x"]).is_empty() and main.orders.open_for_seat(12).is_empty(), "%s %s %s" % [iok, str(idish), str(aim_log.slice(-3))])
+	_empty_hands()
+	var off: Dictionary = main.orders.create(12, "fries_nugget")
+	main.orders.accept(off["id"])
+	GM.select_task(off["id"])
+	CK.take_from_source(_st("freezer"), "fries_frozen")
+	CK.use_with(player.held, _st("fryer"))
+	CK.take_from_source(_st("freezer"), "nugget_frozen")
+	CK.use_with(player.held, _st("fryer"))
+	await _secs(15.0)
+	var fpl: Pickable = _fresh_of("plate")
+	_hold(fpl); CK.use_with(fpl, _st("fryer"))
+	var fd: Dictionary = Vessel.of(fpl).dish
+	var fok := await _aim_use(CK.deliveries[12])
+	var ft: GuideTask = GM.get_task(off["id"])
+	check("menu: 감자튀김·너겟 — 튀김기 → 접시로 건지기 → 배달 (안내 4단계 + 배달)",
+		fok and fd.get("menu", "") == "fries_nugget" and main.orders.open_for_seat(12).is_empty() and RecipeBook.steps_for("fries_nugget", 12, []).size() == 6,
+		"%s %s" % [fok, str(fd)])
+	_empty_hands()
 	# 내려놓기: 자리는 바로 정해지고 손에서 포물선으로 내려감 / 빈 봉지는 우클릭 길게 → 쓰레기통 근처면 쏙
 	_empty_hands()
 	var pk: Pickable = _fresh_of("jjapa_pack")
@@ -3516,7 +3561,7 @@ func _test_simple_nights() -> void:
 	var SS2: SeatSystem = main.seats
 	check("s-day2: 5 customers incl. 광부123(12)·윤서(26); short menu only; bowl left at 27 last night is back, empty",
 		SS2.in_use_count() == 5 and SS2.seats[12]["nick"] == "광부123" and SS2.seats[26]["nick"] == "윤서" and "empty_bowl_27" in NQ.log_lines
-		and NQ.events.all(func(e): return e[1] != "order" or e[3] in ["egg_ramen", "hotdog", "kimchi_rice", "americano", "soda", "jjapaghetti"])
+		and NQ.events.all(func(e): return e[1] != "order" or e[3] in RecipeBook.QUICK_MENUS or e[3] == "kimchi_rice")
 		and not NQ.events.any(func(e): return e[1] in ["request", "toilet_mirror"]), str(SS2.in_use_count()))
 	await _drive(0, 1)
 	await _answer_phone()
@@ -3750,6 +3795,30 @@ func _test_simple_nights() -> void:
 	var after_ok: bool = main.hud.last_self_line == NQ.AFTER_SCARE[0]
 	check("s-toilet: DAY 2 '맨 끝 칸이 잠겨 있어요'(손님 채팅) → 화장실 확인, DAY 3 거울 / 귀신이 튀어나온 뒤 '헉… 헉… 방금 그건 뭐였지?'",
 		toilet_ok and after_ok, "toilet=%s after=%s %s" % [toilet_ok, after_ok, main.hud.last_self_line])
+	# v0.13.13 영수증 (DAY 2·5): 프린터가 혼자 출력 → 카운터에 가면 2016년 27번 영수증 + 혼잣말 / 새 메뉴는 처음 한 번 알림
+	var rec_ok: bool = NQ.NIGHTS_SIMPLE[2].any(func(e): return e[1] == "receipt") and NQ.NIGHTS_SIMPLE[3].any(func(e): return e[1] == "scene_a") \
+		and NQ.NIGHTS_SIMPLE[4].any(func(e): return e[1] == "stare") and NQ.NIGHTS_SIMPLE[2].any(func(e): return e[1] == "glass_tap")
+	NQ._receipt()
+	await _frames(2)
+	rec_ok = rec_ok and GM.get_task("receipt") != null and GM.get_task("receipt").category == "work"
+	await _put(Vector3(9.7, 0.05, -1.9), PI)
+	await _wait_until(func(): return main.hud.doc.visible, 6.0)
+	rec_ok = rec_ok and main.hud.doc.visible and main.hud.doc._body.text.contains("2016-12-02")
+	main.hud.doc.close()
+	var menus_by_day: Array = []
+	for dd in [2, 3, 4, 5]:
+		var ms: Array = []
+		for e in NQ.NIGHTS_SIMPLE[dd]:
+			if e[1] == "order" and not ms.has(e[3]):
+				ms.append(e[3])
+		menus_by_day.append(ms)
+	var vary: bool = menus_by_day[0] != menus_by_day[1] and menus_by_day[1] != menus_by_day[2] and menus_by_day[2] != menus_by_day[3] \
+		and menus_by_day.all(func(ms): return ms.has("egg_ramen"))
+	GameState.set_flag("menu_seen_buldak", false)
+	NQ._menu_intro("buldak")
+	var intro_ok: bool = GameState.flag("menu_seen_buldak")
+	check("s-story: DAY 2 흡연실·영수증, DAY 3 라면 끓일 때 장면, DAY 4 전원이 카운터를 봄 / 영수증 → 카운터 → 2016년 27번 영수증 / 날마다 메뉴가 다름(계란라면은 매일)",
+		rec_ok and vary and intro_ok, "rec=%s vary=%s %s" % [rec_ok, vary, str(menus_by_day)])
 	HD.chase("c_end")
 	await _put(main.npcs.graph.pos["c_mid"] + Vector3(0, 0.05, 0), 0.0)
 	await _frames(3)
@@ -3760,6 +3829,32 @@ func _test_simple_nights() -> void:
 		HD._chaser != null and HD._chaser.char_id == "ghost_worker" and d0 - d1 > 1.2, "d0=%.1f d1=%.1f" % [d0, d1])
 	HD._chase_t = 999.0
 	await _secs(1.0)
+	# v0.13.13 숨기: 창고 안쪽까지 뛰어 들어가면 문이 저절로 닫힌다 / 추격 중 선반은 선택지 없음 / 수칙 경고로 잡히지 않음
+	await _wait_until(func(): return not GM.chase_mode, 12.0)
+	var sdoor: Door = level.doors["door_storage"]
+	sdoor.set_open(true, true)
+	NQ.phase = "finale"
+	NQ._setup_shelf()
+	var n_surv: int = HD.log_lines.count("chase_survived")
+	NQ.danger = ""
+	if main.hud.is_dialogue_open():
+		main.hud.cancel_dialogue()
+	HD.chase("toilet_in")
+	await _put(Vector3(10.75, 0.05, -14.7), PI)
+	player.current_zone = "storage"
+	await _wait_until(func(): return not sdoor.is_open, 8.0)
+	var door_shut: bool = not sdoor.is_open
+	var hid := await _wait_until(func(): return HD.log_lines.count("chase_survived") > n_surv, 20.0)
+	NQ.phase = "finale"
+	NQ.shelf_spot.use()
+	await _frames(3)
+	var no_choice: bool = not main.hud.is_dialogue_open()
+	NQ.start_danger("storage")
+	var no_danger: bool = NQ.danger == ""
+	NQ.phase = "work"
+	NQ.shelf_spot.queue_free()
+	check("s-hide: 추격 중 창고 안쪽까지 들어가면 문이 저절로 닫히고 숨기 성공 · 선반을 눌러도 수칙 3 선택지가 안 뜸 · 수칙 경고로 잡히지 않음",
+		hid and door_shut and no_choice and no_danger, "hid=%s door=%s choice=%s danger=%s" % [hid, door_shut, no_choice, no_danger])
 	GameState.set_flag("rules_broken", 3)
 	var a3 := GameState.ending_for(true)
 	GameState.set_flag("rules_broken", 2)

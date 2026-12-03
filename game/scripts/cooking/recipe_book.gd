@@ -70,7 +70,7 @@ static func identify(v) -> Dictionary:
 				menu = "buldak"
 				cook_items = ["noodle_buldak"]
 				if not has.call("buldak_sauce"):
-					problems.append("wrong")
+					problems.append("missing:buldak_sauce" if QUICK else "wrong")
 				if v.broth:
 					problems.append("watery")
 			elif has.call("tteok"):
@@ -120,7 +120,7 @@ static func identify(v) -> Dictionary:
 					problems.append("wrong")
 				if v.liquid != "water":
 					problems.append("raw_other")
-				elif v.stirs < 1:
+				elif v.stirs < 1 and not QUICK:     # 간단 버전: 물을 부으면 끝 (젓기 생략)
 					problems.append("raw_other")
 		"can":
 			menu = "soda"
@@ -193,11 +193,13 @@ static func line(key: String, extra := "") -> String:
 ## v0.12 simple cooking: the ramen cooker does the water and the heat, food is carried to the
 ## seat by hand (no tray, no "back to the counter"). Old step lists stay for QUICK = false.
 static var QUICK := true
+## 간단 버전에서 짧은 안내로 만드는 메뉴 (v0.13.13: 불닭·감자튀김·아이스티 추가)
+const QUICK_MENUS := ["egg_ramen", "hotdog", "soda", "americano", "jjapaghetti", "buldak", "fries_nugget", "icetea"]
 
 
 ## Guide steps for one order (seat number, menu, extra toppings).
 static func steps_for(menu: String, seat: int, extras: Array) -> Array:
-	if QUICK and menu in ["egg_ramen", "hotdog", "soda", "americano", "jjapaghetti"]:
+	if QUICK and menu in QUICK_MENUS:
 		return quick_steps(menu, seat, extras)
 	var s: Array = [{"id": "accept", "text": "관리 PC에서 주문을 접수하세요.", "target": "counter_pc"}]
 	var extra_steps: Array = []
@@ -307,6 +309,23 @@ static func quick_steps(menu: String, seat: int, extras: Array) -> Array:
 				_st("bowl", "그릇을 집으세요.", "bowl_shelf", "pickup:ramen_bowl"),
 				_st("serve", "조리기의 면을 그릇에 담으세요. (물은 알아서 빠져요)", "ramen_cooker", "pour:pot"),
 				_st("sauce", "그릇을 든 채 소스 선반의 짜장 스프에 E. (스프를 들고 그릇에 E도 돼요)", "sauce_shelf", "add:jjapa_sauce")]
+		"buldak":
+			s += [_st("pack", "선반에서 불꽃볶음면 봉지를 집으세요.", "noodle_shelf", "pickup:buldak_pack"),
+				_st("cooker", "라면 조리기에 넣으세요. (물·불은 자동)", "ramen_cooker", "add:noodle_buldak"),
+				_st("wait", "면이 익을 때까지 기다리세요.", "ramen_cooker", "cooked:noodle_buldak"),
+				_st("bowl", "그릇을 집으세요.", "bowl_shelf", "pickup:ramen_bowl"),
+				_st("serve", "조리기의 면을 그릇에 담으세요. (물은 알아서 빠져요)", "ramen_cooker", "pour:pot"),
+				_st("sauce", "그릇을 든 채 소스 선반 아래칸의 빨간 불꽃소스에 E.", "sauce_shelf", "add:buldak_sauce")]
+		"fries_nugget":
+			s += [_st("fries", "냉동고에서 감자튀김을 꺼내 튀김기에 넣으세요.", "freezer", "fry:fries"),
+				_st("nugget", "너겟도 꺼내 튀김기에 넣으세요.", "freezer", "fry:nugget"),
+				_st("fry", "노릇해질 때까지 기다리세요.", "fryer", "cooked:fries"),
+				_st("plate", "접시를 들고 튀김기에 E로 건지세요.", "plate_shelf", "dish:fries_nugget")]
+		"icetea":
+			s += [_st("cup", "컵을 집으세요.", "cup_stack", "pickup:plastic_cup"),
+				_st("ice", "제빙기에서 얼음을 담으세요.", "ice_maker", "ice:cup"),
+				_st("powder", "컵을 든 채 선반의 아이스티 분말에 E.", "noodle_shelf", "add:icetea_powder"),
+				_st("water", "싱크대에서 물을 부으세요.", "sink", "fill:cup")]
 		"americano":
 			s += [_st("cup", "컵을 집으세요.", "cup_stack", "pickup:plastic_cup"),
 				_st("ice", "제빙기에서 얼음을 담으세요.", "ice_maker", "ice:cup"),
