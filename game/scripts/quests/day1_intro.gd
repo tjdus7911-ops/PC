@@ -464,21 +464,31 @@ func _start_toilet_check() -> void:
 		var it: Interactable = Interactable.by_target.get("stall_%d" % i)
 		if it and not it.used.is_connected(_on_stall):
 			it.used.connect(_on_stall)
+		# 칸 문은 전부 닫혀 있고, 맨 끝 칸은 안에서 잠겨 있다
+		var d := it as Door
+		if d:
+			d.set_open(false, true)
+			d.locked = i == 3
+			d._update_verb()
 
 
 func _on_stall(id: String) -> void:
 	if phase != "work" or GuideManager.get_task("toilet_check") == null:
 		return
+	var door := Interactable.by_target.get(id) as Door
+	if door and not door.is_open:
+		return                      # 닫은 건 확인이 아니다
 	_stalls_checked[id] = true
 	if id == "stall_3":
 		_knocked = true
 		GameState.set_flag("opened_stall3")
 		AudioDirector.set_snapshot("normal")
 		hud.flash_hint("…아무도 없다.")
+		hud.say_self("…아무도 없어. 분명히 안에서 잠겨 있었는데.", 3.5)
 		AudioDirector.play("door_wood", (Interactable.by_target["stall_3"] as Node3D).global_position, -10.0)
 		_note("stall3_empty")
 		return
-	hud.flash_hint("휴지 확인 완료")
+	hud.flash_hint("…비어 있다.")
 	if _stalls_checked.size() == 2 and not _knocked:
 		_knock()
 
@@ -494,7 +504,15 @@ func _knock() -> void:
 		for k in 3:
 			AudioDirector.play("knock", at, -2.0 - round * 4.0)
 			await get_tree().create_timer(0.32).timeout
-	await get_tree().create_timer(6.0).timeout
+	# 노크가 멎으면 — 딸깍. 3번 칸 잠금이 안에서 풀린다
+	await get_tree().create_timer(1.2).timeout
+	var d3 := Interactable.by_target.get("stall_3") as Door
+	if d3 and d3.locked:
+		d3.locked = false
+		d3._update_verb()
+		AudioDirector.play("door_metal", at, -14.0)
+		hud.flash_hint("…딸깍.")
+	await get_tree().create_timer(4.8).timeout
 	if not _knocked:
 		AudioDirector.set_snapshot("normal")
 

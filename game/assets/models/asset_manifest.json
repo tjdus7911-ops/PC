@@ -2173,19 +2173,38 @@
   "glb": "assets/models/rooms/toilet_stall.gltf",
   "size": [
    0.92,
-   1.822,
+   1.42,
    2.04
   ],
-  "tris": 312,
+  "tris": 192,
   "materials": [
    "stall_panel",
    "stainless",
    "aluminium",
    "pen_marks"
   ],
-  "desc": "화장실 칸막이 1칸 (측판, 반쯤 열린 문, 경첩, 잠금장치). 폭 0.9m, 깊이 1.4m.",
+  "desc": "화장실 칸막이 1칸 (측판, 기둥, 상부 레일, 경첩). 폭 0.9m, 깊이 1.4m. 문은 toilet_stall_door (따로 여닫음).",
   "interact": {
    "name": "화장실 칸"
+  }
+ },
+ "toilet_stall_door": {
+  "category": "rooms",
+  "glb": "assets/models/rooms/toilet_stall_door.gltf",
+  "size": [
+   0.72,
+   0.07,
+   1.65
+  ],
+  "tris": 144,
+  "materials": [
+   "stall_panel",
+   "stainless",
+   "stall_scuff"
+  ],
+  "desc": "화장실 칸 문 (원점 = 경첩). 닫힌 상태에서 +X 로 0.72m, 잠금 표시창(빨강/초록).",
+  "interact": {
+   "name": "화장실 칸 문"
   }
  },
  "toilet_bin": {

@@ -913,6 +913,18 @@
    "state": "dim"
   },
   {
+   "name": "LIGHT_fluo_toilet_36",
+   "pos": [
+    2.4,
+    16.5,
+    2.52
+   ],
+   "kind": "fluorescent",
+   "zone": "toilet",
+   "rot": 0,
+   "state": "dim"
+  },
+  {
    "name": "LIGHT_bulb_electrical",
    "pos": [
     7.4,
@@ -933,7 +945,7 @@
    "zone": "storage"
   },
   {
-   "name": "LIGHT_street_38",
+   "name": "LIGHT_street_39",
    "pos": [
     -4.0,
     -8.3,
@@ -943,7 +955,7 @@
    "zone": "street"
   },
   {
-   "name": "LIGHT_street_39",
+   "name": "LIGHT_street_40",
    "pos": [
     10.0,
     -14.299999999999999,
@@ -953,7 +965,7 @@
    "zone": "street"
   },
   {
-   "name": "LIGHT_fluo_stairwell_40",
+   "name": "LIGHT_fluo_stairwell_41",
    "pos": [
     1.5,
     -2.5,
@@ -1576,7 +1588,7 @@
    ],
    "max": [
     5.4,
-    16,
+    18.0,
     2.6
    ]
   },
@@ -1709,7 +1721,7 @@
    "id": "fan_toilet",
    "pos": [
     2.0,
-    15.9,
+    17.9,
     2.1
    ],
    "kind": "exhaust_fan"

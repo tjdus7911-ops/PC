@@ -57,23 +57,30 @@ def toilet():
 
 @asset("rooms", col=None, interact={"name": "화장실 칸"})
 def toilet_stall():
-    """화장실 칸막이 1칸 (측판, 반쯤 열린 문, 경첩, 잠금장치). 폭 0.9m, 깊이 1.4m."""
+    """화장실 칸막이 1칸 (측판, 기둥, 상부 레일, 경첩). 폭 0.9m, 깊이 1.4m. 문은 toilet_stall_door (따로 여닫음)."""
     m = M()
     pm = mat("stall_panel", "formica_white", size=1.0, color=(0.75, 0.72, 0.66), rough=0.45)
     p = [box("side", (0.03, 1.4, 1.85), (0.45, 0, 0.15), pm, bevel=0.004, origin="bottom"),
          box("leg", (0.04, 0.04, 0.15), (0.45, -0.68, 0), m["steel"], origin="bottom"),
          box("pilaster", (0.15, 0.03, 1.85), (0.37, -0.7, 0.15), pm, origin="bottom"),
          box("headrail", (0.9, 0.04, 0.04), (0, -0.7, 2.0), m["alu"], origin="bottom")]
-    door = box("door", (0.72, 0.025, 1.65), (0, 0, 0), pm, bevel=0.004, origin="bottom")
-    door.location = (-0.06 - 0.36 * math.cos(math.radians(35)) + 0.36, -0.7 - 0.36 * math.sin(math.radians(35)), 0.25)
-    door.rotation_euler = (0, 0, math.radians(-35))
-    p.append(door)
-    p.append(box("lock", (0.03, 0.04, 0.03), (0.3, -0.7, 1.05), m["steel"]))
     for z in (0.4, 1.6):
-        p.append(box("hinge", (0.02, 0.04, 0.08), (-0.42, -0.7, z), m["steel"]))
+        p.append(box("hinge", (0.02, 0.04, 0.08), (-0.43, -0.7, z), m["steel"]))
     p.append(box("hook", (0.02, 0.04, 0.05), (0.43, 0.2, 1.6), m["steel"]))
     p.append(box("graffiti", (0.002, 0.35, 0.15), (0.433, 0.1, 1.2), mat("pen_marks", color=(0.15, 0.15, 0.25), rough=0.7, alpha=0.35)))
     return join("toilet_stall", p)
+
+
+@asset("rooms", col="bbox", interact={"name": "화장실 칸 문"})
+def toilet_stall_door():
+    """화장실 칸 문 (원점 = 경첩). 닫힌 상태에서 +X 로 0.72m, 잠금 표시창(빨강/초록)."""
+    m = M()
+    pm = mat("stall_panel", "formica_white", size=1.0, color=(0.75, 0.72, 0.66), rough=0.45)
+    p = [box("door", (0.72, 0.025, 1.65), (0.36, 0, 0.25), pm, bevel=0.004, origin="bottom"),
+         box("lock", (0.05, 0.03, 0.04), (0.64, -0.02, 1.03), m["steel"]),
+         box("lock_in", (0.05, 0.03, 0.04), (0.64, 0.02, 1.03), m["steel"]),
+         box("scuff", (0.5, 0.002, 0.2), (0.36, -0.014, 0.3), mat("stall_scuff", color=(0.3, 0.27, 0.22), rough=0.8, alpha=0.3), origin="bottom")]
+    return join("toilet_stall_door", p)
 
 
 @asset("rooms", col="bbox", interact={"name": "휴지통"})

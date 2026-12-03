@@ -82,6 +82,9 @@ const DOORS := {
 	"door_electric": ["전기실 문", 0.0, false, "door_metal", false, false],
 	"door_storage": ["창고 문", 0.0, false, "door_metal", false, false],
 	"door_emergency": ["비상구 철문", 0.0, false, "door_metal", true, false],
+	"stall_door_1": ["화장실 1번 칸", 0.0, false, "door_wood", false, false],
+	"stall_door_2": ["화장실 2번 칸", 0.0, false, "door_wood", false, false],
+	"stall_door_3": ["화장실 3번 칸", 0.0, false, "door_wood", false, false],
 }
 const DAY1_CUSTOMERS := 7
 
@@ -158,24 +161,50 @@ func _setup_doors() -> void:
 		doors[leaf_name] = Door.attach(leaf, c[0], c[1], c[2], c[3], c[4], c[5])
 
 
-## Toilet stalls 1~3: checked on the 02:00 toilet round (and where something knocks on DAY 1).
+## Toilet stalls 1~3: 칸마다 닫힌 문 — 하나씩 열어 봐야 안이 보인다 (v0.13.12).
+## 문 자체가 "stall_N" 대상이라 점검 일·노크·DAY 1 이야기는 그대로 이어진다.
 func _setup_stalls() -> void:
 	for i in 3:
-		var stall := scene.find_child("toilet_stall_%d" % i, true, false) as Node3D
-		if stall == null:
+		var d: Door = doors.get("stall_door_%d" % (i + 1))
+		if d == null:
 			continue
-		var it := Interactable.new()
-		it.name = "INT_stall_%d" % (i + 1)
-		it.target_id = "stall_%d" % (i + 1)
-		it.display_name = "화장실 %d번 칸" % (i + 1)
-		it.verb = "확인하기"
-		it.visual = stall
-		var bb := _global_aabb(stall)
-		it.box_size = Vector3(0.9, 1.6, 0.35)
-		add_child(it)
-		# the stall's door side faces the toilet room (south): put the trigger on the door
-		it.global_position = Vector3(bb.get_center().x, 1.0, bb.end.z - 0.05)
-		GuideManager.register_target(it.target_id, it, {"label": it.display_name})
+		d.target_id = "stall_%d" % (i + 1)
+		Interactable.by_target[d.target_id] = d
+		GuideManager.register_target(d.target_id, d, {"label": d.display_name})
+	_fog_mirrors()
+
+
+## 세면대 거울은 오래돼서 뿌옇다: 비치는 건 형체뿐
+func _fog_mirrors() -> void:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.012
+	noise.fractal_octaves = 4
+	var tex := NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 256
+	tex.noise = noise
+	tex.seamless = true
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	mat.albedo_color = Color(0.78, 0.8, 0.76, 0.62)
+	mat.albedo_texture = tex
+	mat.roughness = 1.0
+	for n in ["mirror_01", "mirror_02"]:
+		var m := scene.find_child(n, true, false) as Node3D
+		if m == null:
+			continue
+		var q := MeshInstance3D.new()
+		q.name = "MirrorFog"
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.58, 0.78)
+		q.mesh = qm
+		q.material_override = mat
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.add_child(q)
+		# 거울 유리 바로 앞 (방 쪽으로 1cm)
+		q.global_position = m.global_position + Vector3(0, 0.41, -0.012)
+		q.global_rotation = Vector3(0, PI, 0)        # 방 안(북쪽, -Z)을 본다
 
 
 func get_pickable(prop_name: String) -> Pickable:

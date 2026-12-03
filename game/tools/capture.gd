@@ -27,8 +27,14 @@ func _ready() -> void:
 		main.hud.cctv.open(true)
 		await _wait(1.5)
 		await _shot(o.path_join("v0137_tape_0302.png"))
-		await _wait(5.5)
-		await _shot(o.path_join("v0137_tape_0309.png"))
+		await _wait(5.0)
+		await _shot(o.path_join("v01312_tape_walk1.png"))
+		await _wait(4.0)
+		await _shot(o.path_join("v01312_tape_arrive.png"))
+		await _wait(2.6)
+		await _shot(o.path_join("v01312_tape_serve.png"))
+		get_tree().quit()
+		return
 		await _wait(1.0)
 		for a in main.hud.cctv._staged:
 			print("staged ", a.global_position, " layers ", a.model.find_children("*", "MeshInstance3D", true, false).map(func(m): return m.layers).slice(0, 2))
@@ -71,6 +77,26 @@ func _ready() -> void:
 		for i in 6:
 			await _wait(0.8)
 			await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/end_%d.png" % i))
+		get_tree().quit()
+		return
+	if "--toilet" in OS.get_cmdline_user_args():
+		GameState.simple = true
+		var q2t := await _night(2)
+		var pt: Player = main.player
+		q2t.phase = "work"
+		q2t._start_toilet_check()
+		_place(pt, Vector3(3.9, 0.0, -14.4), PI * 0.82, -6.0)
+		pt.current_zone = "toilet"
+		main.hud.visible = true
+		await _wait(0.8)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v01312_toilet_stalls.png"))
+		(Interactable.by_target["stall_1"] as Door).use()
+		await _wait(1.2)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v01312_toilet_open1.png"))
+		_place(pt, Vector3(1.8, 0.0, -15.3), 0.0, -4.0)
+		await _wait(0.6)
+		await _shot(ProjectSettings.globalize_path("res://").path_join("../renders/v01312_toilet_mirror.png"))
+		print("stall3 locked=", (Interactable.by_target["stall_3"] as Door).locked)
 		get_tree().quit()
 		return
 	if "--chase" in OS.get_cmdline_user_args():

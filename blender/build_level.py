@@ -28,6 +28,7 @@ Y_FRONT = 3.4      # counter/kitchen/vestibule north line = hall south edge
 Y_HALL_N = 12.05   # hall north face (corridor wall south face)
 Y_COR0, Y_COR1 = 12.2, 13.6     # corridor clear (1.4 m)
 Y_ROOM0 = 13.75    # back rooms south face
+Y_TOILET_N = 18.0  # v0.13.12 화장실만 북쪽으로 2m 더 깊다 (칸 앞이 너무 좁았음)
 X_VEST = 4.4       # vestibule east wall centre
 X_KIT = 12.4       # kitchen west wall centre
 ROOMS_X = [0.0, 5.4, 9.4, 13.8, 18.0]   # toilet | electrical | storage | hidden exit
@@ -161,17 +162,17 @@ class Level:
         self.slab("floor_vestibule", 0, 0, X_VEST, Y_FRONT, -0.2, 0, m["granite"])
         self.slab("floor_kitchen", X_KIT, 0, 18, Y_FRONT, -0.2, 0, m["tile_f"])
         self.slab("floor_corridor", 0, Y_HALL_N, 18, Y_ROOM0, -0.2, 0, m["concrete"])
-        self.slab("floor_toilet", 0, Y_ROOM0, ROOMS_X[1], 16, -0.2, 0, m["tile_f"])
+        self.slab("floor_toilet", 0, Y_ROOM0, ROOMS_X[1], Y_TOILET_N, -0.2, 0, m["tile_f"])
         self.slab("floor_back", ROOMS_X[1], Y_ROOM0, 18, 16, -0.2, 0, m["concrete"])
         # ---------------- ceilings (tiles in public areas, concrete in back rooms)
         self.slab("ceil_main", 0, 0, 18, Y_HALL_N, H, H + 0.2, m["ceiling"], col=False)
         self.slab("ceil_corr", 0, Y_HALL_N, 18, Y_ROOM0, H, H + 0.2, m["ceiling"], col=False)
-        self.slab("ceil_toilet", 0, Y_ROOM0, ROOMS_X[1], 16, H, H + 0.2, m["ceiling"], col=False)
+        self.slab("ceil_toilet", 0, Y_ROOM0, ROOMS_X[1], Y_TOILET_N, H, H + 0.2, m["ceiling"], col=False)
         self.slab("ceil_back", ROOMS_X[1], Y_ROOM0, 18, 16, H, H + 0.2, m["concrete"], col=False)
         # ---------------- exterior walls
-        self.wall_y("ext_w", -ET / 2, 0, 16, m["concrete"], m["brick"], t=ET)
+        self.wall_y("ext_w", -ET / 2, 0, Y_TOILET_N, m["concrete"], m["brick"], t=ET)
         self.wall_y("ext_e", 18 + ET / 2, 0, 16, m["wall"], m["concrete"], t=ET)
-        self.wall_x("ext_n_toilet", 16 + ET / 2, -ET, ROOMS_X[1], m["tile_w"], m["concrete"], t=ET)
+        self.wall_x("ext_n_toilet", Y_TOILET_N + ET / 2, -ET, ROOMS_X[1] + WT / 2, m["tile_w"], m["concrete"], t=ET)
         self.wall_x("ext_n_back", 16 + ET / 2, ROOMS_X[1], 18 + ET, m["concrete"], m["concrete"], t=ET)
         self.wall_x("ext_s", -ET / 2, -ET, 18 + ET, m["concrete"], m["wall"], t=ET, openings=[(0.6, 2.4, H)])
         # ---------------- vestibule
@@ -197,7 +198,7 @@ class Level:
         ry = (Y_COR1 + Y_ROOM0) / 2
         self.wall_x("rooms_s", ry, 0, 18, m["corridor"], m["tile_w"],
                     openings=[(4.55, 5.3, 2.05), (6.0, 6.9, 2.05), (10.3, 11.2, 2.05)])
-        self.wall_y("room_div1", ROOMS_X[1], Y_ROOM0 - WT / 2, 16, m["tile_w"], m["concrete"])
+        self.wall_y("room_div1", ROOMS_X[1], Y_ROOM0 - WT / 2, Y_TOILET_N, m["tile_w"], m["concrete"])
         self.wall_y("room_div2", ROOMS_X[2], Y_ROOM0 - WT / 2, 16, m["concrete"], m["concrete"])
         # gap to the sealed emergency-exit room, hidden behind the storage steel shelf (DAY 5)
         self.wall_y("room_div3", ROOMS_X[3], Y_ROOM0 - WT / 2, 16, m["concrete"], m["concrete"], openings=[(14.38, 15.22, 1.95)])
@@ -488,12 +489,15 @@ class Level:
         # ---------------- toilet
         ry = (Y_COR1 + Y_ROOM0) / 2
         P("door_leaf_toilet", (4.55, ry + 0.09, 0), math.radians(178), name="door_toilet")
+        sy = Y_TOILET_N - 0.7            # stall centre line (doors face the basins, 2.4 m away)
         for i in range(3):
             sx = 0.45 + i * 0.95
-            P("toilet_stall", (sx, 15.3, 0), 0, coll=False, name=f"toilet_stall_{i}")
-            collider(f"stall_side_{i}", (0.03, 1.4, 1.85), (sx + 0.45, 15.3, 1.075), self.c_col)
-            P("toilet", (sx, 15.75, 0), math.pi)
-            P("toilet_paper_holder", (sx + 0.42, 15.6, 0.7), -math.pi / 2, coll=False)
+            P("toilet_stall", (sx, sy, 0), 0, coll=False, name=f"toilet_stall_{i}")
+            collider(f"stall_side_{i}", (0.03, 1.4, 1.85), (sx + 0.45, sy, 1.075), self.c_col)
+            # door placed OPEN (into the stall); the game closes them all and opens one at a time
+            P("toilet_stall_door", (sx - 0.43, sy - 0.7, 0), math.radians(100), name=f"stall_door_{i + 1}")
+            P("toilet", (sx, sy + 0.45, 0), math.pi)
+            P("toilet_paper_holder", (sx + 0.42, sy + 0.3, 0.7), -math.pi / 2, coll=False)
         P("wash_basin", (1.2, Y_ROOM0 + 0.22, 0), math.pi)
         P("wash_basin", (2.4, Y_ROOM0 + 0.22, 0), math.pi)
         mi = P("mirror", (1.2, Y_ROOM0 + 0.01, 1.05), math.pi, coll=False, name="mirror_01")
@@ -501,12 +505,13 @@ class Level:
         P("soap_dispenser", (1.8, Y_ROOM0 + 0.05, 1.05), math.pi, coll=False)
         P("hand_dryer", (3.4, Y_ROOM0 + 0.08, 1.1), math.pi, coll=False)
         P("toilet_bin", (3.4, Y_ROOM0 + 0.3, 0), 0.3)
-        P("spray_bottle", (4.9, 15.8, 0), 0.5, coll=False)
-        P("mop_bucket", (4.6, 15.5, 0), 1.2, name="mop_bucket_toilet")
-        P("exhaust_fan", (2.0, 15.98, 2.1), math.pi, coll=False, name="exhaust_fan_toilet")
+        P("spray_bottle", (4.9, Y_TOILET_N - 0.2, 0), 0.5, coll=False)
+        P("mop_bucket", (4.6, Y_TOILET_N - 0.5, 0), 1.2, name="mop_bucket_toilet")
+        P("exhaust_fan", (2.0, Y_TOILET_N - 0.02, 2.1), math.pi, coll=False, name="exhaust_fan_toilet")
         plane("handwash_sign", 0.3, 0.15, (1.8, Y_ROOM0 + 0.01, 1.85), sign_mat("handwashing", "signs/handwashing.png"), rot=(math.pi / 2, 0, math.pi), coll=self.c_props)
         plane("cleaning_log", 0.2, 0.27, (5.32, 14.2, 1.4), sign_mat("cleaning_log", "signs/cleaning_log.png"), rot=(math.pi / 2, 0, -math.pi / 2), coll=self.c_props)
         self.light_fixture((2.4, 14.4), "toilet", rot=0)
+        self.light_fixture((2.4, 16.5), "toilet", rot=0)
         # ---------------- electrical room
         P("door_leaf_electric", (6.0, ry, 0), math.radians(100), name="door_electric")
         P("distribution_board", (7.4, 15.88, 0.6), math.pi)
@@ -577,7 +582,7 @@ class Level:
         "counter":   ["on", "on"],
         "kitchen":   ["on", "dim"],
         "corridor":  ["dim", "dead", "dim", "dim", "dead"],
-        "toilet":    ["dim"],
+        "toilet":    ["dim", "dim"],
         "smoking":   ["dim"],
         "vestibule": ["dim"],
         "stairwell": ["dim"],
@@ -671,7 +676,7 @@ class Level:
         gt("broken_box", (11.55, 2.75, 0.45), "고장 장비 수거함")
         gt("rag", (11.75, 2.42, 0.82), "행주")
         gt("toilet_roll", (13.4, 14.78, 0.7), "점보롤 휴지")
-        gt("toilet_paper", (0.87, 15.6, 0.85), "휴지걸이")
+        gt("toilet_paper", (0.87, Y_TOILET_N - 0.4, 0.85), "휴지걸이")
         gt("drink_fridge", (7.5, 0.6, 1.2), "음료 냉장고")
         gt("kitchen", (14.6, 1.6, 0.0), "주방", "destination")
         gt("cooking_manual", (13.85, Y_FRONT - 0.1, 1.7), "조리 매뉴얼")
@@ -716,7 +721,7 @@ class Level:
             dict(id="hall", surface="vinyl", min=[0, Y_FRONT, -0.5], max=[18, Y_HALL_N, H]),
             dict(id="smoking_room", surface="concrete", min=[0, Y_HALL_N, -0.5], max=[X_VEST, Y_ROOM0, H]),
             dict(id="corridor", surface="concrete", min=[X_VEST, Y_HALL_N, -0.5], max=[18, Y_ROOM0, H]),
-            dict(id="toilet", surface="tile", min=[0, Y_ROOM0, -0.5], max=[ROOMS_X[1], 16, H]),
+            dict(id="toilet", surface="tile", min=[0, Y_ROOM0, -0.5], max=[ROOMS_X[1], Y_TOILET_N, H]),
             dict(id="electrical_room", surface="concrete", min=[ROOMS_X[1], Y_ROOM0, -0.5], max=[ROOMS_X[2], 16, H]),
             dict(id="storage", surface="concrete", min=[ROOMS_X[2], Y_ROOM0, -0.5], max=[ROOMS_X[3], 16, H]),
             dict(id="hidden_exit", surface="concrete", min=[ROOMS_X[3], Y_ROOM0, -0.5], max=[18, 16, H]),
@@ -735,7 +740,7 @@ class Level:
         se("aircon_w", (0.42, 6.2, 1.2), "aircon")
         se("aircon_e", (17.58, 9.0, 1.2), "aircon")
         se("fan_smoking", (0.1, 12.9, 2.0), "exhaust_fan")
-        se("fan_toilet", (2.0, 15.9, 2.1), "exhaust_fan")
+        se("fan_toilet", (2.0, Y_TOILET_N - 0.1, 2.1), "exhaust_fan")
         se("drip_toilet", (1.2, Y_ROOM0 + 0.25, 0.8), "water_drip")
         se("entrance_bell", (X_VEST, 1.6, 2.1), "door_bell")
         se("street_rain", (1.5, -7.0, STREET + 1.0), "rain")

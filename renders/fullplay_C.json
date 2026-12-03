@@ -7,13 +7,13 @@
       "ending": false,
       "events": "16/16",
       "game_minutes_equiv": 3.1,
-      "max_nodes": 3011,
+      "max_nodes": 3041,
       "orders_late": 1,
       "orders_open": 5,
-      "real_ms": 1940,
+      "real_ms": 1298,
       "rules_broken": 0,
       "stars": 3,
-      "static_mem_mb": 431.7,
+      "static_mem_mb": 432.1,
       "steps_simulated": 43
     },
     "2": {
@@ -22,14 +22,14 @@
       "ending": false,
       "events": "27/27",
       "game_minutes_equiv": 14.7,
-      "max_nodes": 3036,
+      "max_nodes": 3057,
       "orders_late": 7,
       "orders_open": 5,
-      "real_ms": 8555,
+      "real_ms": 5240,
       "rules_broken": 0,
       "stars": 1,
-      "static_mem_mb": 444.3,
-      "steps_simulated": 66
+      "static_mem_mb": 444.7,
+      "steps_simulated": 67
     },
     "3": {
       "all_events": true,
@@ -37,14 +37,14 @@
       "ending": false,
       "events": "29/29",
       "game_minutes_equiv": 11.6,
-      "max_nodes": 3043,
+      "max_nodes": 3056,
       "orders_late": 7,
       "orders_open": 4,
-      "real_ms": 7375,
+      "real_ms": 4350,
       "rules_broken": 0,
       "stars": 1,
-      "static_mem_mb": 441.1,
-      "steps_simulated": 63
+      "static_mem_mb": 441.3,
+      "steps_simulated": 62
     },
     "4": {
       "all_events": true,
@@ -52,13 +52,13 @@
       "ending": false,
       "events": "26/26",
       "game_minutes_equiv": 1.8,
-      "max_nodes": 3029,
+      "max_nodes": 3044,
       "orders_late": 0,
       "orders_open": 6,
-      "real_ms": 1117,
+      "real_ms": 825,
       "rules_broken": 0,
       "stars": 2,
-      "static_mem_mb": 449.9,
+      "static_mem_mb": 450.1,
       "steps_simulated": 64
     },
     "5": {
@@ -67,12 +67,12 @@
       "ending": true,
       "events": "25/25",
       "game_minutes_equiv": 2.2,
-      "max_nodes": 3023,
+      "max_nodes": 3042,
       "orders_late": 0,
       "orders_open": 0,
-      "real_ms": 2863,
+      "real_ms": 1982,
       "rules_broken": 0,
-      "static_mem_mb": 403.4,
+      "static_mem_mb": 403.8,
       "steps_simulated": 52
     }
   },
@@ -86,5 +86,5 @@
   "errors": [],
   "ok": true,
   "save_cleared": true,
-  "wall_seconds": 32.707
+  "wall_seconds": 21.371
 }

@@ -719,6 +719,10 @@
   "en": "…Forget it. I'm never coming back here.",
   "ja": "…もういいです。二度と来ません。"
  },
+ "…딸깍.": {
+  "en": "…Click.",
+  "ja": "…カチッ。"
+ },
  "…또야. 방금 분명히 있었어.": {
   "en": "…Again. It was definitely there.",
   "ja": "…またか。今、確かにいた。"
@@ -730,6 +734,10 @@
  "…방금 뭐였지.": {
   "en": "…What was that just now?",
   "ja": "…今の、何だったんだ。"
+ },
+ "…비어 있다.": {
+  "en": "…Empty.",
+  "ja": "…空いている。"
  },
  "…새로 오셨어요? 수칙은… 읽어 보셨어요?": {
   "en": "…Are you new? Have you… read the rules?",
@@ -746,6 +754,10 @@
  "…아무도 없다.": {
   "en": "…Nobody's there.",
   "ja": "…誰もいない。"
+ },
+ "…아무도 없어. 분명히 안에서 잠겨 있었는데.": {
+  "en": "…Nobody. It was definitely locked from the inside.",
+  "ja": "…誰もいない。確かに中から鍵がかかってたのに。"
  },
  "…어제 3시에, 27번에서 주문 들어왔죠? (대답을 기다리지 않는다)": {
   "en": "…Last night at 3, an order came from 27, right? (Doesn't wait for an answer)",
@@ -1555,6 +1567,10 @@
   "en": "Put it in the ramyeon cooker. (Water and heat are automatic)",
   "ja": "ラーメン調理機に入れてください。（水と火は自動）"
  },
+ "라면을 27번 책상에 내려놓는다. 손님이 고개를 숙인다.": {
+  "en": "The ramen is set down on desk 27. The customer bows his head.",
+  "ja": "ラーメンを27番の机に置く。客がうつむく。"
+ },
  "라벨: 「CCTV 2016-12-02 (보관)」\n카운터 CCTV 모니터에 연결하면 볼 수 있을 것 같다.\n(하드디스크를 든 채로 CCTV 모니터에 사용하세요)": {
   "en": "Label: \"CCTV 2016-12-02 (archive)\"\nLooks like it could be viewed by connecting it to the counter CCTV monitor.\n(Use it on the CCTV monitor while holding the hard disk)",
   "ja": "ラベル：「CCTV 2016-12-02（保管）」\nカウンターのCCTVモニターにつなげば見られそうだ。\n（ハードディスクを持ったままCCTVモニターに使ってください）"
@@ -1934,6 +1950,10 @@
  "사진 한 장": {
   "en": "A photograph",
   "ja": "一枚の写真"
+ },
+ "살려줘…": {
+  "en": "Help me…",
+  "ja": "助けて…"
  },
  "살펴보기": {
   "en": "Examine",
@@ -3535,13 +3555,21 @@
   "en": "Restroom",
   "ja": "トイレ"
  },
+ "화장실 1번 칸": {
+  "en": "Toilet stall 1",
+  "ja": "トイレ1番の個室"
+ },
+ "화장실 2번 칸": {
+  "en": "Toilet stall 2",
+  "ja": "トイレ2番の個室"
+ },
  "화장실 2시간마다 점검": {
   "en": "Check restroom every 2 hours",
   "ja": "トイレを2時間ごとに点検"
  },
- "화장실 {0}번 칸": {
-  "en": "Restroom stall {0}",
-  "ja": "トイレ {0}番の個室"
+ "화장실 3번 칸": {
+  "en": "Toilet stall 3",
+  "ja": "トイレ3番の個室"
  },
  "화장실 맨 끝 칸 계속 잠겨 있는데요… 안에서 아무 소리도 안 나요.": {
   "en": "The last stall in the restroom has been locked forever… and there's no sound inside.",
@@ -3583,10 +3611,6 @@
   "en": "There's no toilet paper at all in the restroom.",
   "ja": "トイレにトイレットペーパーが一つもありません。"
  },
- "확인하기": {
-  "en": "Check",
-  "ja": "確認する"
- },
  "확인하러 갈게요.": {
   "en": "I'll go check.",
   "ja": "確認しに行きます。"
@@ -3606,10 +3630,6 @@
  "휴지 채우기": {
   "en": "Refill paper",
   "ja": "紙を補充する"
- },
- "휴지 확인 완료": {
-  "en": "Paper checked",
-  "ja": "紙の確認完了"
  },
  "휴지걸이": {
   "en": "Paper holder",

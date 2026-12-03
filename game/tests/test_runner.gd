@@ -1296,6 +1296,9 @@ func _test_day1_night() -> void:
 			Interactable.by_target["stall_2"].use()
 			await _secs(2.2)
 			saw["knock"] = "knock" in AudioDirector.play_log and AudioDirector.snapshot == "silence"
+			# v0.13.12 3번 칸은 안에서 잠겨 있다가 노크가 멎으면 딸깍 풀린다
+			saw["locked3"] = (Interactable.by_target["stall_3"] as Door).locked
+			await _wait_until(func(): return not (Interactable.by_target["stall_3"] as Door).locked, 10.0)
 			Interactable.by_target["stall_3"].use()
 			await _frames(3)
 			saw["stall3"] = "stall3_empty" in q.log_lines and AudioDirector.snapshot == "normal" and GM.get_task("toilet_check") == null
@@ -1315,6 +1318,7 @@ func _test_day1_night() -> void:
 	check("day1: 02:00 화장실 점검 job appears", saw.get("toilet_task", false))
 	check("day1: after two stalls, knocking from stall 3 while the hall goes quiet", saw.get("knock", false))
 	check("day1: stall 3 is empty — sound returns, job done", saw.get("stall3", false))
+	check("v0.13.12 화장실: 칸 문이 모두 닫혀 있고 3번 칸은 노크 전까지 잠김", saw.get("locked3", false))
 	check("day1: 03:00 27번 order — distorted alert, only in the program (no guide job)", saw.get("ghost", false) and saw.get("ghost_row", false))
 	check("day1: …and the order disappears without a record", saw.get("ghost_gone", false))
 	await _frames(5)
@@ -1717,7 +1721,7 @@ func _test_phase10() -> void:
 	check("graphics 보통: 4 shadowed lights, the corridor first", shadowed.call() == 4 and corr_first and lv.environment.ssao_enabled)
 	Settings.set_value("graphics_quality", 2)
 	await _frames(1)
-	check("graphics 높음: every shadow light, full scale, MSAA 2×", shadowed.call() == 9 and is_equal_approx(get_tree().root.scaling_3d_scale, 1.0)
+	check("graphics 높음: every shadow light, full scale, MSAA 2×", shadowed.call() == 10 and is_equal_approx(get_tree().root.scaling_3d_scale, 1.0)
 		and get_tree().root.msaa_3d == Viewport.MSAA_2X)
 	Settings.set_value("graphics_quality", q0)
 	var cf := ConfigFile.new()
@@ -3681,15 +3685,16 @@ func _test_simple_nights() -> void:
 	cv.open(true)
 	var scared := await _wait_until(func(): return "face_scare" in HD.log_lines, 40.0)
 	var closed_ok: bool = not cv.visible
-	await _secs(1.6)
+	var said_help: bool = main.hud._flash.text.contains(Loc.t("살려줘…"))
+	await _secs(2.2)
 	var lights_back := true
 	for z in level.lights_by_zone:
 		for l in level.lights_by_zone[z]:
 			lights_back = lights_back and (not is_instance_valid(l) or (l as Light3D).visible)
 	check("s-scare: 녹화본이 끝나면 CCTV가 닫히고 코앞에 그날의 알바생 얼굴(썸네일 점프스케어), 1초 뒤 사라지고 불·안개 복구, 다음엔 다시 안 나옴",
-		scared and closed_ok and lights_back and GameState.flag("tape_scare") and _apps("ghost_worker") == 0
+		scared and closed_ok and said_help and lights_back and GameState.flag("tape_scare") and _apps("ghost_worker") == 0
 		and (level.environment == null or absf(level.environment.fog_density - fog0) < 0.001),
-		"scared=%s closed=%s lights=%s flag=%s apps=%d fog=%.4f/%.4f" % [scared, closed_ok, lights_back, GameState.flag("tape_scare"), _apps("ghost_worker"),
+		"scared=%s closed=%s help=%s lights=%s flag=%s apps=%d fog=%.4f/%.4f" % [scared, closed_ok, said_help, lights_back, GameState.flag("tape_scare"), _apps("ghost_worker"),
 			level.environment.fog_density if level.environment else 0.0, fog0])
 	var scr = main.hud.screens
 	var got := [""]

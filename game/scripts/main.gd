@@ -24,6 +24,13 @@ func _ready() -> void:
 			GameState.set_meta("cli_day", true)     # only once: later reloads follow the story
 			GameState.day = clampi(int(a.trim_prefix("--day=")), 1, GameState.LAST_DAY)
 			GameState.skip_title = true
+	# v0.13.12 밤을 다시 시작할 때(잡힌 뒤 "이 밤 다시 하기") 지난 판의 할 일이 남아 있으면
+	# 끝나지 않은 주문이 계속 '진행 중'으로 세어져 시계가 멈췄다 — 새 장면은 깨끗하게 시작한다
+	GuideManager.clear()
+	GuideManager.targets.clear()
+	GuideManager.set_tutorial(false)
+	Interactable.by_target.clear()
+	AudioDirector.set_snapshot("normal")
 	level = Level.new()
 	level.name = "Level"
 	add_child(level)

@@ -180,6 +180,7 @@ func open(recording := false) -> void:
 func close() -> void:
 	if not visible:
 		return
+	_play_id += 1
 	_recording = false
 	_clear_staged()
 	unfocus()
@@ -193,40 +194,49 @@ func close() -> void:
 
 ## The 2016 tape: CAM1 full screen, REC + time, and the night replayed by a figure only the
 ## cameras can see (the part-timer carries ramen to 27, then runs for the back corridor).
+var _play_id := 0
+
+
 func _play_recording() -> void:
+	_play_id += 1
+	var my_id := _play_id                # 닫았다 다시 열면 이전 재생은 그만둔다 (두 개가 겹쳐 돌던 문제)
 	_recording = true
 	_hide_now(true)                     # 2016: tonight's customers aren't on the tape
 	cameras[0].look_at_from_position(TAPE_FROM, TAPE_AT, Vector3.UP)   # the 2016 camera angle: over 27 toward the counter
 	cameras[0].fov = 52.0
 	focus_cam(0)
 	_big.modulate = Color(0.82, 0.82, 0.82)
+	# [시각, 자막, 이 장면 길이(초)] — v0.13.12 라면을 들고 27번까지 실제로 걸어가 내려놓을 시간을 준다
 	var lines := [
-		["03:02", "27번 좌석 손님이 손을 든다. 카운터의 알바생이 고개를 끄덕인다."],
-		["03:09", "알바생이 쟁반에 라면을 담아 27번으로 간다."],
-		["03:11", "화면 왼쪽, 전기실 문틈으로 연기."],
-		["03:13", "사람들이 출입문 쪽으로 몰린다. 알바생은 반대로 뛴다 — 복도 끝 비상구로."],
-		["03:14", "알바생이 철문을 두드린다. 문이 열리지 않는다."],
-		["03:15", "화면이 검게 변한다."],
+		["03:02", "27번 좌석 손님이 손을 든다. 카운터의 알바생이 고개를 끄덕인다.", 3.4],
+		["03:09", "알바생이 쟁반에 라면을 담아 27번으로 간다.", 7.5],
+		["03:10", "라면을 27번 책상에 내려놓는다. 손님이 고개를 숙인다.", 3.0],
+		["03:11", "화면 왼쪽, 전기실 문틈으로 연기.", 3.4],
+		["03:13", "사람들이 출입문 쪽으로 몰린다. 알바생은 반대로 뛴다 — 복도 끝 비상구로.", 3.4],
+		["03:14", "알바생이 철문을 두드린다. 문이 열리지 않는다.", 3.4],
+		["03:15", "화면이 검게 변한다.", 3.4],
 	]
 	_stage(0)
 	for i in lines.size():
-		if not visible:
+		if not visible or my_id != _play_id:
 			return
 		_rec.text = "● REC  2016-12-02  %s" % lines[i][0]
 		_playback.text = Loc.t(String(lines[i][1]))
-		_stage(i + 1)
-		if i == 2:
+		_stage([1, 2, 6, 3, 4, 5, 7][i])
+		if i == 3:
 			_noise.set_shader_parameter("amount", 0.38)
 		if i == lines.size() - 1:
 			_big.modulate = Color(0.12, 0.12, 0.12)
-		await get_tree().create_timer(3.4).timeout
+		await get_tree().create_timer(float(lines[i][2])).timeout
+		if my_id != _play_id:
+			return
 	GameState.set_flag("watched_recording")
 	if horror and not GameState.flag("tape_scare"):
 		# 화면이 꺼지고 — 모니터에서 눈을 떼는 순간, 코앞에
 		GameState.set_flag("tape_scare")
 		close()
 		await get_tree().create_timer(0.35).timeout
-		horror.face_scare()
+		horror.face_scare("살려줘…")
 		return
 	_big.modulate = Color.WHITE
 	_playback.text = ""
@@ -253,6 +263,7 @@ func _stage(step: int) -> void:
 			c27.seat_at(p27, p27 + desk)
 			c27.play("sit_call")
 			_staged.append(c27)
+			_c27 = c27
 			_crowd.clear()
 			var i := 0
 			for num in [20, 21, 25, 26, 33]:
@@ -276,9 +287,26 @@ func _stage(step: int) -> void:
 					v.position = Vector3(0, 1.02, 0.32) + (Vector3(0, 0.015, 0) if v == bowl else Vector3.ZERO)
 					for m in v.find_children("*", "MeshInstance3D", true, false):
 						(m as MeshInstance3D).layers = 2
-				var pts: PackedVector3Array = g.path("counter_front", g.nearest(p27))   # stop in the aisle, not into the pillar
-				_worker.walk(pts, 1.2)
+				# 카운터 앞 → 가운데 통로(기둥 줄)로 올라가 → 27번 의자 뒤 통로로. 책상 줄을 뚫고 가지 않게.
+				var stand := Vector3(p27.x - 0.35, 0.0, p27.z + 0.45)   # 의자 뒤 왼쪽: CCTV 각도에서 칸막이에 안 가린다
+				var pts := PackedVector3Array([
+					Vector3(9.35, 0.0, -4.3), Vector3(9.35, 0.0, stand.z), stand])
+				_worker.walk(pts, 1.0)
 				_worker.set_meta("face_at_end", p27)
+		6:   # 03:10 — 27번 책상에 라면을 내려놓는다
+			if is_instance_valid(_worker):
+				_worker.walk(PackedVector3Array(), 0.0)
+				_worker.face_point(p27)
+				_worker.play("talk", 0.2)
+				var dp = npcs.level.cooking.deliveries.get(27)
+				for ch in _worker.get_children():
+					if ch is Node3D and String(ch.name).contains("ramen"):
+						var gp: Vector3 = (dp.desk_top + Vector3(0.0, 0.01, 0.05)) if dp else (ch as Node3D).global_position
+						ch.reparent(npcs.level)
+						(ch as Node3D).global_position = gp
+						_staged.append(ch)
+			if is_instance_valid(_c27):
+				_c27.play("sit_eat")      # 손을 내리고 고개를 숙인다
 		3:   # 03:11 — 연기
 			var e: Environment = npcs.level.environment
 			if e:
@@ -312,6 +340,7 @@ func _stage(step: int) -> void:
 
 
 var _worker: Node3D
+var _c27: Node3D
 var _crowd: Array = []
 var _fog: Array = []
 var _fog_tw: Tween
@@ -354,7 +383,10 @@ func _clear_staged() -> void:
 	if horror:
 		for a in _staged:
 			if is_instance_valid(a):
-				horror.remove(a)
+				if a is Apparition:
+					horror.remove(a)
+				else:
+					a.queue_free()          # 27번 책상에 내려놓은 그릇
 	_staged.clear()
 
 

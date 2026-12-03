@@ -203,7 +203,8 @@ func _mirror_scare() -> void:
 
 
 ## 썸네일감 점프스케어: 녹화본이 꺼지는 순간, 코앞에 그날의 알바생 얼굴 (머리가 부푼 채, 아래서 비추는 초록 빛)
-func face_scare() -> void:
+## line: 그 순간 귀신이 하는 말 (녹화본 뒤: "살려줘…")
+func face_scare(line := "") -> void:
 	_note("face_scare")
 	_pre_scare(true)
 	var cam := player.camera
@@ -235,7 +236,10 @@ func face_scare() -> void:
 	AudioDirector.play("hor_stinger", cam.global_position, 6.0)
 	AudioDirector.play("scream_distant", at + Vector3.UP * 1.5, 4.0)
 	scare.emit("face")
-	await get_tree().create_timer(1.15).timeout
+	if line != "" and hud:
+		whisper()
+		hud.flash_hint("「%s」" % Loc.t(line))
+	await get_tree().create_timer(1.6 if line != "" else 1.15).timeout
 	remove(a)
 	glow.queue_free()
 	for l in lit:
